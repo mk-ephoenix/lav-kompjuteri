@@ -1,0 +1,69 @@
+# Architecture
+
+## Overview
+
+```
+Browser ──► frontend (Vite dev server :5173 / static build) ──/api/*──► backend (Go :8080)
+```
+
+- **frontend** is a single-page React app. In development Vite proxies `/api` to `http://localhost:8080` (see `frontend/vite.config.ts`). In production the built `frontend/dist/` is served as static files and `/api` must be routed to the backend by whatever sits in front (reverse proxy, hosting rewrite rule).
+- **backend** is a stateless JSON HTTP API built on Go's standard library. No database yet.
+
+## Repository layout
+
+```
+lav/
+├── CLAUDE.md               # Claude Code instructions (root)
+├── .claude/
+│   ├── agents/             # project subagents for Claude Code
+│   └── settings.json       # shared Claude Code permissions
+├── docs/                   # project documentation (this file)
+├── frontend/
+│   ├── CLAUDE.md
+│   ├── src/                # React source – entry point main.tsx, root component App.tsx
+│   ├── public/             # static assets copied as-is
+│   └── vite.config.ts
+└── backend/
+    ├── CLAUDE.md
+    ├── go.mod              # module github.com/mk-ephoenix/lav-kompjuteri/backend
+    └── cmd/server/main.go  # entry point: config, routes, server start
+```
+
+## Where new code goes
+
+### Frontend
+- Pages/screens: `src/pages/<PageName>.tsx`
+- Reusable UI: `src/components/<Component>.tsx`
+- API calls: `src/api/<resource>.ts` – one small typed function per endpoint, always using relative `/api/...` URLs
+- Shared types: `src/types/`
+
+### Backend
+- `cmd/server/main.go` stays thin: read config, wire routes, start the server.
+- Handlers: `internal/http/` (or `internal/<feature>/handler.go` once features grow)
+- Business logic: `internal/<feature>/` – plain Go, no `net/http` imports, so it is easy to test
+- Everything under `internal/` is private to this module.
+
+These folders are created as the first feature needs them; they don't exist yet.
+
+## API conventions
+
+- All routes are under `/api`, registered with method patterns: `mux.HandleFunc("GET /api/things/{id}", ...)`.
+- Request and response bodies are JSON (`Content-Type: application/json`).
+- Errors: proper HTTP status plus `{"error": "human readable message"}`.
+- Configuration comes from environment variables (`PORT`, default `8080`). Never commit secrets; use a local `.env` (git-ignored).
+
+### Current endpoints
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/health` | `{"status":"ok"}` |
+
+Keep this table up to date when you add endpoints.
+
+## Decisions log
+
+| Date | Decision |
+|---|---|
+| 2026-12-14 | Monorepo with `frontend/` (React + TS + Vite) and `backend/` (Go, stdlib only). |
+
+Add a row whenever you make a choice a newcomer would otherwise ask about (adding a database, router library, auth approach, hosting…).
