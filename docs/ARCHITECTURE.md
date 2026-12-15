@@ -3,11 +3,19 @@
 ## Overview
 
 ```
-Browser ──► frontend (Vite dev server :5173 / static build) ──/api/*──► backend (Go :8080)
+Browser ──► frontend (Vite dev server :5173 / static build) ──/api/*──► backend (Go :8080) ──► SQLite (backend/data/app.db)
 ```
 
 - **frontend** is a single-page React app. In development Vite proxies `/api` to `http://localhost:8080` (see `frontend/vite.config.ts`). In production the built `frontend/dist/` is served as static files and `/api` must be routed to the backend by whatever sits in front (reverse proxy, hosting rewrite rule).
-- **backend** is a stateless JSON HTTP API built on Go's standard library. No database yet.
+- **backend** is a JSON HTTP API built on Go's standard library. It stores data in a single SQLite database file.
+
+## Database
+
+- **Engine:** SQLite, one file: `backend/data/app.db` (path relative to the `backend/` folder, i.e. where `go run ./cmd/server` is started).
+- **Mode:** WAL journal mode (`PRAGMA journal_mode=WAL`), so reads don't block the writer. Expect `app.db-wal` / `app.db-shm` next to the file while the server runs.
+- **Schema:** empty for now; `PRAGMA user_version` is `0`. Schema changes will be versioned through `user_version` once the first table is added.
+- **Git:** `*.db`, `*.db-wal`, `*.db-shm` in `backend/data/` are git-ignored (see `backend/.gitignore`); only `data/.gitkeep` is committed. Each developer/environment has its own local database file.
+- **Go driver:** not chosen yet. Go's standard library has `database/sql` but no SQLite driver, so the first feature that reads/writes the database must add one module (and log the choice below).
 
 ## Repository layout
 
@@ -26,7 +34,8 @@ lav/
 └── backend/
     ├── CLAUDE.md
     ├── go.mod              # module github.com/mk-ephoenix/lav-kompjuteri/backend
-    └── cmd/server/main.go  # entry point: config, routes, server start
+    ├── cmd/server/main.go  # entry point: config, routes, server start
+    └── data/app.db         # SQLite database (local, git-ignored)
 ```
 
 ## Where new code goes
@@ -65,5 +74,6 @@ Keep this table up to date when you add endpoints.
 | Date | Decision |
 |---|---|
 | 2026-12-14 | Monorepo with `frontend/` (React + TS + Vite) and `backend/` (Go, stdlib only). |
+| 2026-12-15 | Database: SQLite in a single file `backend/data/app.db` (WAL mode), git-ignored. Go driver to be picked with the first feature that uses it. |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a database, router library, auth approach, hosting…).

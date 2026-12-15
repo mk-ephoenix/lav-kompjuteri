@@ -3,3 +3,7 @@
 *.test
 *.out
 .env
+# SQLite database files (local data, not versioned)
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
