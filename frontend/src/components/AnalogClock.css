@@ -1,0 +1,26 @@
+.analog-clock {
+  display: block;
+  flex: none;
+}
+
+.analog-clock__tick,
+.analog-clock__hand {
+  stroke: #fff;
+  stroke-linecap: round;
+}
+
+.analog-clock__tick {
+  stroke-width: 3;
+}
+
+.analog-clock__hand--hour {
+  stroke-width: 4;
+}
+
+.analog-clock__hand--minute {
+  stroke-width: 3;
+}
+
+.analog-clock__hand--second {
+  stroke-width: 1.5;
+}

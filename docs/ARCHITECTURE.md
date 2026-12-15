@@ -45,6 +45,8 @@ lav/
 - Reusable UI: `src/components/<Component>.tsx`
 - API calls: `src/api/<resource>.ts` – one small typed function per endpoint, always using relative `/api/...` URLs
 - Shared types: `src/types/`
+- Custom hooks: `src/hooks/use<Name>.ts`
+- Pure helpers (formatting etc.): `src/utils/<name>.ts`
 
 ### Backend
 - `cmd/server/main.go` stays thin: read config, wire routes, start the server.
