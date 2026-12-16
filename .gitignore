@@ -1,0 +1,14 @@
+.DS_Store
+.env
+
+# Local SQLite files (the real DB lives in the user's config dir, never here)
+*.db
+*.db-wal
+*.db-shm
+*.local
+
+# Wails build output
+build/bin/
+
+# Wails cache of frontend/package.json hash
+frontend/package.json.md5

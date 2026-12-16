@@ -7,8 +7,12 @@
       "Bash(go build:*)",
       "Bash(go vet:*)",
       "Bash(go test:*)",
-      "Bash(go run:*)",
+      "Bash(go mod tidy)",
       "Bash(gofmt:*)",
+      "Bash(wails doctor)",
+      "Bash(wails generate module)",
+      "Bash(wails build:*)",
+      "Bash(CGO_ENABLED=0 wails build:*)",
       "Bash(git status)",
       "Bash(git diff:*)",
       "Bash(git log:*)"

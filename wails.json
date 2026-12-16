@@ -1,0 +1,25 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Lav Kompjuteri",
+  "outputfilename": "LavKompjuteri",
+  "frontend:dir": "frontend",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "wailsjsdir": "frontend",
+  "author": {
+    "name": "Lav Kompjuteri"
+  },
+  "info": {
+    "companyName": "Lav Kompjuteri",
+    "productName": "Lav Kompjuteri",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright © 2026 Lav Kompjuteri"
+  },
+  "bindings": {
+    "ts_generation": {
+      "outputType": "interfaces"
+    }
+  }
+}

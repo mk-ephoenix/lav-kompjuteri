@@ -2,12 +2,9 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
+// Wails runs `npm run dev` for `wails dev` and `npm run build` for `wails build`.
+// There is no HTTP API to proxy: the frontend talks to Go through the generated
+// bindings in ./wailsjs.
 export default defineConfig({
   plugins: [react()],
-  server: {
-    // In dev, forward API calls to the Go backend so the app can use relative /api URLs.
-    proxy: {
-      '/api': 'http://localhost:8080',
-    },
-  },
 })
