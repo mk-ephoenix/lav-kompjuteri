@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-// Hand-drawn SVG icons for home-screen tiles that have no matching emoji.
+// Hand-drawn SVG icons for buttons that have no matching emoji.
 // Each one depicts the same object as the icon in the original desktop app.
 
 const svgProps = {
@@ -170,6 +170,28 @@ export function PalletIcon() {
       {box(3, 14, 12, 9)}
       {box(16, 14, 12, 9)}
       {box(9, 5, 12, 9)}
+    </svg>
+  )
+}
+
+/** Red curved "go back" arrow (Nazad on module screens). */
+export function BackArrowIcon() {
+  const id = useId()
+  return (
+    <svg {...svgProps}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff6b5a" />
+          <stop offset="1" stopColor="#b3120a" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M27 29c1.5-9-3-16-12-16V7L3 16l12 9v-6c6 0 10 3 12 10z"
+        fill={`url(#${id})`}
+        stroke="#7a0c06"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

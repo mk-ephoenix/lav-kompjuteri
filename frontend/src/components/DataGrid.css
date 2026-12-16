@@ -1,0 +1,165 @@
+.data-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid #b6a26a;
+  background: #f0f0f0;
+}
+
+.data-grid__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+    outline-offset: -2px;
+  }
+}
+
+.data-grid__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: #fff;
+  font: 13px/1.2 Arial, Helvetica, sans-serif;
+  color: #000;
+
+  & th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 40px;
+    padding: 2px 4px;
+    border-right: 1px solid #8cc46c;
+    border-bottom: 2px solid #4f9a33;
+    background: linear-gradient(to bottom, #c8f2a4, #7fcf58 55%, #5cb53c);
+    font: 700 14px/1.2 'Segoe UI', system-ui, sans-serif;
+    vertical-align: middle;
+  }
+
+  & td {
+    height: 24px;
+    padding: 2px 3px;
+    overflow: hidden;
+    border-right: 1px solid #ddd8c4;
+    border-bottom: 1px solid #ebe6cc;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  & tbody tr:nth-child(even) td {
+    background: #fffbd8;
+  }
+
+  & tbody tr.is-selected td {
+    border-top: 1px solid #8f7272;
+    border-bottom-color: #8f7272;
+    background: #dcc9c9;
+  }
+}
+
+.data-grid__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+
+}
+
+.data-grid__sort {
+  min-width: 0;
+  padding: 0 2px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.data-grid__sort-mark {
+  margin-left: 3px;
+  font-size: 9px;
+  vertical-align: 1px;
+}
+
+.data-grid__search {
+  flex: none;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &.is-active {
+    border-color: #3d7d24;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.data-grid__filter {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 1px 3px;
+  border: 1px solid #6aa84f;
+  font: 400 12px Arial, Helvetica, sans-serif;
+}
+
+.data-grid__empty {
+  padding: 12px;
+  color: #6b6b6b;
+  font-style: italic;
+}
+
+.data-grid__tool {
+  /* Just above the grid's top-right corner, so it never covers a column header. */
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 3px;
+  z-index: 2;
+  padding: 0 4px;
+  border: 1px solid #9a9a9a;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.data-grid__table .data-grid__check {
+  padding: 0;
+  text-align: center;
+
+  & input {
+    margin: 0;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+}

@@ -12,10 +12,12 @@ import {
 } from '../components/TileIcons'
 import { TileButton } from '../components/TileButton'
 import type { HomeAction, Menu } from '../types/menu'
+import { APP_VERSION, COMPANY } from '../utils/appInfo'
 import './HomeScreen.css'
 
 // Spec: docs/screens/home/DESCRIPTION.md and the screenshots next to it.
-// TODO: tiles, menu items and KRAJ get onClick handlers once their screens exist.
+// Tiles and menu items call onOpen with their id; App opens the screens that exist.
+// TODO: KRAJ.
 
 const MENUS: Menu[] = [
   {
@@ -105,11 +107,12 @@ const RIGHT_ACTIONS: HomeAction[] = [
 
 const SHOWCASE_PICTURES = ['📋', '🍓', '🍎', '🍒', '🫐']
 
-// Company shown on the screen. Hard-coded for now; will come from settings/backend later.
-const COMPANY = { name: 'Z.A. FRUIT d.o.o.', address: '14000 Valjevo' }
-const APP_VERSION = '2.3.94.1'
+interface HomeScreenProps {
+  /** Called with the id of the clicked tile or menu item, e.g. "suppliers". */
+  onOpen?: (id: string) => void
+}
 
-export function HomeScreen() {
+export function HomeScreen({ onOpen }: HomeScreenProps) {
   // The tile under the mouse (or keyboard focus); its icon is shown large in the center.
   const [hovered, setHovered] = useState<HomeAction | null>(null)
 
@@ -118,6 +121,7 @@ export function HomeScreen() {
       key={action.id}
       label={action.label}
       icon={action.icon}
+      onClick={() => onOpen?.(action.id)}
       onHoverChange={(isHovered) =>
         setHovered((current) => {
           if (isHovered) return action
@@ -130,7 +134,7 @@ export function HomeScreen() {
 
   return (
     <div className="home">
-      <MenuBar menus={MENUS} />
+      <MenuBar menus={MENUS} onSelect={(_menu, item) => onOpen?.(item.id)} />
 
       <header className="home__banner">
         <h1 className="home__title">Otkup voća i povrća</h1>

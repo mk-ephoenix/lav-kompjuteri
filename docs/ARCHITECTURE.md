@@ -77,5 +77,8 @@ Keep this table up to date when you add endpoints.
 |---|---|
 | 2026-12-14 | Monorepo with `frontend/` (React + TS + Vite) and `backend/` (Go, stdlib only). |
 | 2026-12-15 | Database: SQLite in a single file `backend/data/app.db` (WAL mode), git-ignored. Go driver to be picked with the first feature that uses it. |
+| 2026-12-15 | Frontend navigation: hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`, no router package. Flat screens only; Back button and reload work without server rewrites. Revisit if nested routes or route params are needed. |
+| 2026-12-15 | Suppliers screen (Dobavljači) runs on an in-memory mock (`src/api/suppliers.ts`, invented sample data) until the backend has `/api/suppliers`. The mock functions have the same async/throwing shape as real fetch wrappers, so only that file changes when the endpoints exist. |
+| 2026-12-15 | Printed documents (supplier list, ID cards, purchase contract) are React components printed with `window.print()` and `@media print` CSS, no PDF library. Barcodes use a small in-house Code 128 encoder (`src/utils/code128.ts`) instead of a dependency. |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a database, router library, auth approach, hosting…).
