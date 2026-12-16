@@ -1,205 +1,32 @@
-/*
- * Offline rule: no @import or url() pointing at the internet (no Google Fonts,
- * no CDNs). Use system fonts, or install a font from npm (e.g. @fontsource/*)
- * and import it in main.tsx so Vite bundles the files.
- */
 :root {
-  --text: #3f3a47;
-  --text-h: #08060d;
-  --muted: #6b6375;
-  --bg: #fff;
-  --card: #fafafa;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #7a1fd1;
-  --error: #b42318;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 15px/1.5 var(--sans);
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  font: 16px/1.4 'Segoe UI', system-ui, Roboto, sans-serif;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #d1d5db;
-    --text-h: #f3f4f6;
-    --muted: #9ca3af;
-    --bg: #16171d;
-    --card: #1c1d24;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --error: #f97066;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
-  display: grid;
-  gap: 16px;
+#root {
+  min-height: 100svh;
 }
 
-h1,
-h2 {
-  color: var(--text-h);
-  font-weight: 600;
-  margin: 0;
-}
-h1 {
-  font-size: 28px;
-}
-h2 {
-  font-size: 18px;
-  margin-bottom: 8px;
-}
-p {
-  margin: 0 0 8px;
-}
-
-code {
-  font-family: var(--mono);
-  font-size: 13px;
-  background: var(--code-bg);
-  padding: 2px 6px;
-  border-radius: 4px;
-  word-break: break-all;
-}
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.muted {
-  color: var(--muted);
-}
-.error {
-  color: var(--error);
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
-  margin: 0;
-}
-.facts dt {
-  color: var(--muted);
-}
-.facts dd {
-  margin: 0;
-}
-
-.row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-input {
-  flex: 1;
-  font: inherit;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-}
-
-button {
-  font: inherit;
-  padding: 6px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-button.link {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--accent);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.navbar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--card);
-}
-.brand {
-  font-weight: 600;
-  color: var(--text-h);
-  margin-right: 16px;
-}
-button.nav-item {
-  background: none;
-  border: 1px solid transparent;
-  color: var(--text);
-}
-button.nav-item:hover {
-  border-color: var(--border);
-}
-button.nav-item.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.hero-card {
-  padding: 32px 0 8px;
-}
-.hero-card h1 {
-  margin-bottom: 8px;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-button.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 16px;
-  text-align: left;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text-h);
-}
-button.tile:hover {
-  border-color: var(--accent);
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

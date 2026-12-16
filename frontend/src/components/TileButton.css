@@ -1,0 +1,63 @@
+.tile-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid #f7c98a;
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    #fde6a8 0%,
+    #fbb03b 12%,
+    #f7941d 45%,
+    #f9a825 80%,
+    #ffe082 100%
+  );
+  box-shadow: 0 1px 2px rgba(120, 50, 0, 0.35);
+  color: #3a1600;
+  font: 700 18px/1.25 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.3px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    filter 0.15s,
+    transform 0.05s;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+    outline-offset: 1px;
+  }
+}
+
+.tile-button__icon {
+  flex: none;
+  width: 36px;
+  font-size: 28px;
+  line-height: 1;
+  text-align: center;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+
+.tile-button__label {
+  flex: 1;
+}
+
+/* A button with no icon centers its label (e.g. "KRAJ"). */
+.tile-button:not(:has(.tile-button__icon)) .tile-button__label {
+  text-align: center;
+}
+
+.tile-button__icon svg {
+  display: block;
+  margin: 0 auto;
+}

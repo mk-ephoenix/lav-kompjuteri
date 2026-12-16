@@ -1,20 +1,24 @@
-import { useState } from 'react'
-import { NavBar } from './components/NavBar'
-import { HomePage } from './pages/HomePage'
-import { SettingsPage } from './pages/SettingsPage'
-import type { Page } from './types/navigation'
+import { Quit } from '../wailsjs/runtime/runtime'
+import { navigate, useHashRoute } from './hooks/useHashRoute'
+import { HomeScreen } from './pages/HomeScreen'
+import { SuppliersScreen } from './pages/SuppliersScreen'
 
-// Simple state-based navigation: a desktop window has no address bar, so a
-// router library isn't needed. The app always starts on the home page.
+/** Ids of home-screen tiles and menu items that open a screen with that route. */
+const SCREEN_ROUTES = new Set(['suppliers'])
+
 function App() {
-  const [page, setPage] = useState<Page>('home')
+  const route = useHashRoute()
+
+  if (route === 'suppliers') return <SuppliersScreen onBack={() => navigate('')} />
 
   return (
-    <>
-      <NavBar current={page} onNavigate={setPage} />
-      {page === 'home' && <HomePage onNavigate={setPage} />}
-      {page === 'settings' && <SettingsPage />}
-    </>
+    <HomeScreen
+      onOpen={(id) => {
+        // "KRAJ" closes the desktop app.
+        if (id === 'exit') Quit()
+        else if (SCREEN_ROUTES.has(id)) navigate(id)
+      }}
+    />
   )
 }
 

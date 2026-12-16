@@ -1,0 +1,55 @@
+---
+name: implement-screen
+description: Implement a UI screen from its spec in docs/screens/<screen-name>/. Use whenever the user asks to implement, build, create or make a screen/page by name (e.g. "implement the home screen", "napravi home ekran"). Reads DESCRIPTION.md and any images in that screen's folder and builds the screen in the frontend (and the Go bindings + SQLite tables if the screen needs data).
+---
+
+# Implement a screen
+
+Screen specs live in `docs/screens/<screen-name>/`. Each folder has a `DESCRIPTION.md` (the spec) and may have images (mockups such as `home.png`) and other files.
+
+## 1. Find the screen folder
+
+- Take the screen name from the user's request (e.g. "home", "product list").
+- List `docs/screens/` and pick the folder that matches, ignoring case and treating spaces, `-` and `_` as equivalent (e.g. "Product List" → `product-list/`).
+- If nothing matches or several folders could match, show the user the available folder names and ask which one. Don't guess.
+
+## 2. Read the whole spec
+
+- Read `DESCRIPTION.md` in full (match the file name case-insensitively: `DESCRIPTION.md`, `description.md`).
+- Open every image in the folder with the Read tool; mockups show layout, spacing and colors the text may leave out. When text and image disagree, the text wins. Mention the conflict to the user.
+- Read any other files in the folder too (sample data, notes).
+- The spec may be partly in Serbian (for example "Opis" means "description"). Keep the UI labels exactly as the spec writes them.
+
+## 3. Plan
+
+- List what the screen contains: sections, components, interactions, and data.
+- If the screen needs data, write down the binding contract first: the Go method on `backend.App`, its parameters, and the JSON shape it returns (see "Frontend ↔ Go" in `docs/ARCHITECTURE.md`). There is no HTTP API. Data lives in the local SQLite database (`%AppData%\LavKompjuteri\app.db`); a new table is a new migration. The `/add-binding` skill has the step-by-step.
+- Ask the user only about real gaps that change the result. For small details, pick a sensible default and say so at the end.
+
+## 4. Implement
+
+Follow the root `CLAUDE.md`, `frontend/CLAUDE.md` and `backend/CLAUDE.md`:
+- Work on a branch `feature/<screen-name>-screen`, not `main`.
+- Try it in the desktop window with `wails dev` (repo root).
+- Backend first, if the screen needs data: use the `backend-engineer` subagent and give it the binding contract (migration, queries, `App` method, `wails generate module`).
+- Then the frontend, with the `frontend-engineer` subagent:
+  - the screen goes in `frontend/src/pages/<ScreenName>Screen.tsx` (component `<ScreenName>Screen`, e.g. `HomeScreen`)
+  - reusable parts go in `src/components/`
+  - calls to Go go in `src/api/` (wrappers around `wailsjs/go/backend/App`, using `call()`)
+  - types go in `src/types/`
+  - wire the screen into `App.tsx` (hash route) and, if a home tile/menu item opens it, `SCREEN_ROUTES`
+- Every binding call needs loading and error states.
+- Offline only: no CDN, Google Fonts or remote images. Check printing, downloads and clipboard in the Wails window (`wails dev`), not only in a browser.
+- Don't add npm packages or Go modules without saying why (for example a router or an icon library). Prefer what's already installed.
+
+## 5. Verify and document
+
+- Frontend: `cd frontend && npm run lint && npm run build`.
+- Go (if touched, repo root): `gofmt -l main.go backend && go vet ./... && go test ./...`.
+- Run the `code-reviewer` subagent on the change and fix what it finds.
+- New bindings go in the bindings table, new tables in the schema table of `docs/ARCHITECTURE.md`. New decisions go in its decisions log.
+- Report back with:
+  - which spec folder was used
+  - what was built (files)
+  - any spec items you skipped, or defaults you chose
+  - check results

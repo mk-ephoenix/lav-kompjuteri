@@ -43,6 +43,7 @@ Delete the file to start with an empty database. Back it up by copying it while 
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – how the pieces fit together, bindings, database, offline rules
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) – branching, commits, PRs, definition of done
+- [docs/screens/](docs/screens/) – screen specs (description + mockups) for every screen
 - [CLAUDE.md](CLAUDE.md) – instructions Claude Code reads automatically when working in this repo
 
 ## Working with Claude Code
@@ -57,6 +58,7 @@ Open Claude Code in the repo root. It loads `CLAUDE.md` (plus `frontend/CLAUDE.m
 
 | Skill | Use it for |
 |---|---|
+| `/implement-screen` | Building a screen from its spec in `docs/screens/<screen>/` |
 | `/add-binding` | Adding a feature end to end: migration → query → `App` method → bindings → UI |
 | `/build-windows` | Producing and checking the Windows `.exe` |
 

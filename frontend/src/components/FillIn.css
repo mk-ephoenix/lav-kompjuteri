@@ -1,0 +1,6 @@
+.fill-in {
+  display: inline-block;
+  height: 1em;
+  border-bottom: 1px solid currentColor;
+  vertical-align: baseline;
+}

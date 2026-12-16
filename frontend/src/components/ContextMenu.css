@@ -1,0 +1,80 @@
+.context-menu {
+  position: fixed;
+  z-index: 100;
+  font: 14px/1.2 'Segoe UI', system-ui, sans-serif;
+}
+
+.context-menu__list {
+  min-width: 200px;
+  margin: 0;
+  padding: 3px 0;
+  border: 1px solid #a0a0a0;
+  background: #fff;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.25);
+  list-style: none;
+}
+
+.context-menu__list--sub {
+  position: absolute;
+  top: -4px;
+  left: 100%;
+  min-width: 170px;
+}
+
+.context-menu--flip .context-menu__list--sub {
+  right: 100%;
+  left: auto;
+}
+
+.context-menu__entry {
+  position: relative;
+}
+
+.context-menu__entry--separated {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #e2e2e2;
+}
+
+.context-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid transparent;
+  background: none;
+  color: #1a1a1a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible,
+  &.is-open {
+    border-color: #99c9ef;
+    background: #e3f0fb;
+    outline: none;
+  }
+
+  &:disabled {
+    color: #a5a5a5;
+    cursor: default;
+  }
+}
+
+.context-menu__icon {
+  flex: none;
+  width: 20px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.context-menu__label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.context-menu__arrow {
+  font-size: 11px;
+}

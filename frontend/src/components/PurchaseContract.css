@@ -1,0 +1,118 @@
+.contract {
+  color: #000;
+  font: 9.5pt/1.45 Calibri, Carlito, 'Segoe UI', sans-serif;
+  text-align: justify;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.contract__title {
+  margin: 0 0 4mm;
+  font: italic 700 13pt/1.2 Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+
+.contract__number {
+  margin-left: 4mm;
+  font-size: 15pt;
+  font-style: normal;
+  text-decoration: underline;
+}
+
+.contract__intro {
+  margin-bottom: 6mm !important;
+  padding-left: 4mm;
+  font-style: italic;
+}
+
+.contract__parties {
+  margin: 0;
+  padding: 0 0 0 4mm;
+  list-style: none;
+  counter-reset: party;
+
+  & > li:not(.contract__and) {
+    counter-increment: party;
+
+    &::before {
+      content: counter(party) '.';
+      display: inline-block;
+      width: 14mm;
+    }
+  }
+}
+
+.contract__and {
+  margin: 1mm 0;
+}
+
+.contract__party-name {
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.contract__parties-note {
+  margin: 8mm 0 4mm !important;
+  padding-left: 4mm;
+  font-style: italic;
+}
+
+.contract__section {
+  margin-top: 5mm;
+}
+
+.contract__section-title {
+  display: flex;
+  margin: 0 0 2mm;
+  font-size: 9.5pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.contract__num {
+  flex: none;
+  width: 12mm;
+}
+
+.contract__clause {
+  display: flex;
+  margin: 0 0 2.5mm 7mm;
+  break-inside: avoid;
+
+  & p + p {
+    margin-top: 2.5mm;
+  }
+}
+
+.contract__signatures {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10mm;
+  margin-top: 14mm;
+  break-inside: avoid;
+  text-align: center;
+}
+
+.contract__sign-label {
+  font-style: italic;
+}
+
+.contract__sign-name {
+  margin-top: 2mm !important;
+  font-size: 11pt;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.contract__sign-line {
+  display: block;
+  width: 55mm;
+  margin: 8mm auto 0;
+  border-bottom: 1px solid #000;
+}
+
+.contract__stamp {
+  font-weight: 700;
+}

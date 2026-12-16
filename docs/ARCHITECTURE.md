@@ -32,6 +32,7 @@ lav/
 │   ├── skills/             # project skills (/add-binding, /build-windows)
 │   └── settings.json       # shared Claude Code permissions
 ├── docs/                   # project documentation (this file)
+│   └── screens/<screen>/   # screen specs: DESCRIPTION.md + mockups (Serbian UI text)
 ├── go.mod / go.sum         # module github.com/mk-ephoenix/lav-kompjuteri (one module for the whole app)
 ├── main.go                 # Wails entry: window options, embedded assets, lifecycle, Bind
 ├── wails.json              # Wails project config (frontend commands, product info, TS binding style)
@@ -45,7 +46,7 @@ lav/
     ├── CLAUDE.md
     ├── wailsjs/            # GENERATED bindings + runtime (don't edit)
     ├── scripts/check-offline.mjs
-    ├── src/                # main.tsx → App.tsx → pages/, components/, api/, types/
+    ├── src/                # main.tsx → App.tsx → pages/, components/, api/, types/, hooks/, utils/
     └── vite.config.ts
 ```
 
@@ -58,10 +59,12 @@ lav/
 - `main.go` only changes for window options or to bind another struct.
 
 ### Frontend
-- Pages/screens: `src/pages/<PageName>.tsx`. Navigation is plain React state in `App.tsx` (no router library): add the page to `Page` in `src/types/navigation.ts`, a case in `App.tsx` and an item in `src/components/NavBar.tsx`. The app always starts on `HomePage`.
+- Screens: `src/pages/<Name>Screen.tsx` (+ `<Name>Screen.css`), built from the spec in `docs/screens/<name>/`. Navigation is hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`; add the route in `App.tsx` (and to `SCREEN_ROUTES` if a home tile/menu item opens it). The app starts on `HomeScreen` (route `''`).
 - Reusable UI: `src/components/<Component>.tsx`
 - Calls to Go: `src/api/<area>.ts` – one small typed function per binding, wrapped in `call()`
 - Shared types: `src/types/` (re-export the generated `wailsjs/go/models.ts` types)
+- Custom hooks: `src/hooks/use<Name>.ts`
+- Pure helpers (formatting, exports, barcodes): `src/utils/<name>.ts`
 - Local assets (images, font files): `src/assets/`, or an npm package
 
 ## Frontend ↔ Go: Wails bindings
@@ -115,11 +118,13 @@ No environment variables or config files are needed. Product name/version for th
 | Date | Decision |
 |---|---|
 | 2026-12-14 | Monorepo with `frontend/` (React + TS + Vite) and `backend/` (Go, stdlib only). |
+| 2026-12-15 | Frontend navigation: hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`, no router package. Flat screens only. Works unchanged inside the Wails window. Revisit if nested routes or route params are needed. |
+| 2026-12-15 | Suppliers screen (Dobavljači) runs on an in-memory mock (`src/api/suppliers.ts`, invented sample data) until Go bindings + a `suppliers` table exist. The mock functions have the same async/throwing shape as the binding wrappers, so only that file changes. |
+| 2026-12-15 | Printed documents (supplier list, ID cards, purchase contract) are React components printed with `window.print()` and `@media print` CSS, no PDF library. Barcodes use a small in-house Code 128 encoder (`src/utils/code128.ts`) instead of a dependency. Printing must be verified in WebView2 on Windows. |
 | 2026-12-16 | Became an offline Windows desktop app on **Wails v2** (v2.17.3). The HTTP server (`backend/cmd/server`, `/api/health`) and the Vite `/api` proxy were removed. Frontend ↔ Go uses Wails bindings. |
 | 2026-12-16 | One Go module at the repo root (`github.com/mk-ephoenix/lav-kompjuteri`, Go 1.26 as required by Wails 2.17). `main.go` must be at the root because `go:embed` cannot reach `../frontend/dist`. `go.mod` has `ignore ./frontend` so `./...` skips `node_modules`. |
-| 2026-12-16 | SQLite through `modernc.org/sqlite` (pure Go, no CGo); `mattn/go-sqlite3` is banned. DB in `os.UserConfigDir()/LavKompjuteri/app.db`, WAL + foreign keys, migrations via `PRAGMA user_version`. No ORM. |
+| 2026-12-16 | SQLite through `modernc.org/sqlite` (pure Go, no CGo); `mattn/go-sqlite3` is banned. DB in `os.UserConfigDir()/LavKompjuteri/app.db` (replaces the 2026-12-15 plan of `backend/data/app.db`: an installed exe has no repo folder, and Program Files is not writable), WAL + foreign keys, migrations via `PRAGMA user_version`. No ORM. |
 | 2026-12-16 | Generated `frontend/wailsjs/` is committed, with TS interfaces (not classes) so it passes the frontend's `erasableSyntaxOnly` TS setting. |
 | 2026-12-16 | Offline enforced at build time by `frontend/scripts/check-offline.mjs`. |
-| 2026-12-16 | Navigation via React state in `App.tsx`, not a router library: a desktop window has no URL bar or deep links. Start page is Home; database status and settings are on the Settings page. |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a dependency, schema approach, installer, code signing, auto-update…).
