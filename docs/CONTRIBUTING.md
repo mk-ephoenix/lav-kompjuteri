@@ -2,24 +2,28 @@
 
 ## First day checklist
 
-1. Install Node 22+ and Go 1.24+.
-2. Clone the repo and run both apps (see the root [README](../README.md)).
-3. Open http://localhost:5173 and check http://localhost:8080/api/health returns `{"status":"ok"}`.
+1. Install Node 22+, Go 1.26+, and the Wails CLI: `go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.3`.
+   - Windows: WebView2 runtime (already there on Windows 11).
+   - macOS: Xcode Command Line Tools (`xcode-select --install`).
+2. Run `wails doctor` and fix anything it reports.
+3. Clone the repo and run `wails dev` in the root. A window titled *Lav Kompjuteri* opens; the Status card should show the database path, `wal` and foreign keys `on`.
 4. Read [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Branches
 
-- `main` is always deployable. Don't push to it directly.
+- `main` is always releasable. Don't push to it directly.
 - Branch from `main`: `feature/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
 
 ## Commits
 
-Use Conventional Commits, with the app as scope when it applies:
+Use Conventional Commits, with the area as scope when it applies:
 
 ```
 feat(frontend): add product list page
-fix(backend): return 404 for unknown product id
-docs: describe deployment
+feat(backend): add products table and ListProducts binding
+fix(backend): return ErrNotFound for unknown product id
+build: bump Wails to v2.x.y
+docs: describe installer
 ```
 
 ## Before opening a PR (definition of done)
@@ -27,22 +31,29 @@ docs: describe deployment
 Frontend (`cd frontend`):
 ```bash
 npm run lint
-npm run build      # also type-checks
+npm run build      # type-check + bundle + offline check
 ```
 
-Backend (`cd backend`):
+Go (repo root, after the frontend build so `frontend/dist` exists):
 ```bash
-gofmt -l .         # must print nothing
+gofmt -l main.go backend   # must print nothing
 go vet ./...
 go test ./...
 ```
 
+Desktop:
+```bash
+wails generate module                          # if a bound Go method changed – commit frontend/wailsjs/
+CGO_ENABLED=0 wails build -platform windows/amd64 -clean   # must succeed without CGo
+```
+
 Also:
-- New endpoint → add it to the endpoint table in `docs/ARCHITECTURE.md`.
-- New architectural choice → add a row to the decisions log.
-- New env variable → document it in `backend/CLAUDE.md` and `docs/ARCHITECTURE.md`.
+- New or changed binding → update the bindings table in `docs/ARCHITECTURE.md`.
+- New migration → update the schema table in `docs/ARCHITECTURE.md`.
+- New architectural choice or dependency → add a row to the decisions log.
+- Nothing that needs the internet at runtime (see "Offline rules" in ARCHITECTURE.md).
 
 ## Pull requests
 
-- One topic per PR, with a short description of what and why, and how you tested it.
+- One topic per PR, with a short description of what and why, and how you tested it (including a run of the app for UI changes).
 - Squash-merge into `main`.

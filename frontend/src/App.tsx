@@ -1,3 +1,4 @@
+import { Quit } from '../wailsjs/runtime/runtime'
 import { navigate, useHashRoute } from './hooks/useHashRoute'
 import { HomeScreen } from './pages/HomeScreen'
 import { SuppliersScreen } from './pages/SuppliersScreen'
@@ -10,7 +11,15 @@ function App() {
 
   if (route === 'suppliers') return <SuppliersScreen onBack={() => navigate('')} />
 
-  return <HomeScreen onOpen={(id) => SCREEN_ROUTES.has(id) && navigate(id)} />
+  return (
+    <HomeScreen
+      onOpen={(id) => {
+        // "KRAJ" closes the desktop app.
+        if (id === 'exit') Quit()
+        else if (SCREEN_ROUTES.has(id)) navigate(id)
+      }}
+    />
+  )
 }
 
 export default App

@@ -17,7 +17,7 @@ import './HomeScreen.css'
 
 // Spec: docs/screens/home/DESCRIPTION.md and the screenshots next to it.
 // Tiles and menu items call onOpen with their id; App opens the screens that exist.
-// TODO: KRAJ.
+// "KRAJ" (tile and Ostalo menu) sends id 'exit'; App quits the desktop app.
 
 const MENUS: Menu[] = [
   {
@@ -152,7 +152,7 @@ export function HomeScreen({ onOpen }: HomeScreenProps) {
             highlight={hovered && { key: hovered.id, picture: hovered.icon }}
           />
           <div className="home__exit">
-            <TileButton label="KRAJ" />
+            <TileButton label="KRAJ" onClick={() => onOpen?.('exit')} />
           </div>
         </div>
 

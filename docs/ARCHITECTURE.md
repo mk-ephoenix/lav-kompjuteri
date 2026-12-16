@@ -3,19 +3,24 @@
 ## Overview
 
 ```
-Browser ──► frontend (Vite dev server :5173 / static build) ──/api/*──► backend (Go :8080) ──► SQLite (backend/data/app.db)
+┌──────────────── LavKompjuteri.exe (one file, works offline) ────────────────┐
+│                                                                             │
+│  WebView2 window                     Go                                     │
+│  ┌────────────────────────┐  Wails   ┌──────────────┐   ┌────────────────┐  │
+│  │ React UI (frontend/dist│ bindings │ backend.App  │──►│ internal/      │  │
+│  │ embedded via go:embed) │ ───────► │ (bound       │   │ database       │  │
+│  │ src/api → wailsjs/     │ ◄─────── │  methods)    │   │ (modernc       │  │
+│  └────────────────────────┘ JSON/IPC └──────────────┘   │  sqlite)       │  │
+│                                                         └───────┬────────┘  │
+└─────────────────────────────────────────────────────────────────┼───────────┘
+                                                                  ▼
+                                    %AppData%\LavKompjuteri\app.db (WAL mode)
 ```
 
-- **frontend** is a single-page React app. In development Vite proxies `/api` to `http://localhost:8080` (see `frontend/vite.config.ts`). In production the built `frontend/dist/` is served as static files and `/api` must be routed to the backend by whatever sits in front (reverse proxy, hosting rewrite rule).
-- **backend** is a JSON HTTP API built on Go's standard library. It stores data in a single SQLite database file.
-
-## Database
-
-- **Engine:** SQLite, one file: `backend/data/app.db` (path relative to the `backend/` folder, i.e. where `go run ./cmd/server` is started).
-- **Mode:** WAL journal mode (`PRAGMA journal_mode=WAL`), so reads don't block the writer. Expect `app.db-wal` / `app.db-shm` next to the file while the server runs.
-- **Schema:** empty for now; `PRAGMA user_version` is `0`. Schema changes will be versioned through `user_version` once the first table is added.
-- **Git:** `*.db`, `*.db-wal`, `*.db-shm` in `backend/data/` are git-ignored (see `backend/.gitignore`); only `data/.gitkeep` is committed. Each developer/environment has its own local database file.
-- **Go driver:** not chosen yet. Go's standard library has `database/sql` but no SQLite driver, so the first feature that reads/writes the database must add one module (and log the choice below).
+- **Wails v2** (`main.go`, `wails.json`) builds the frontend, embeds `frontend/dist` into the Go binary with `go:embed`, opens a native window (WebView2 on Windows) and binds Go methods to JavaScript.
+- **frontend** is a React single-page app. It never makes HTTP requests: it calls Go through the generated bindings in `frontend/wailsjs/`.
+- **backend** is a Go package with the `App` struct whose exported methods are the API, plus `internal/` packages for the logic and SQLite access.
+- **Offline:** the app makes no network calls. All JS, CSS, fonts and images are bundled in the executable; data stays on the machine.
 
 ## Repository layout
 
@@ -24,61 +29,102 @@ lav/
 ├── CLAUDE.md               # Claude Code instructions (root)
 ├── .claude/
 │   ├── agents/             # project subagents for Claude Code
+│   ├── skills/             # project skills (/add-binding, /build-windows)
 │   └── settings.json       # shared Claude Code permissions
 ├── docs/                   # project documentation (this file)
-├── frontend/
+│   └── screens/<screen>/   # screen specs: DESCRIPTION.md + mockups (Serbian UI text)
+├── go.mod / go.sum         # module github.com/mk-ephoenix/lav-kompjuteri (one module for the whole app)
+├── main.go                 # Wails entry: window options, embedded assets, lifecycle, Bind
+├── wails.json              # Wails project config (frontend commands, product info, TS binding style)
+├── build/                  # appicon.png, windows/ (icon, manifest, version info), darwin/; bin/ = output (git-ignored)
+├── backend/
 │   ├── CLAUDE.md
-│   ├── src/                # React source – entry point main.tsx, root component App.tsx
-│   ├── public/             # static assets copied as-is
-│   └── vite.config.ts
-└── backend/
+│   ├── app.go              # App struct – every exported method is a frontend binding
+│   └── internal/
+│       └── database/       # open DB, pragmas, migrations, queries
+└── frontend/
     ├── CLAUDE.md
-    ├── go.mod              # module github.com/mk-ephoenix/lav-kompjuteri/backend
-    ├── cmd/server/main.go  # entry point: config, routes, server start
-    └── data/app.db         # SQLite database (local, git-ignored)
+    ├── wailsjs/            # GENERATED bindings + runtime (don't edit)
+    ├── scripts/check-offline.mjs
+    ├── src/                # main.tsx → App.tsx → pages/, components/, api/, types/, hooks/, utils/
+    └── vite.config.ts
 ```
 
 ## Where new code goes
 
+### Backend (Go)
+- New capability for the UI: exported method on `*backend.App` in `backend/app.go` (or `backend/<feature>.go` once it grows). Keep it thin.
+- Business logic: `backend/internal/<feature>/` – plain Go, no Wails imports, easy to test.
+- Database tables and queries: migration in `backend/internal/database/migrations.go`, queries in `backend/internal/database/<table>.go` (or a feature package that takes `*database.DB`).
+- `main.go` only changes for window options or to bind another struct.
+
 ### Frontend
-- Pages/screens: `src/pages/<PageName>.tsx`
+- Screens: `src/pages/<Name>Screen.tsx` (+ `<Name>Screen.css`), built from the spec in `docs/screens/<name>/`. Navigation is hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`; add the route in `App.tsx` (and to `SCREEN_ROUTES` if a home tile/menu item opens it). The app starts on `HomeScreen` (route `''`).
 - Reusable UI: `src/components/<Component>.tsx`
-- API calls: `src/api/<resource>.ts` – one small typed function per endpoint, always using relative `/api/...` URLs
-- Shared types: `src/types/`
+- Calls to Go: `src/api/<area>.ts` – one small typed function per binding, wrapped in `call()`
+- Shared types: `src/types/` (re-export the generated `wailsjs/go/models.ts` types)
 - Custom hooks: `src/hooks/use<Name>.ts`
-- Pure helpers (formatting etc.): `src/utils/<name>.ts`
+- Pure helpers (formatting, exports, barcodes): `src/utils/<name>.ts`
+- Local assets (images, font files): `src/assets/`, or an npm package
 
-### Backend
-- `cmd/server/main.go` stays thin: read config, wire routes, start the server.
-- Handlers: `internal/http/` (or `internal/<feature>/handler.go` once features grow)
-- Business logic: `internal/<feature>/` – plain Go, no `net/http` imports, so it is easy to test
-- Everything under `internal/` is private to this module.
+## Frontend ↔ Go: Wails bindings
 
-These folders are created as the first feature needs them; they don't exist yet.
+- Every exported method on `*backend.App` is exposed as `window.go.backend.App.<Method>` and as a typed function in `frontend/wailsjs/go/backend/App.js` / `App.d.ts`. Structs it returns become TS interfaces in `frontend/wailsjs/go/models.ts` (`wails.json` → `bindings.ts_generation.outputType: "interfaces"`).
+- Bindings are regenerated by `wails dev`, `wails build` and `wails generate module`. The generated files are committed so `npm run build` works without the Wails CLI; commit them together with the Go change.
+- Every call returns a Promise. A Go `error` rejects it with the error message string; `src/api/errors.ts#call` turns that into an `Error`.
+- Lifecycle hooks (`backend.Startup`, `backend.Shutdown`) and `backend.RuntimeContext` are package functions, not methods, so they are not exposed to JS.
 
-## API conventions
+### Current bindings
 
-- All routes are under `/api`, registered with method patterns: `mux.HandleFunc("GET /api/things/{id}", ...)`.
-- Request and response bodies are JSON (`Content-Type: application/json`).
-- Errors: proper HTTP status plus `{"error": "human readable message"}`.
-- Configuration comes from environment variables (`PORT`, default `8080`). Never commit secrets; use a local `.env` (git-ignored).
-
-### Current endpoints
-
-| Method | Path | Response |
+| Go method (`backend.App`) | JS (`src/api/app.ts`) | Returns |
 |---|---|---|
-| GET | `/api/health` | `{"status":"ok"}` |
+| `Status() Status` | `getStatus()` | `{ok, error?, database?: {path, sqliteVersion, journalMode, foreignKeys, schemaVersion}}` – replaces the old `GET /api/health` |
+| `ListSettings() ([]Setting, error)` | `listSettings()` | `[{key, value, updatedAt}]` ordered by key |
+| `GetSetting(key) (Setting, error)` | – | `{key, value, updatedAt}`; rejects if missing |
+| `SetSetting(key, value) (Setting, error)` | `saveSetting(key, value)` | stored setting (upsert); rejects on empty key |
+| `DeleteSetting(key) error` | `deleteSetting(key)` | rejects if missing |
 
-Keep this table up to date when you add endpoints.
+Keep this table up to date when you add bindings.
+
+## Database
+
+- Driver: `modernc.org/sqlite` (SQLite compiled to pure Go – no CGo, so `CGO_ENABLED=0` cross-builds for Windows work).
+- File: `os.UserConfigDir()/LavKompjuteri/app.db` – `%AppData%\LavKompjuteri\app.db` on Windows, `~/Library/Application Support/LavKompjuteri/app.db` on macOS. The directory is created (mode 0700) on first run.
+- Opened in `backend.Startup`, closed in `backend.Shutdown`. If opening fails the app still starts; `Status()` reports the error and data bindings reject with `database unavailable: …`.
+- Pragmas, set in the DSN so every pooled connection gets them: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`. `_txlock=immediate` makes every transaction `BEGIN IMMEDIATE` (takes the write lock up front; avoids mid-transaction `SQLITE_BUSY`).
+- Migrations: ordered SQL strings in `backend/internal/database/migrations.go`; current version stored in `PRAGMA user_version`; all pending ones run in one immediate transaction at startup, so two processes can't migrate at once. Append only. A DB newer than the app refuses to open rather than being damaged.
+- Only one copy of the app runs at a time (Wails `SingleInstanceLock` in `main.go`); a second launch brings the existing window to the front.
+
+### Schema
+
+| Version | Table | Columns |
+|---|---|---|
+| 1 | `settings` (STRICT) | `key TEXT PK`, `value TEXT NOT NULL`, `updated_at TEXT` (UTC ISO-8601) |
+
+## Offline rules
+
+- No CDN `<script>`/`<link>`, Google Fonts, remote images, analytics, or `fetch`/`import()` of internet URLs.
+- Fonts: system font stack today. For a custom font, `npm i @fontsource/<font>` and import it in `main.tsx`, so Vite bundles the files.
+- Icons: SVGs in `src/assets/` or an npm icon package.
+- `npm run build` runs `frontend/scripts/check-offline.mjs`, which fails if built HTML/CSS references a remote URL.
+- Windows needs the **WebView2 runtime**. It ships with Windows 11 and up-to-date Windows 10. Wails's default when it is missing is to offer to download it, which needs internet. For machines that may never be online, ship the WebView2 *Fixed Version* runtime next to the exe (Wails `windows.Options.WebviewBrowserPath`). Not configured yet.
+
+## Configuration
+
+No environment variables or config files are needed. Product name/version for the Windows file properties come from `wails.json` → `info`.
 
 ## Decisions log
 
 | Date | Decision |
 |---|---|
 | 2026-12-14 | Monorepo with `frontend/` (React + TS + Vite) and `backend/` (Go, stdlib only). |
-| 2026-12-15 | Database: SQLite in a single file `backend/data/app.db` (WAL mode), git-ignored. Go driver to be picked with the first feature that uses it. |
-| 2026-12-15 | Frontend navigation: hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`, no router package. Flat screens only; Back button and reload work without server rewrites. Revisit if nested routes or route params are needed. |
-| 2026-12-15 | Suppliers screen (Dobavljači) runs on an in-memory mock (`src/api/suppliers.ts`, invented sample data) until the backend has `/api/suppliers`. The mock functions have the same async/throwing shape as real fetch wrappers, so only that file changes when the endpoints exist. |
-| 2026-12-15 | Printed documents (supplier list, ID cards, purchase contract) are React components printed with `window.print()` and `@media print` CSS, no PDF library. Barcodes use a small in-house Code 128 encoder (`src/utils/code128.ts`) instead of a dependency. |
+| 2026-12-15 | Frontend navigation: hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`, no router package. Flat screens only. Works unchanged inside the Wails window. Revisit if nested routes or route params are needed. |
+| 2026-12-15 | Suppliers screen (Dobavljači) runs on an in-memory mock (`src/api/suppliers.ts`, invented sample data) until Go bindings + a `suppliers` table exist. The mock functions have the same async/throwing shape as the binding wrappers, so only that file changes. |
+| 2026-12-15 | Printed documents (supplier list, ID cards, purchase contract) are React components printed with `window.print()` and `@media print` CSS, no PDF library. Barcodes use a small in-house Code 128 encoder (`src/utils/code128.ts`) instead of a dependency. Printing must be verified in WebView2 on Windows. |
+| 2026-12-16 | Became an offline Windows desktop app on **Wails v2** (v2.17.3). The HTTP server (`backend/cmd/server`, `/api/health`) and the Vite `/api` proxy were removed. Frontend ↔ Go uses Wails bindings. |
+| 2026-12-16 | One Go module at the repo root (`github.com/mk-ephoenix/lav-kompjuteri`, Go 1.26 as required by Wails 2.17). `main.go` must be at the root because `go:embed` cannot reach `../frontend/dist`. `go.mod` has `ignore ./frontend` so `./...` skips `node_modules`. |
+| 2026-12-16 | SQLite through `modernc.org/sqlite` (pure Go, no CGo); `mattn/go-sqlite3` is banned. DB in `os.UserConfigDir()/LavKompjuteri/app.db` (replaces the 2026-12-15 plan of `backend/data/app.db`: an installed exe has no repo folder, and Program Files is not writable), WAL + foreign keys, migrations via `PRAGMA user_version`. No ORM. |
+| 2026-12-16 | Generated `frontend/wailsjs/` is committed, with TS interfaces (not classes) so it passes the frontend's `erasableSyntaxOnly` TS setting. |
+| 2026-12-16 | Offline enforced at build time by `frontend/scripts/check-offline.mjs`. |
 
-Add a row whenever you make a choice a newcomer would otherwise ask about (adding a database, router library, auth approach, hosting…).
+Add a row whenever you make a choice a newcomer would otherwise ask about (adding a dependency, schema approach, installer, code signing, auto-update…).

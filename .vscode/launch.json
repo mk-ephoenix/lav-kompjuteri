@@ -7,8 +7,8 @@
         {
             "type": "editor-browser",
             "request": "launch",
-            "name": "Launch Integrated Browser against localhost",
-            "url": "http://localhost:5173",
+            "name": "Open wails dev in the integrated browser (Go bindings work on :34115)",
+            "url": "http://localhost:34115",
             "webRoot": "${workspaceFolder}"
         }
     ]
