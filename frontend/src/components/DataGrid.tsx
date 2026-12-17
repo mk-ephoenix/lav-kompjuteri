@@ -41,6 +41,11 @@ interface DataGridProps<T> {
   getRowKey: (row: T) => string
   selectedKey: string | null
   onSelect: (row: T) => void
+  /**
+   * Double-click or Enter on a row: "use this one" (e.g. pick it in a lookup
+   * dialog). Leave it out on screens where a click already loads the row.
+   */
+  onActivate?: (row: T) => void
   /** Base name of exported files, without extension. */
   exportName: string
   /** Element names for the XML export, e.g. { root: 'suppliers', row: 'supplier' }. */
@@ -57,6 +62,11 @@ interface DataGridProps<T> {
    */
   checkedKeys?: ReadonlySet<string>
   onCheckedChange?: (keys: ReadonlySet<string>) => void
+  /**
+   * Rows that belong to a record chosen elsewhere first (e.g. the items of the
+   * note selected in another grid): red header instead of green, as in the old app.
+   */
+  detail?: boolean
 }
 
 type MenuPosition = { x: number; y: number }
@@ -85,6 +95,8 @@ export function DataGrid<T>({
   onShownRowsChange,
   checkedKeys,
   onCheckedChange,
+  onActivate,
+  detail = false,
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLDivElement>(null)
@@ -192,6 +204,11 @@ export function DataGrid<T>({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget || shownRows.length === 0) return
+    if (e.key === 'Enter' && onActivate && selectedRow) {
+      e.preventDefault()
+      onActivate(selectedRow)
+      return
+    }
     if (e.key === ' ' && checkable && selectedKey !== null && selectedRow) {
       e.preventDefault()
       setChecked([selectedKey], !checkedKeys.has(selectedKey))
@@ -332,7 +349,7 @@ export function DataGrid<T>({
 
   return (
     <div
-      className="data-grid"
+      className={detail ? 'data-grid data-grid--detail' : 'data-grid'}
       style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
       onContextMenu={onContextMenu}
     >
@@ -482,6 +499,7 @@ export function DataGrid<T>({
                   className={key === selectedKey ? 'is-selected' : undefined}
                   aria-current={key === selectedKey ? 'true' : undefined}
                   onClick={() => onSelect(row)}
+                  onDoubleClick={onActivate && (() => onActivate(row))}
                 >
                   {checkable && (
                     <td className="data-grid__check">

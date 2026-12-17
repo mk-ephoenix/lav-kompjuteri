@@ -10,8 +10,20 @@ export function CreatePurchasePoint(arg1) {
   return window['go']['backend']['App']['CreatePurchasePoint'](arg1);
 }
 
+export function CreateReceiptNote(arg1) {
+  return window['go']['backend']['App']['CreateReceiptNote'](arg1);
+}
+
+export function CreateReceiptNoteItem(arg1) {
+  return window['go']['backend']['App']['CreateReceiptNoteItem'](arg1);
+}
+
 export function CreateSupplier(arg1) {
   return window['go']['backend']['App']['CreateSupplier'](arg1);
+}
+
+export function DailyReceiptReport(arg1) {
+  return window['go']['backend']['App']['DailyReceiptReport'](arg1);
 }
 
 export function DeletePackaging(arg1) {
@@ -20,6 +32,14 @@ export function DeletePackaging(arg1) {
 
 export function DeletePurchasePoint(arg1) {
   return window['go']['backend']['App']['DeletePurchasePoint'](arg1);
+}
+
+export function DeleteReceiptNote(arg1) {
+  return window['go']['backend']['App']['DeleteReceiptNote'](arg1);
+}
+
+export function DeleteReceiptNoteItem(arg1) {
+  return window['go']['backend']['App']['DeleteReceiptNoteItem'](arg1);
 }
 
 export function DeleteSetting(arg1) {
@@ -34,6 +54,14 @@ export function GetSetting(arg1) {
   return window['go']['backend']['App']['GetSetting'](arg1);
 }
 
+export function GetSupplierBalance(arg1) {
+  return window['go']['backend']['App']['GetSupplierBalance'](arg1);
+}
+
+export function ListFruits() {
+  return window['go']['backend']['App']['ListFruits']();
+}
+
 export function ListPackaging() {
   return window['go']['backend']['App']['ListPackaging']();
 }
@@ -42,12 +70,24 @@ export function ListPurchasePoints() {
   return window['go']['backend']['App']['ListPurchasePoints']();
 }
 
+export function ListReceiptNoteItems(arg1) {
+  return window['go']['backend']['App']['ListReceiptNoteItems'](arg1);
+}
+
+export function ListReceiptNotes() {
+  return window['go']['backend']['App']['ListReceiptNotes']();
+}
+
 export function ListSettings() {
   return window['go']['backend']['App']['ListSettings']();
 }
 
 export function ListSuppliers() {
   return window['go']['backend']['App']['ListSuppliers']();
+}
+
+export function NextReceiptNoteNumber() {
+  return window['go']['backend']['App']['NextReceiptNoteNumber']();
 }
 
 export function SetPrintPreviewOpen(arg1) {
@@ -68,6 +108,14 @@ export function UpdatePackaging(arg1) {
 
 export function UpdatePurchasePoint(arg1) {
   return window['go']['backend']['App']['UpdatePurchasePoint'](arg1);
+}
+
+export function UpdateReceiptNote(arg1) {
+  return window['go']['backend']['App']['UpdateReceiptNote'](arg1);
+}
+
+export function UpdateReceiptNoteItem(arg1) {
+  return window['go']['backend']['App']['UpdateReceiptNoteItem'](arg1);
 }
 
 export function UpdateSupplier(arg1, arg2) {

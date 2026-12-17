@@ -56,6 +56,69 @@ var migrations = []string{
 		created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
+
+	// 5: fruits (vrste voća) with their VAT rate in percent. TEMPORARY: filled
+	// by the dev seed only, until the Voće screen owns this table.
+	`CREATE TABLE fruits (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		name       TEXT NOT NULL CHECK (name <> ''),
+		vat_rate   REAL NOT NULL DEFAULT 10 CHECK (vat_rate >= 0),
+		created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
+
+	// 6: payments to suppliers, financial (money) or in goods. TEMPORARY:
+	// filled by the dev seed only, until the Isplate screen owns this table.
+	`CREATE TABLE supplier_payments (
+		id          INTEGER PRIMARY KEY AUTOINCREMENT,
+		supplier_id INTEGER NOT NULL REFERENCES suppliers (id) ON DELETE RESTRICT,
+		date        TEXT NOT NULL,
+		kind        TEXT NOT NULL CHECK (kind IN ('financial', 'goods')),
+		amount      REAL NOT NULL CHECK (amount >= 0),
+		created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX supplier_payments_supplier_id ON supplier_payments (supplier_id)`,
+
+	// 7: receipt notes (prijemni listovi). number ("Broj dokumenta") is the
+	// user-facing, unique and editable number, e.g. "9525/1"; date is YYYY-MM-DD.
+	`CREATE TABLE receipt_notes (
+		id                INTEGER PRIMARY KEY AUTOINCREMENT,
+		number            TEXT NOT NULL UNIQUE CHECK (number <> ''),
+		purchase_point_id INTEGER NOT NULL REFERENCES purchase_points (id) ON DELETE RESTRICT,
+		date              TEXT NOT NULL,
+		supplier_id       INTEGER NOT NULL REFERENCES suppliers (id) ON DELETE RESTRICT,
+		payment_days      INTEGER NOT NULL DEFAULT 60 CHECK (payment_days >= 0),
+		payment_type      TEXT NOT NULL DEFAULT 'transfer' CHECK (payment_type IN ('transfer', 'goods', 'cash')),
+		note              TEXT NOT NULL DEFAULT '',
+		created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX receipt_notes_supplier_id ON receipt_notes (supplier_id);
+	CREATE INDEX receipt_notes_purchase_point_id ON receipt_notes (purchase_point_id);
+	CREATE INDEX receipt_notes_date ON receipt_notes (date)`,
+
+	// 8: receipt note items (stavke prijemnog lista). packaging_weight is grams
+	// per crate; vat_rate is copied from the fruit when the item is saved.
+	`CREATE TABLE receipt_note_items (
+		id               INTEGER PRIMARY KEY AUTOINCREMENT,
+		receipt_note_id  INTEGER NOT NULL REFERENCES receipt_notes (id) ON DELETE CASCADE,
+		fruit_id         INTEGER NOT NULL REFERENCES fruits (id) ON DELETE RESTRICT,
+		packaging_id     INTEGER NOT NULL REFERENCES packaging (id) ON DELETE RESTRICT,
+		packaging_weight REAL NOT NULL DEFAULT 0 CHECK (packaging_weight >= 0),
+		price            REAL NOT NULL DEFAULT 0 CHECK (price >= 0),
+		gross            REAL NOT NULL DEFAULT 0 CHECK (gross >= 0),
+		net              REAL NOT NULL DEFAULT 0 CHECK (net >= 0),
+		vat_rate         REAL NOT NULL DEFAULT 0 CHECK (vat_rate >= 0),
+		new_received     INTEGER NOT NULL DEFAULT 0 CHECK (new_received >= 0),
+		new_issued       INTEGER NOT NULL DEFAULT 0 CHECK (new_issued >= 0),
+		old_received     INTEGER NOT NULL DEFAULT 0 CHECK (old_received >= 0),
+		old_issued       INTEGER NOT NULL DEFAULT 0 CHECK (old_issued >= 0),
+		created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX receipt_note_items_receipt_note_id ON receipt_note_items (receipt_note_id);
+	CREATE INDEX receipt_note_items_fruit_id ON receipt_note_items (fruit_id);
+	CREATE INDEX receipt_note_items_packaging_id ON receipt_note_items (packaging_id)`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

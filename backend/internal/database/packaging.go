@@ -104,10 +104,14 @@ func (db *DB) UpdatePackaging(ctx context.Context, p Packaging) (Packaging, erro
 	return p, nil
 }
 
-// DeletePackaging removes the packaging with id, or returns ErrNotFound.
+// DeletePackaging removes the packaging with id. It returns ErrNotFound, or
+// ErrInUse if receipt note items use the packaging.
 func (db *DB) DeletePackaging(ctx context.Context, id int64) error {
 	res, err := db.sql.ExecContext(ctx, "DELETE FROM packaging WHERE id = ?", id)
 	if err != nil {
+		if isForeignKeyViolation(err) {
+			return fmt.Errorf("packaging %d: %w", id, ErrInUse)
+		}
 		return fmt.Errorf("deleting packaging %d: %w", id, err)
 	}
 	n, err := res.RowsAffected()

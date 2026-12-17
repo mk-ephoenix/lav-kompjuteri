@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import type { Status } from '../components/ScreenChrome'
 
@@ -59,9 +59,16 @@ export const errorMessage = (err: unknown, fallback: string) =>
 
 export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
   const { load, getKey, emptyDraft, toDraft, fromDraft, messages } = options
-  const [items, setItems] = useState<T[]>([])
-  const [loadState, setLoadState] = useState<LoadState>('loading')
+  // The list belongs to the load (and attempt) that produced it, so when `load`
+  // changes (e.g. another receipt note) the old rows are never shown, edited
+  // or printed: until the new list arrives the hook is 'loading' and empty.
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [loaded, setLoaded] = useState<{
+    source: () => Promise<T[]>
+    attempt: number
+    state: 'ready' | 'error'
+    items: T[]
+  } | null>(null)
   // Key of the record loaded into the form; null while entering a new one.
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [draft, setDraft] = useState<D>(emptyDraft)
@@ -72,12 +79,10 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
     let cancelled = false
     load().then(
       (list) => {
-        if (cancelled) return
-        setItems(list)
-        setLoadState('ready')
+        if (!cancelled) setLoaded({ source: load, attempt: loadAttempt, state: 'ready', items: list })
       },
       () => {
-        if (!cancelled) setLoadState('error')
+        if (!cancelled) setLoaded({ source: load, attempt: loadAttempt, state: 'error', items: [] })
       },
     )
     return () => {
@@ -85,14 +90,31 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
     }
   }, [load, loadAttempt])
 
+  // The load in use now, read by saves/deletes that finish later.
+  const latestLoad = useRef(load)
+  useEffect(() => {
+    latestLoad.current = load
+  }, [load])
+  /** Whether the list switched (another `load`) since `source` was current. */
+  const switched = (source: () => Promise<T[]>) => latestLoad.current !== source
+
+  const mine = loaded !== null && loaded.source === load && loaded.attempt === loadAttempt ? loaded : null
+  const loadState: LoadState = mine?.state ?? 'loading'
+  const items = mine?.items ?? []
   const ready = loadState === 'ready'
   /** The record loaded into the form: Briši and per-record printouts act on it. */
   const current = items.find((r) => getKey(r) === editingKey) ?? null
 
-  const retryLoad = () => {
-    setLoadState('loading')
-    setLoadAttempt((n) => n + 1)
+  /**
+   * Changes the list, but only if it still belongs to the load current when
+   * the change started: a save that finishes after switching lists is dropped.
+   */
+  const setItems = (change: (list: T[]) => T[]) => {
+    const source = load
+    setLoaded((l) => (l !== null && l.source === source ? { ...l, items: change(l.items) } : l))
   }
+
+  const retryLoad = () => setLoadAttempt((n) => n + 1)
 
   /** Replaces the record with the same key in the list (e.g. after saving one field from the grid). */
   const replaceItem = (saved: T, oldKey = getKey(saved)) =>
@@ -145,8 +167,11 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
       return
     }
     const previous = current
+    const source = load
     return run(async () => {
       const saved = previous === null ? await options.create(record) : await options.update(record, previous)
+      // Saved, but the screen moved on to another list: leave its form alone.
+      if (switched(source)) return messages.saved
       if (previous === null) {
         setItems((list) => (options.insertNew === 'first' ? [saved, ...list] : [...list, saved]))
       } else {
@@ -168,8 +193,10 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
       return
     }
     if (!window.confirm(messages.confirmDelete(target))) return
+    const source = load
     return run(async () => {
       await options.remove(target)
+      if (switched(source)) return messages.deleted
       setItems((list) => list.filter((r) => getKey(r) !== getKey(target)))
       setEditingKey(null)
       setDraft(emptyDraft)

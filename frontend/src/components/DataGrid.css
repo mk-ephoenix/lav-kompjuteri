@@ -196,3 +196,22 @@
     vertical-align: middle;
   }
 }
+
+/* A detail grid (its rows belong to a record chosen elsewhere first): red
+   header instead of green, so the main table stands out (docs/screens/COMMON.md, "Grid"). */
+.data-grid--detail {
+  & .data-grid__table th {
+    border-right-color: #e88a7a;
+    border-bottom-color: #a51c0c;
+    background: linear-gradient(to bottom, #f7b3a4, #e8553a 55%, #c8361c);
+  }
+
+  & .data-grid__search:hover,
+  & .data-grid__search.is-active {
+    border-color: #a51c0c;
+  }
+
+  & .data-grid__filter {
+    border-color: #d2654f;
+  }
+}

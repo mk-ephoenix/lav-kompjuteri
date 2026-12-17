@@ -34,6 +34,25 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 	if err != nil || len(points) != len(samplePurchasePoints) || points[0].Name != samplePurchasePoints[0].Name {
 		t.Errorf("ListPurchasePoints = %+v, %v; want samplePurchasePoints in order", points, err)
 	}
+	fruits, err := a.ListFruits()
+	if err != nil || len(fruits) != len(sampleFruits) {
+		t.Errorf("ListFruits = %+v, %v; want %d fruits", fruits, err, len(sampleFruits))
+	}
+	notes, err := a.ListReceiptNotes()
+	if err != nil || len(notes) != len(sampleReceiptNotes) {
+		t.Fatalf("ListReceiptNotes = %+v, %v; want %d notes", notes, err, len(sampleReceiptNotes))
+	}
+	for i, n := range notes { // newest first
+		want := sampleReceiptNotes[len(sampleReceiptNotes)-1-i]
+		items, err := a.ListReceiptNoteItems(n.ID)
+		if n.Number != want.number || n.PurchasePointName != want.point || err != nil || len(items) != len(want.items) {
+			t.Errorf("note %+v with %d items (%v), want %q with %d items", n, len(items), err, want.number, len(want.items))
+		}
+	}
+	balance, err := a.GetSupplierBalance(sampleSupplierPayments[0].SupplierCode)
+	if err != nil || balance.GoodsValue == 0 || balance.FinancialPaid != 50000 || balance.GoodsPaid != 3500 {
+		t.Errorf("GetSupplierBalance = %+v, %v; want goods and both sample payments", balance, err)
+	}
 }
 
 func TestDevBuildUsesItsOwnDatabaseFolder(t *testing.T) {

@@ -233,10 +233,14 @@ func (db *DB) SeedSuppliers(ctx context.Context, suppliers []Supplier) (bool, er
 	return len(suppliers) > 0, nil
 }
 
-// DeleteSupplier removes the supplier with code, or returns ErrNotFound.
+// DeleteSupplier removes the supplier with code. It returns ErrNotFound, or
+// ErrInUse if receipt notes or payments reference the supplier.
 func (db *DB) DeleteSupplier(ctx context.Context, code string) error {
 	res, err := db.sql.ExecContext(ctx, "DELETE FROM suppliers WHERE code = ?", code)
 	if err != nil {
+		if isForeignKeyViolation(err) {
+			return fmt.Errorf("supplier %q: %w", code, ErrInUse)
+		}
 		return fmt.Errorf("deleting supplier %q: %w", code, err)
 	}
 	n, err := res.RowsAffected()

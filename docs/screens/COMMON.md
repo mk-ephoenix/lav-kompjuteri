@@ -25,6 +25,7 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 
 * One desktop window titled `Lav Kompjuteri` with the standard minimize / maximize / close. Screens have no title bar of their own.
 * The page fills the window height; the grid takes the height that is left.
+* **Small windows: scroll, never squeeze.** Fields, text boxes, framed boxes and buttons keep their own size in any window size, so nothing becomes too small to read. When a panel doesn't fit, that panel (or the page) gets a scrollbar instead. Only grids give up height, down to a minimum, because their rows scroll anyway. (In CSS: the parts of a flex column panel are `flex: none`; the panel has `overflow: auto`.)
 * **Closing the app** (the window's X, Alt+F4, the taskbar, the home screen's `KRAJ`) first asks, in a Windows message box titled `Lav Kompjuteri`: `Zatvoriti program?` with Yes / No (`No` is the default, so Enter keeps the app open). The buttons are labelled in the language of Windows.
 * **While the print preview is open** (it is drawn inside the window, so the window's X looks like it closes only the preview) the question is: `Otvoren je pregled štampe. Ovo zatvara ceo program, ne samo štampu.`, an empty line, then `Zatvoriti program?`
 
@@ -33,7 +34,7 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * Light yellow gradient strip.
 * Left: a screen icon (emoji or small drawing), then `Z.A. FRUIT` in red italic with the site label underneath. The site label is one shared company value, currently `Caric` (`utils/appInfo.ts`). TODO: take it from settings.
 * Then the screen title, large (e.g. `Dobavljači`).
-* Right: the toolbar. Each button is a large icon with a bold label; disabled buttons are faded. The last button is always `Nazad` (red back arrow).
+* Right: the toolbar, on the same row as the title. Each button is a large icon with a bold label beside it, in two lines: the first word, then the rest (`Štampaj` / `prijemni list`); a one-word label (`Nazad`) is one line. Disabled buttons are faded. The last button is always `Nazad` (red back arrow).
 * A toolbar button that opens a menu shows it under the button; clicking the button again, Escape or a click outside closes it.
 * `Štampaj` (printer icon), when the screen has it, is disabled until the list has loaded.
 
@@ -72,6 +73,8 @@ Every table on a module screen is a `DataGrid` (`components/DataGrid.tsx`), neve
 
 Look: thin frame, green gradient header row, white / light yellow striped rows, the selected row in grey-pink.
 
+* **Main and detail grids:** a grid whose rows belong to a record chosen first somewhere else on the screen (the items of the note selected in another grid, or of the open record) is a *detail* grid: its header row is **red** instead of green (`DataGrid` prop `detail`), as in the old app, so the main table stands out. Everything else is the same. A description names its detail grids.
+
 * **Columns** have fixed widths, given per column in the description. A column described as "fills" has no fixed width and takes the leftover width, so there is no empty space after the last column.
 * **Header labels** are centered and wrap onto a second line at spaces when they don't fit (a third line would be cut off).
 * **Table options button `⧉`** (tooltip `Opcije tabele`) at the right end of the header row, directly above the rows' vertical scrollbar and as wide as it, as in the old app; opens the same menu as a right-click. The scrollbar starts below the header. When all rows fit (no scrollbar), the last column's data cells reach under the `⧉`, but its header label keeps its own width.
@@ -91,10 +94,19 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
   * Copy and export use the visible columns; checkbox columns become `Da` / `Ne`.
 * **States:** `Učitavanje…` while loading; on failure a message (`<Things> nisu učitani.` / `<Thing> nije učitana.`, given in the description) with a `Pokušaj ponovo` button; `Nema podataka.` when no row matches.
 
+## Lookup (🔍 next to a field)
+
+* A field whose value comes from another list (e.g. a supplier's code) has a 🔍 button after it; the value can also be typed.
+* 🔍 opens the list over the screen, looking like a small module screen: header with the list's icon, title and `Nazad` (no company name, smaller title), then a grid (a `DataGrid`, so sorting, search and the right-click menu work), and the hint `Dvoklik ili Enter bira red.`
+* Click selects a row; double-click or Enter picks it, fills the field and closes the list. `Nazad` or Escape closes it without picking.
+* **Width:** the list is as wide as its grid's columns (at least 460 px, at most the window), so there is no wide half-empty column. A lookup's columns all have fixed widths; none fills.
+* Code: `LookupDialog` (`components/LookupDialog.tsx`); the grid's `onActivate` handles double-click / Enter.
+
 ## Printing
 
 * Printed with the system print dialog; only the document is printed, not the screen. A4 portrait, 12 mm margins.
-* **List printout layout** (every report / izveštaj): the screen title in a rounded box, then a table with a blue header row and alternating grey / light yellow rows; columns given in the description. The table always ends with the row `*** Kraj izveštaja ***`. Documents that are not lists (cards, contracts) don't have it. Code: `PrintedList` in `ScreenChrome.tsx`.
+* **List printout layout** (every report / izveštaj): the screen title in a rounded box, then a table with a blue header row and alternating grey / light yellow rows; columns given in the description. The table always ends with the row `*** Kraj izveštaja ***`. Documents that are not lists (cards, contracts, labels) don't have it. Code: `PrintedList` in `ScreenChrome.tsx`.
+* **Company report layout** (the old `RPT_…` reports, e.g. `Finansijski izveštaj zaduženja za dan`): the company block top left (`Z.A. FRUIT d.o.o.`, activity line, `PIB:…, rešenje:`, street and town) over a rule, a centered bold title with an underlined subtitle (e.g. the date), a table with black borders and a grey header row (repeated on every page), an `Ukupno:` row with grey boxed totals, and a signature line with its caption in brackets (e.g. `(dokument obradio)`). Code: `CompanyReport` / `CompanyBlock` in `components/CompanyReport.tsx`. Being a report, it ends with `*** Kraj izveštaja ***` after the table unless the screen's description overrides that.
 * **`Štampaj`** prints the whole list in its default order. The grid's `Print...` prints what the grid shows.
 
 ## Data

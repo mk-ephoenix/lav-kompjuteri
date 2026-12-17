@@ -29,8 +29,212 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedPackaging(ctx, samplePackaging); err != nil {
 		return err
 	}
-	_, err := db.SeedPurchasePoints(ctx, samplePurchasePoints)
+	if _, err := db.SeedPurchasePoints(ctx, samplePurchasePoints); err != nil {
+		return err
+	}
+	if _, err := db.SeedFruits(ctx, sampleFruits); err != nil {
+		return err
+	}
+	// Receipt notes and payments reference the rows above, so they go last.
+	notes, err := sampleReceiptNoteSeeds(ctx, db)
+	if err != nil {
+		return err
+	}
+	if _, err := db.SeedReceiptNotes(ctx, notes); err != nil {
+		return err
+	}
+	_, err = db.SeedSupplierPayments(ctx, sampleSupplierPayments)
 	return err
+}
+
+// sampleFruits stands in for the Voće screen (TEMPORARY).
+var sampleFruits = []database.Fruit{
+	{Name: "Sveza malina Vilamet", VATRate: 10},
+	{Name: "sveza jagoda sa peteljkom", VATRate: 10},
+	{Name: "Sveza kupina", VATRate: 10},
+	{Name: "Visnja Oblacinska", VATRate: 10},
+}
+
+// sampleItem is one invented receipt note item, by fruit and packaging name.
+type sampleItem struct {
+	fruit, packaging  string
+	price, gross, net float64
+	newReceived       int
+	newIssued         int
+	oldReceived       int
+	oldIssued         int
+}
+
+// sampleNote is one invented receipt note, by purchase point name. Numbers
+// come in both forms the old app used ("99" and "9525/1"), several notes per
+// supplier, so the Broj dokumenta lookup has something to show.
+type sampleNote struct {
+	number, point, date, supplierCode string
+	paymentType                       string
+	items                             []sampleItem
+}
+
+// sampleReceiptNotes are in the order they are entered (by date); note 99
+// has the items from the old app's screenshot.
+var sampleReceiptNotes = []sampleNote{
+	// Three notes with the same number before the slash, entered out of
+	// order, to try sorting by "Broj Prijemnice".
+	{number: "166/2", point: "Caric", date: "2021-06-10", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 150.5, net: 140.5, newReceived: 20, newIssued: 20},
+	}},
+	{number: "166/1", point: "Subotica", date: "2021-06-10", supplierCode: "300084", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 58.2, net: 48.2, newReceived: 20, newIssued: 20},
+	}},
+	{number: "166/3", point: "KOTRAZA", date: "2021-06-11", supplierCode: "300084", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 74.4, net: 62.4, newReceived: 10},
+	}},
+	{number: "95", point: "Subotica", date: "2021-06-12", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 140.2, net: 115.2, newReceived: 50, newIssued: 50},
+	}},
+	{number: "96", point: "Subotica", date: "2021-06-12", supplierCode: "300081", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 96.4, net: 82, newReceived: 12},
+	}},
+	{number: "9524/2", point: "Caric", date: "2021-06-13", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 305.4, net: 290.4, newReceived: 30, newIssued: 10},
+	}},
+	{number: "97", point: "Subotica", date: "2021-06-13", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 95.4, net: 80.2, newReceived: 30, newIssued: 30},
+	}},
+	{number: "98", point: "Subotica", date: "2021-06-14", supplierCode: "300083", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 210.5, net: 190.1, newReceived: 25, oldReceived: 10},
+	}},
+	{number: "99", point: "Subotica", date: "2021-06-14", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 181.47, net: 150.47, newReceived: 62},
+		{fruit: "Sveza malina Vilamet", packaging: "GAJBA 4/1", price: 277.78, gross: 347.53, net: 298.33, newReceived: 123},
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 171, net: 148.2, newReceived: 19},
+	}},
+	{number: "9525/1", point: "Subotica", date: "2021-06-15", supplierCode: "300082", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 120.3, net: 101.8, newReceived: 40, newIssued: 20},
+	}},
+	{number: "9526/2", point: "Caric", date: "2021-06-15", supplierCode: "300082", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 88.6, net: 76.6, newReceived: 24, newIssued: 24},
+	}},
+	{number: "100", point: "Subotica", date: "2021-06-16", supplierCode: "300083", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "GAJBA 4/1", price: 277.78, gross: 210.6, net: 182.6, oldReceived: 70},
+	}},
+	{number: "101", point: "Subotica", date: "2021-06-16", supplierCode: "300084", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Kartonska kutija", price: 250, gross: 60.5, net: 50.5, newReceived: 20, newIssued: 20},
+	}},
+	{number: "9527/3", point: "KOTRAZA", date: "2021-06-16", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 124, net: 104, newReceived: 40, newIssued: 40},
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 45.3, net: 37.8, newReceived: 15},
+	}},
+	{number: "9528/3", point: "KOTRAZA", date: "2021-06-17", supplierCode: "300080", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 130.8, net: 109.2, newReceived: 18},
+	}},
+	{number: "9529/1", point: "Subotica", date: "2021-06-17", supplierCode: "300083", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 70.4, net: 58.4, newReceived: 24, newIssued: 24},
+	}},
+	{number: "102", point: "Subotica", date: "2021-06-18", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 162.4, net: 134.9, newReceived: 55, newIssued: 55},
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 38, net: 32, newReceived: 12},
+	}},
+	{number: "9530/2", point: "Caric", date: "2021-06-18", supplierCode: "300081", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 254, net: 240, newReceived: 28, newIssued: 28},
+	}},
+	{number: "103", point: "Subotica", date: "2021-06-18", supplierCode: "300079", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 88.2, net: 76.2, newReceived: 10, newIssued: 10},
+	}},
+	{number: "9531/3", point: "KOTRAZA", date: "2021-06-19", supplierCode: "300083", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajbe 3/1-za organsku-", price: 277.78, gross: 96.5, net: 78.5, oldReceived: 45, oldIssued: 45},
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 71, net: 61, newReceived: 20},
+	}},
+	{number: "104", point: "Subotica", date: "2021-06-19", supplierCode: "300078", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Kartonska kutija", price: 250, gross: 55.5, net: 46.5, newReceived: 18, newIssued: 18},
+	}},
+	{number: "9532/1", point: "Subotica", date: "2021-06-19", supplierCode: "300077", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 64.3, net: 53.3, newReceived: 22, newIssued: 22},
+	}},
+	{number: "105", point: "Subotica", date: "2021-06-20", supplierCode: "300074", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 412, net: 342, newReceived: 140, newIssued: 140},
+		{fruit: "Sveza malina Vilamet", packaging: "GAJBA 4/1", price: 277.78, gross: 205.6, net: 169.6, oldReceived: 90, oldIssued: 90},
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 120.5, net: 100.5, newReceived: 40, newIssued: 40},
+	}},
+	{number: "9533/2", point: "Caric", date: "2021-06-20", supplierCode: "300082", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 180.3, net: 162.8, newReceived: 25, oldReceived: 10},
+	}},
+	{number: "106", point: "Subotica", date: "2021-06-21", supplierCode: "300084", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 142, net: 118, newReceived: 20, newIssued: 20},
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 90.5, net: 75.5, newReceived: 30},
+	}},
+	{number: "9534/3", point: "KOTRAZA", date: "2021-06-21", supplierCode: "300080", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Kartonska kutija 10 kg", price: 277.78, gross: 230, net: 221.95},
+	}},
+	{number: "107", point: "Subotica", date: "2021-06-22", supplierCode: "30099", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 615, net: 515, newReceived: 200, newIssued: 200},
+		{fruit: "Sveza kupina", packaging: "Kartonska kutija", price: 250, gross: 310.5, net: 260.5, newReceived: 100, newIssued: 100},
+	}},
+	{number: "9535/1", point: "Subotica", date: "2021-06-22", supplierCode: "300083", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 47.6, net: 39.6, newReceived: 16, newIssued: 16},
+	}},
+	{number: "108", point: "Subotica", date: "2021-06-23", supplierCode: "8005", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Visnja Oblacinska", packaging: "Drvena gajbica", price: 90, gross: 520, net: 490, newReceived: 60, newIssued: 60},
+	}},
+	{number: "9536/2", point: "Caric", date: "2021-06-24", supplierCode: "300076", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 101.2, net: 83.7, newReceived: 35, newIssued: 35},
+	}},
+}
+
+// sampleSupplierPayments stands in for the Isplate screen (TEMPORARY).
+var sampleSupplierPayments = []database.SupplierPayment{
+	{SupplierCode: "300084", Date: "2021-06-20", Kind: database.PaymentFinancial, Amount: 50000},
+	{SupplierCode: "300084", Date: "2021-06-25", Kind: database.PaymentGoods, Amount: 3500},
+	{SupplierCode: "300083", Date: "2021-06-22", Kind: database.PaymentFinancial, Amount: 40000},
+	{SupplierCode: "30099", Date: "2021-06-25", Kind: database.PaymentFinancial, Amount: 150000},
+}
+
+// sampleReceiptNoteSeeds turns sampleReceiptNotes into seeds, looking up the
+// purchase point, fruits and packaging by name (SeedReceiptNotes ignores
+// them if the receipt notes table already has rows).
+func sampleReceiptNoteSeeds(ctx context.Context, db *database.DB) ([]database.ReceiptNoteSeed, error) {
+	points, err := db.ListPurchasePoints(ctx)
+	if err != nil {
+		return nil, err
+	}
+	fruits, err := db.ListFruits(ctx)
+	if err != nil {
+		return nil, err
+	}
+	packaging, err := db.ListPackaging(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pointID := map[string]int64{}
+	for _, p := range points {
+		pointID[p.Name] = p.ID
+	}
+	fruitID := map[string]int64{}
+	for _, f := range fruits {
+		fruitID[f.Name] = f.ID
+	}
+	pack := map[string]database.Packaging{}
+	for _, p := range packaging {
+		pack[p.Name] = p
+	}
+
+	// Missing names give id 0; SeedReceiptNotes then fails with a clear error.
+	seeds := make([]database.ReceiptNoteSeed, 0, len(sampleReceiptNotes))
+	for _, n := range sampleReceiptNotes {
+		s := database.ReceiptNoteSeed{Note: database.ReceiptNote{
+			Number: n.number, PurchasePointID: pointID[n.point], Date: n.date,
+			SupplierCode: n.supplierCode, PaymentDays: 60, PaymentType: n.paymentType,
+		}}
+		for _, it := range n.items {
+			p := pack[it.packaging]
+			s.Items = append(s.Items, database.ReceiptNoteItem{
+				FruitID: fruitID[it.fruit], PackagingID: p.ID, PackagingWeight: p.Weight,
+				Price: it.price, Gross: it.gross, Net: it.net,
+				NewReceived: it.newReceived, NewIssued: it.newIssued, OldReceived: it.oldReceived, OldIssued: it.oldIssued,
+			})
+		}
+		seeds = append(seeds, s)
+	}
+	return seeds, nil
 }
 
 // samplePurchasePoints are the purchase points from the old app's screenshot

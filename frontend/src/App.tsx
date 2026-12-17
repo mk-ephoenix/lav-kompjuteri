@@ -4,10 +4,11 @@ import { useReportPrintPreview } from './hooks/useReportPrintPreview'
 import { HomeScreen } from './pages/HomeScreen'
 import { PackagingScreen } from './pages/PackagingScreen'
 import { PurchasePointScreen } from './pages/PurchasePointScreen'
+import { ReceiptNoteScreen } from './pages/ReceiptNoteScreen'
 import { SuppliersScreen } from './pages/SuppliersScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'purchase-point'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'purchase-point', 'receipt-note'])
 
 function App() {
   const route = useHashRoute()
@@ -16,6 +17,7 @@ function App() {
   if (route === 'suppliers') return <SuppliersScreen onBack={() => navigate('')} />
   if (route === 'packaging') return <PackagingScreen onBack={() => navigate('')} />
   if (route === 'purchase-point') return <PurchasePointScreen onBack={() => navigate('')} />
+  if (route === 'receipt-note') return <ReceiptNoteScreen onBack={() => navigate('')} />
 
   return (
     <HomeScreen

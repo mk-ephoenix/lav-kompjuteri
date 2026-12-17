@@ -69,11 +69,11 @@ Radio buttons in a framed bar between the action buttons and the grid. They deci
 
 * Stored fields (table `packaging`): `id`, `name`, `weight`, `frozen_goods`, `old_packaging`.
 * `ID` is assigned automatically and **never reused** after a delete, so a printed ID always means the same packaging.
-* `Naziv` does not have to be unique. `Tezina` is saved rounded to two decimals; default `0`. TODO: confirm the unit (grams?).
+* `Naziv` does not have to be unique. `Tezina` is the weight of one empty crate **in grams** (the old receipt note's numbers confirm it: 62 × `Gajba 6/1` at `500` = 31 kg), saved rounded to two decimals; default `0`.
 * Both checkboxes default to unticked.
 * Sample data: `Gajba 6/1` 500.00; `Gajba 12/1` 1,200.00; `Kartonska kutija` 500.00; `Drvena gajbica` 500.00; `GAJBA 4/1` 400.00 (old); `Gajbe 3/1-za organsku-` 400.00 (old); `Kartonska kutija 10 kg` 350.00 (frozen; invented so the frozen filter shows something).
 * **Used by:** the Fruit screen (`Voće`) needs packaging, so this screen comes first. TODO: confirm the exact relationship (e.g. default packaging per fruit).
-* TODO: confirm other links to data (e.g. receipt notes / `prijemnice` and packaging balance / `stanje ambalaže` per supplier).
+* **Used by `Prijemni list`:** each item picks a packaging; its `Tezina` is copied into the item and used for `Neto`. Packaging used by a receipt note can't be deleted: `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`
 
 ## Overrides of COMMON
 

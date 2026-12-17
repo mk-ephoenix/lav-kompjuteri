@@ -7,11 +7,21 @@ export function CreatePackaging(arg1:database.Packaging):Promise<database.Packag
 
 export function CreatePurchasePoint(arg1:database.PurchasePoint):Promise<database.PurchasePoint>;
 
+export function CreateReceiptNote(arg1:database.ReceiptNote):Promise<database.ReceiptNote>;
+
+export function CreateReceiptNoteItem(arg1:database.ReceiptNoteItem):Promise<database.ReceiptNoteItem>;
+
 export function CreateSupplier(arg1:database.Supplier):Promise<database.Supplier>;
+
+export function DailyReceiptReport(arg1:string):Promise<Array<database.DailyReceiptRow>>;
 
 export function DeletePackaging(arg1:number):Promise<void>;
 
 export function DeletePurchasePoint(arg1:number):Promise<void>;
+
+export function DeleteReceiptNote(arg1:number):Promise<void>;
+
+export function DeleteReceiptNoteItem(arg1:number):Promise<void>;
 
 export function DeleteSetting(arg1:string):Promise<void>;
 
@@ -19,13 +29,23 @@ export function DeleteSupplier(arg1:string):Promise<void>;
 
 export function GetSetting(arg1:string):Promise<database.Setting>;
 
+export function GetSupplierBalance(arg1:string):Promise<database.SupplierBalance>;
+
+export function ListFruits():Promise<Array<database.Fruit>>;
+
 export function ListPackaging():Promise<Array<database.Packaging>>;
 
 export function ListPurchasePoints():Promise<Array<database.PurchasePoint>>;
 
+export function ListReceiptNoteItems(arg1:number):Promise<Array<database.ReceiptNoteItem>>;
+
+export function ListReceiptNotes():Promise<Array<database.ReceiptNote>>;
+
 export function ListSettings():Promise<Array<database.Setting>>;
 
 export function ListSuppliers():Promise<Array<database.Supplier>>;
+
+export function NextReceiptNoteNumber():Promise<string>;
 
 export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
 
@@ -36,5 +56,9 @@ export function Status():Promise<backend.Status>;
 export function UpdatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 
 export function UpdatePurchasePoint(arg1:database.PurchasePoint):Promise<database.PurchasePoint>;
+
+export function UpdateReceiptNote(arg1:database.ReceiptNote):Promise<database.ReceiptNote>;
+
+export function UpdateReceiptNoteItem(arg1:database.ReceiptNoteItem):Promise<database.ReceiptNoteItem>;
 
 export function UpdateSupplier(arg1:string,arg2:database.Supplier):Promise<database.Supplier>;
