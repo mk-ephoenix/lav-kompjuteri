@@ -22,6 +22,19 @@ export namespace database {
 	    value: string;
 	    updatedAt: string;
 	}
+	export interface Supplier {
+	    code: string;
+	    name: string;
+	    address: string;
+	    city: string;
+	    phone: string;
+	    registrationNumber: string;
+	    decisionNumber: string;
+	    bankAccount: string;
+	    taxId: string;
+	    farmId: string;
+	    collectionPoint: number;
+	}
 
 }
 

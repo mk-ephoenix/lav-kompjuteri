@@ -28,15 +28,20 @@ type App struct {
 	dbErr error
 	// openDB is swapped in tests.
 	openDB func(ctx context.Context) (*database.DB, error)
+	// seed fills an empty database with sample data in `wails dev` builds
+	// (see devseed.go); nil otherwise and in tests.
+	seed func(ctx context.Context, db *database.DB) error
 }
 
-// NewApp returns an App that opens the database in the user's config folder.
+// NewApp returns an App that opens the database in the user's config folder
+// (%AppData%\LavKompjuteri, or %AppData%\LavKompjuteriDev under `wails dev`).
 func NewApp() *App {
 	return &App{
 		ctx: context.Background(),
 		openDB: func(ctx context.Context) (*database.DB, error) {
-			return database.Open(ctx, AppName)
+			return database.Open(ctx, dbFolder)
 		},
+		seed: devSeed,
 	}
 }
 
@@ -44,6 +49,12 @@ func NewApp() *App {
 // method, so Wails does not expose it to the frontend.
 func Startup(a *App, ctx context.Context) {
 	db, err := a.openDB(ctx)
+	if err == nil && a.seed != nil {
+		// Sample data is a convenience; the app works without it.
+		if seedErr := a.seed(ctx, db); seedErr != nil {
+			log.Printf("seeding sample data: %v", seedErr)
+		}
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	// The Wails context lives until the app quits and is never cancelled

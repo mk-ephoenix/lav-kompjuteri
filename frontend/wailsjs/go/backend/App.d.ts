@@ -3,12 +3,20 @@
 import {database} from '../models';
 import {backend} from '../models';
 
+export function CreateSupplier(arg1:database.Supplier):Promise<database.Supplier>;
+
 export function DeleteSetting(arg1:string):Promise<void>;
+
+export function DeleteSupplier(arg1:string):Promise<void>;
 
 export function GetSetting(arg1:string):Promise<database.Setting>;
 
 export function ListSettings():Promise<Array<database.Setting>>;
 
+export function ListSuppliers():Promise<Array<database.Supplier>>;
+
 export function SetSetting(arg1:string,arg2:string):Promise<database.Setting>;
 
 export function Status():Promise<backend.Status>;
+
+export function UpdateSupplier(arg1:string,arg2:database.Supplier):Promise<database.Supplier>;

@@ -15,6 +15,26 @@ var migrations = []string{
 		value      TEXT NOT NULL,
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
+
+	// 2: suppliers (dobavljači). id is internal; code is the user-facing,
+	// unique and editable supplier code (digits only, kept as text so leading
+	// zeroes survive).
+	`CREATE TABLE suppliers (
+		id                  INTEGER PRIMARY KEY,
+		code                TEXT NOT NULL UNIQUE,
+		name                TEXT NOT NULL,
+		address             TEXT NOT NULL DEFAULT '',
+		city                TEXT NOT NULL DEFAULT '',
+		phone               TEXT NOT NULL DEFAULT '',
+		registration_number TEXT NOT NULL DEFAULT '',
+		decision_number     TEXT NOT NULL DEFAULT '',
+		bank_account        TEXT NOT NULL DEFAULT '',
+		tax_id              TEXT NOT NULL DEFAULT '',
+		farm_id             TEXT NOT NULL DEFAULT '',
+		collection_point    INTEGER NOT NULL DEFAULT 0,
+		created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

@@ -83,6 +83,10 @@ lav/
 | `GetSetting(key) (Setting, error)` | – | `{key, value, updatedAt}`; rejects if missing |
 | `SetSetting(key, value) (Setting, error)` | `saveSetting(key, value)` | stored setting (upsert); rejects on empty key |
 | `DeleteSetting(key) error` | `deleteSetting(key)` | rejects if missing |
+| `ListSuppliers() ([]Supplier, error)` | `listSuppliers()` (`src/api/suppliers.ts`) | `[{code, name, address, city, phone, registrationNumber, decisionNumber, bankAccount, taxId, farmId, collectionPoint}]`, newest first |
+| `CreateSupplier(s) (Supplier, error)` | `createSupplier(s)` | stored supplier (text fields trimmed); rejects with a Serbian message if the code is taken, empty or not digits only, or the name is empty |
+| `UpdateSupplier(code, s) (Supplier, error)` | `updateSupplier(code, s)` | stored supplier; `s.code` may be a new code; same rejections, plus *Dobavljač sa šifrom … ne postoji.* |
+| `DeleteSupplier(code) error` | `deleteSupplier(code)` | rejects with *Dobavljač sa šifrom … ne postoji.* if missing |
 
 Keep this table up to date when you add bindings.
 
@@ -90,6 +94,7 @@ Keep this table up to date when you add bindings.
 
 - Driver: `modernc.org/sqlite` (SQLite compiled to pure Go – no CGo, so `CGO_ENABLED=0` cross-builds for Windows work).
 - File: `os.UserConfigDir()/LavKompjuteri/app.db` – `%AppData%\LavKompjuteri\app.db` on Windows, `~/Library/Application Support/LavKompjuteri/app.db` on macOS. The directory is created (mode 0700) on first run.
+- `wails dev` builds (Go `dev` tag) use `LavKompjuteriDev` instead, e.g. `%AppData%\LavKompjuteriDev\app.db`, and start with sample suppliers (`backend/devseed_dev.go`).
 - Opened in `backend.Startup`, closed in `backend.Shutdown`. If opening fails the app still starts; `Status()` reports the error and data bindings reject with `database unavailable: …`.
 - Pragmas, set in the DSN so every pooled connection gets them: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`. `_txlock=immediate` makes every transaction `BEGIN IMMEDIATE` (takes the write lock up front; avoids mid-transaction `SQLITE_BUSY`).
 - Migrations: ordered SQL strings in `backend/internal/database/migrations.go`; current version stored in `PRAGMA user_version`; all pending ones run in one immediate transaction at startup, so two processes can't migrate at once. Append only. A DB newer than the app refuses to open rather than being damaged.
@@ -100,6 +105,7 @@ Keep this table up to date when you add bindings.
 | Version | Table | Columns |
 |---|---|---|
 | 1 | `settings` (STRICT) | `key TEXT PK`, `value TEXT NOT NULL`, `updated_at TEXT` (UTC ISO-8601) |
+| 2 | `suppliers` (STRICT) | `id INTEGER PK` (internal, gives the newest-first order), `code TEXT NOT NULL UNIQUE` (digits only, editable), `name TEXT NOT NULL`, `address`, `city`, `phone`, `registration_number`, `decision_number`, `bank_account`, `tax_id`, `farm_id` (`TEXT NOT NULL DEFAULT ''`), `collection_point INTEGER NOT NULL DEFAULT 0`, `created_at`, `updated_at` (UTC ISO-8601) |
 
 ## Offline rules
 
@@ -126,5 +132,6 @@ No environment variables or config files are needed. Product name/version for th
 | 2026-12-16 | SQLite through `modernc.org/sqlite` (pure Go, no CGo); `mattn/go-sqlite3` is banned. DB in `os.UserConfigDir()/LavKompjuteri/app.db` (replaces the 2026-12-15 plan of `backend/data/app.db`: an installed exe has no repo folder, and Program Files is not writable), WAL + foreign keys, migrations via `PRAGMA user_version`. No ORM. |
 | 2026-12-16 | Generated `frontend/wailsjs/` is committed, with TS interfaces (not classes) so it passes the frontend's `erasableSyntaxOnly` TS setting. |
 | 2026-12-16 | Offline enforced at build time by `frontend/scripts/check-offline.mjs`. |
+| 2026-12-17 | Suppliers moved from the in-memory mock to the `suppliers` table and `*Supplier` bindings (replaces the 2026-12-15 mock). Errors the user can fix are turned into Serbian messages in `backend/suppliers.go`; the database layer stays English with sentinel errors. Sample suppliers are **development-only**: `backend/devseed_dev.go` has the `dev` build tag (set by `wails dev`, not by `wails build`), so the shipped exe contains no sample data. Under that tag the app also uses its own database, `%AppData%\LavKompjuteriDev\app.db`, and fills it in one transaction only when the suppliers table is empty; an installed exe on the same machine never sees sample data. Unexpected errors (disk, locks) are logged and shown as *Čuvanje nije uspelo.* / *Brisanje nije uspelo.* |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a dependency, schema approach, installer, code signing, auto-update…).

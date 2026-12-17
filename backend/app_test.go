@@ -12,6 +12,7 @@ import (
 func newTestApp(t *testing.T, openErr error) *App {
 	t.Helper()
 	a := NewApp()
+	a.seed = nil // tests start with an empty database, also under -tags dev
 	a.openDB = func(ctx context.Context) (*database.DB, error) {
 		if openErr != nil {
 			return nil, openErr
