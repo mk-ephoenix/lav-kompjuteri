@@ -6,6 +6,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
@@ -16,9 +17,19 @@ export interface GridColumn<T> {
   /** English id; also the element name in the XML export. */
   id: string
   label: string
-  /** Column width in px. */
-  width: number
+  /**
+   * Column width in px. Leave it out on one column to let that column take
+   * the grid's leftover width (at least FILL_MIN_WIDTH), so no empty strip
+   * is left after the last column.
+   */
+  width?: number
+  /** Text used for search, copy, export and (unless sortValue is set) sorting. */
   value: (row: T) => string
+  /** What the cell shows, when it should not be the plain value (e.g. a checkbox). */
+  render?: (row: T) => ReactNode
+  /** Sort key, e.g. the number behind a formatted "1,200.00". */
+  sortValue?: (row: T) => number
+  align?: 'right' | 'center'
 }
 
 interface DataGridProps<T> {
@@ -98,8 +109,9 @@ export function DataGrid<T>({
     const sortColumn = sort && columns.find((c) => c.id === sort.id)
     if (!sort || !sortColumn) return filtered
     const sign = sort.direction === 'asc' ? 1 : -1
-    return [...filtered].sort(
-      (a, b) => sign * collator.compare(sortColumn.value(a), sortColumn.value(b)),
+    const { sortValue } = sortColumn
+    return [...filtered].sort((a, b) =>
+      sign * (sortValue ? sortValue(a) - sortValue(b) : collator.compare(sortColumn.value(a), sortColumn.value(b))),
     )
   }, [rows, columns, filters, sort])
 
@@ -265,24 +277,17 @@ export function DataGrid<T>({
   ]
 
   const CHECK_WIDTH = 32
-  const tableWidth = visibleColumns.reduce((sum, c) => sum + c.width, checkable ? CHECK_WIDTH : 0)
+  // Narrow last header cell holding the table options button (⧉), as in the old app.
+  const TOOL_WIDTH = 28
+  const FILL_MIN_WIDTH = 150
+  const fills = visibleColumns.some((c) => c.width === undefined)
+  const tableWidth = visibleColumns.reduce(
+    (sum, c) => sum + (c.width ?? FILL_MIN_WIDTH),
+    (checkable ? CHECK_WIDTH : 0) + TOOL_WIDTH,
+  )
 
   return (
     <div className="data-grid">
-      <button
-        type="button"
-        className="data-grid__tool"
-        aria-label="Opcije tabele"
-        title="Opcije tabele"
-        // Keep the menu's outside-click handler from closing it first, so the button toggles it.
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          setMenu((open) => (open ? null : { x: box.left, y: box.bottom }))
-        }}
-      >
-        ⧉
-      </button>
       <div
         ref={scrollRef}
         className="data-grid__scroll"
@@ -292,12 +297,16 @@ export function DataGrid<T>({
         onKeyDown={onKeyDown}
         onContextMenu={onContextMenu}
       >
-        <table className="data-grid__table" style={{ width: tableWidth }}>
+        <table
+          className="data-grid__table"
+          style={fills ? { width: '100%', minWidth: tableWidth } : { width: tableWidth }}
+        >
           <colgroup>
             {checkable && <col style={{ width: CHECK_WIDTH }} />}
             {visibleColumns.map((c) => (
-              <col key={c.id} style={{ width: c.width }} />
+              <col key={c.id} style={c.width === undefined ? undefined : { width: c.width }} />
             ))}
+            <col style={{ width: TOOL_WIDTH }} />
           </colgroup>
           <thead>
             <tr>
@@ -372,6 +381,22 @@ export function DataGrid<T>({
                   </th>
                 )
               })}
+              <th className="data-grid__tool-cell">
+                <button
+                  type="button"
+                  className="data-grid__tool"
+                  aria-label="Opcije tabele"
+                  title="Opcije tabele"
+                  // Keep the menu's outside-click handler from closing it first, so the button toggles it.
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect()
+                    setMenu((open) => (open ? null : { x: box.left, y: box.bottom }))
+                  }}
+                >
+                  ⧉
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -398,14 +423,17 @@ export function DataGrid<T>({
                     </td>
                   )}
                   {visibleColumns.map((c) => (
-                    <td key={c.id}>{c.value(row)}</td>
+                    <td key={c.id} className={c.align && `data-grid__cell--${c.align}`}>
+                      {c.render ? c.render(row) : c.value(row)}
+                    </td>
                   ))}
+                  <td className="data-grid__tool-cell" />
                 </tr>
               )
             })}
             {shownRows.length === 0 && (
               <tr>
-                <td className="data-grid__empty" colSpan={visibleColumns.length + (checkable ? 1 : 0)}>
+                <td className="data-grid__empty" colSpan={visibleColumns.length + (checkable ? 1 : 0) + 1}>
                   Nema podataka.
                 </td>
               </tr>

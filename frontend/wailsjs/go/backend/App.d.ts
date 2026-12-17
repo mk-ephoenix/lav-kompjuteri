@@ -3,13 +3,19 @@
 import {database} from '../models';
 import {backend} from '../models';
 
+export function CreatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
+
 export function CreateSupplier(arg1:database.Supplier):Promise<database.Supplier>;
+
+export function DeletePackaging(arg1:number):Promise<void>;
 
 export function DeleteSetting(arg1:string):Promise<void>;
 
 export function DeleteSupplier(arg1:string):Promise<void>;
 
 export function GetSetting(arg1:string):Promise<database.Setting>;
+
+export function ListPackaging():Promise<Array<database.Packaging>>;
 
 export function ListSettings():Promise<Array<database.Setting>>;
 
@@ -18,5 +24,7 @@ export function ListSuppliers():Promise<Array<database.Supplier>>;
 export function SetSetting(arg1:string,arg2:string):Promise<database.Setting>;
 
 export function Status():Promise<backend.Status>;
+
+export function UpdatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 
 export function UpdateSupplier(arg1:string,arg2:database.Supplier):Promise<database.Supplier>;

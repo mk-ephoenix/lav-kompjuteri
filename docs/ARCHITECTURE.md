@@ -87,6 +87,10 @@ lav/
 | `CreateSupplier(s) (Supplier, error)` | `createSupplier(s)` | stored supplier (text fields trimmed); rejects with a Serbian message if the code is taken, empty or not digits only, or the name is empty |
 | `UpdateSupplier(code, s) (Supplier, error)` | `updateSupplier(code, s)` | stored supplier; `s.code` may be a new code; same rejections, plus *Dobavljač sa šifrom … ne postoji.* |
 | `DeleteSupplier(code) error` | `deleteSupplier(code)` | rejects with *Dobavljač sa šifrom … ne postoji.* if missing |
+| `ListPackaging() ([]Packaging, error)` | `listPackaging()` (`src/api/packaging.ts`) | `[{id, name, weight, frozenGoods, oldPackaging}]` ordered by id |
+| `CreatePackaging(p) (Packaging, error)` | `createPackaging(p)` | stored packaging with its new `id` (`p.id` ignored; name trimmed, weight rounded to 2 decimals); rejects with *Unesite naziv ambalaže.* / *Težina mora biti broj veći ili jednak nuli.* |
+| `UpdatePackaging(p) (Packaging, error)` | `updatePackaging(p)` | stored packaging, matched by `p.id`; same rejections, plus *Ambalaža sa ID … ne postoji.* |
+| `DeletePackaging(id) error` | `deletePackaging(id)` | rejects with *Ambalaža sa ID … ne postoji.* if missing |
 
 Keep this table up to date when you add bindings.
 
@@ -106,6 +110,7 @@ Keep this table up to date when you add bindings.
 |---|---|---|
 | 1 | `settings` (STRICT) | `key TEXT PK`, `value TEXT NOT NULL`, `updated_at TEXT` (UTC ISO-8601) |
 | 2 | `suppliers` (STRICT) | `id INTEGER PK` (internal, gives the newest-first order), `code TEXT NOT NULL UNIQUE` (digits only, editable), `name TEXT NOT NULL`, `address`, `city`, `phone`, `registration_number`, `decision_number`, `bank_account`, `tax_id`, `farm_id` (`TEXT NOT NULL DEFAULT ''`), `collection_point INTEGER NOT NULL DEFAULT 0`, `created_at`, `updated_at` (UTC ISO-8601) |
+| 3 | `packaging` (STRICT) | `id INTEGER PK AUTOINCREMENT` (shown as "ID"; never reused), `name TEXT NOT NULL`, `weight REAL NOT NULL DEFAULT 0` (≥ 0), `frozen_goods`, `old_packaging` (`INTEGER` 0/1), `created_at`, `updated_at` (UTC ISO-8601) |
 
 ## Offline rules
 
@@ -133,5 +138,6 @@ No environment variables or config files are needed. Product name/version for th
 | 2026-12-16 | Generated `frontend/wailsjs/` is committed, with TS interfaces (not classes) so it passes the frontend's `erasableSyntaxOnly` TS setting. |
 | 2026-12-16 | Offline enforced at build time by `frontend/scripts/check-offline.mjs`. |
 | 2026-12-17 | Suppliers moved from the in-memory mock to the `suppliers` table and `*Supplier` bindings (replaces the 2026-12-15 mock). Errors the user can fix are turned into Serbian messages in `backend/suppliers.go`; the database layer stays English with sentinel errors. Sample suppliers are **development-only**: `backend/devseed_dev.go` has the `dev` build tag (set by `wails dev`, not by `wails build`), so the shipped exe contains no sample data. Under that tag the app also uses its own database, `%AppData%\LavKompjuteriDev\app.db`, and fills it in one transaction only when the suppliers table is empty; an installed exe on the same machine never sees sample data. Unexpected errors (disk, locks) are logged and shown as *Čuvanje nije uspelo.* / *Brisanje nije uspelo.* |
+| 2026-12-17 | Module screens share their header, toolbar/action buttons, status line, footer and printed list via `src/components/ScreenChrome.tsx` (+ `.css`, classes `screen__*`); each screen keeps only its form layout. `DataGrid` columns can have `render` (e.g. checkboxes), `sortValue` (numeric sort) and `align`, Numbers are shown as in the old app, `1,200.00` (`src/utils/formatNumber.ts`). List screens behave like Dobavljači: a click (or ↑/↓) loads the row into the form; Briši and per-row printouts act on the record in the form; Štampaj prints the whole list (on screens with filter radio buttons, such as Ambalaža, the rows they select), the grid's *Print...* the rows it shows. |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a dependency, schema approach, installer, code signing, auto-update…).

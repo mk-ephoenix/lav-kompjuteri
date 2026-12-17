@@ -35,6 +35,18 @@ var migrations = []string{
 		created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
 		updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
+
+	// 3: packaging (ambalaža): crates and boxes. The id is shown to the user,
+	// so AUTOINCREMENT keeps a deleted id from being reused.
+	`CREATE TABLE packaging (
+		id            INTEGER PRIMARY KEY AUTOINCREMENT,
+		name          TEXT NOT NULL CHECK (name <> ''),
+		weight        REAL NOT NULL DEFAULT 0 CHECK (weight >= 0),
+		frozen_goods  INTEGER NOT NULL DEFAULT 0 CHECK (frozen_goods IN (0, 1)),
+		old_packaging INTEGER NOT NULL DEFAULT 0 CHECK (old_packaging IN (0, 1)),
+		created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

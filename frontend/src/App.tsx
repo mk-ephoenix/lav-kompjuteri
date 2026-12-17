@@ -1,15 +1,17 @@
 import { Quit } from '../wailsjs/runtime/runtime'
 import { navigate, useHashRoute } from './hooks/useHashRoute'
 import { HomeScreen } from './pages/HomeScreen'
+import { PackagingScreen } from './pages/PackagingScreen'
 import { SuppliersScreen } from './pages/SuppliersScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging'])
 
 function App() {
   const route = useHashRoute()
 
   if (route === 'suppliers') return <SuppliersScreen onBack={() => navigate('')} />
+  if (route === 'packaging') return <PackagingScreen onBack={() => navigate('')} />
 
   return (
     <HomeScreen

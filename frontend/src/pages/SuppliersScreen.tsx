@@ -1,24 +1,21 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
-} from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { createSupplier, deleteSupplier, listSuppliers, updateSupplier } from '../api/suppliers'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
+import {
+  ActionButton,
+  ScreenFooter,
+  ScreenHeader,
+  StatusLine,
+  ToolbarButton,
+  type Status,
+} from '../components/ScreenChrome'
 import { PurchaseContract } from '../components/PurchaseContract'
 import { SupplierCard } from '../components/SupplierCard'
 import { BackArrowIcon } from '../components/TileIcons'
 import type { PurchaseContractData, SupplierCardData } from '../types/printouts'
 import type { Supplier } from '../types/supplier'
-import { APP_VERSION, COMPANY } from '../utils/appInfo'
 import {
   CARDS_PER_PAGE,
   EMPTY_CARD,
@@ -75,8 +72,6 @@ const PRINT_COLUMNS: { label: string; value: (s: Supplier) => string }[] = [
   { label: 'Sabirno mesto', value: (s) => String(s.collectionPoint) },
 ]
 
-type Status = { kind: 'info' | 'error'; text: string }
-
 /** What the next window.print() prints instead of the screen. */
 type PrintJob =
   | { kind: 'list'; rows: Supplier[] }
@@ -127,7 +122,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [loadAttempt, setLoadAttempt] = useState(0)
   // Code of the supplier loaded into the form; null while entering a new one.
-  const [selectedCode, setSelectedCode] = useState<string | null>(null)
+  const [editingCode, setEditingCode] = useState<string | null>(null)
   const [draft, setDraft] = useState<Supplier>(EMPTY_SUPPLIER)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status | null>(null)
@@ -178,14 +173,14 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
   const selectRow = (supplier: Supplier) => {
     // A save/delete in flight will set the selection itself when it finishes.
     if (busy) return
-    setSelectedCode(supplier.code)
+    setEditingCode(supplier.code)
     setDraft(supplier)
     setStatus(null)
   }
 
   const handleNew = () => {
     flushSync(() => {
-      setSelectedCode(null)
+      setEditingCode(null)
       setDraft({ ...EMPTY_SUPPLIER, code: nextSupplierCode(suppliers) })
       setStatus(null)
     })
@@ -204,17 +199,17 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
     setBusy(true)
     try {
       const saved =
-        selectedCode === null
+        editingCode === null
           ? await createSupplier(supplier)
-          : await updateSupplier(selectedCode, supplier)
+          : await updateSupplier(editingCode, supplier)
       setSuppliers((list) =>
-        selectedCode === null ? [saved, ...list] : list.map((s) => (s.code === selectedCode ? saved : s)),
+        editingCode === null ? [saved, ...list] : list.map((s) => (s.code === editingCode ? saved : s)),
       )
       // A ticked supplier whose code changed stays ticked under the new code.
-      if (selectedCode !== null && saved.code !== selectedCode && checkedCodes.has(selectedCode)) {
-        setCheckedCodes((codes) => new Set([...codes].map((c) => (c === selectedCode ? saved.code : c))))
+      if (editingCode !== null && saved.code !== editingCode && checkedCodes.has(editingCode)) {
+        setCheckedCodes((codes) => new Set([...codes].map((c) => (c === editingCode ? saved.code : c))))
       }
-      setSelectedCode(saved.code)
+      setEditingCode(saved.code)
       setDraft(saved)
       setStatus({ kind: 'info', text: 'Dobavljač je sačuvan.' })
     } catch (err) {
@@ -224,9 +219,11 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
     }
   }
 
+  // The supplier loaded into the form: Briši, Kartica and Ugovor act on it.
+  const current = suppliers.find((s) => s.code === editingCode) ?? null
+
   const handleDelete = async () => {
     if (busy) return
-    const current = suppliers.find((s) => s.code === selectedCode)
     if (!current) {
       setStatus({ kind: 'error', text: 'Izaberite dobavljača u tabeli.' })
       return
@@ -237,7 +234,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
       await deleteSupplier(current.code)
       setSuppliers((list) => list.filter((s) => s.code !== current.code))
       setCheckedCodes((codes) => new Set([...codes].filter((c) => c !== current.code)))
-      setSelectedCode(null)
+      setEditingCode(null)
       setDraft(EMPTY_SUPPLIER)
       setStatus({ kind: 'info', text: 'Dobavljač je obrisan.' })
     } catch (err) {
@@ -253,8 +250,6 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
   }
 
   const printList = (rows: Supplier[]) => print({ kind: 'list', rows })
-
-  const selected = suppliers.find((s) => s.code === selectedCode) ?? null
 
   // Ticked suppliers in the grid's current order; ticked rows hidden by a search come last.
   const checkedSuppliers = [
@@ -274,8 +269,8 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
           {
             id: 'selected',
             label: 'Izabrani dobavljač',
-            disabled: !selected,
-            onSelect: () => selected && print({ kind: 'cards', cards: [cardFromSupplier(selected)] }),
+            disabled: !current,
+            onSelect: () => current && print({ kind: 'cards', cards: [cardFromSupplier(current)] }),
           },
           {
             id: 'checked',
@@ -300,8 +295,8 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
           {
             id: 'selected',
             label: 'Izabrani dobavljač',
-            disabled: !selected,
-            onSelect: () => selected && print({ kind: 'contract', contract: contractFromSupplier(selected) }),
+            disabled: !current,
+            onSelect: () => current && print({ kind: 'contract', contract: contractFromSupplier(current) }),
           },
           {
             id: 'blank',
@@ -312,19 +307,9 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
         ]
 
   return (
-    <div className="suppliers">
-      <header className="suppliers__header">
-        <div className="suppliers__brand">
-          <span className="suppliers__avatar" aria-hidden="true">
-            🧑‍💼
-          </span>
-          <div>
-            <p className="suppliers__company">{COMPANY.shortName}</p>
-            <p className="suppliers__site">{COMPANY.site}</p>
-          </div>
-        </div>
-        <h1 className="suppliers__title">Dobavljači</h1>
-        <nav className="suppliers__toolbar" aria-label="Akcije">
+    <div className="screen suppliers">
+      <ScreenHeader icon="🧑‍💼" title="Dobavljači">
+        <nav className="screen__toolbar" aria-label="Akcije">
           <ToolbarButton icon="💳" label="Kartica" expanded={toolMenu?.id === 'cards'} onClick={openToolMenu('cards')} />
           <ToolbarButton
             icon="📜"
@@ -346,9 +331,9 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
             onClose={closeToolMenu}
           />
         )}
-      </header>
+      </ScreenHeader>
 
-      <main className="suppliers__main">
+      <main className="screen__main">
         <form className="suppliers__form" aria-label="Dobavljač" onSubmit={handleSave}>
           <div className="suppliers__panel">
             <div className="suppliers__fields suppliers__fields--top">
@@ -381,23 +366,18 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
             </div>
           </div>
 
-          <div className="suppliers__actions">
+          <div className="screen__actions">
             <ActionButton icon="📄" label="Novi" onClick={handleNew} disabled={busy || !ready} />
             <ActionButton icon="✔" label="Snimi" type="submit" primary disabled={busy || !ready} />
             <ActionButton icon="✖" label="Briši" onClick={handleDelete} danger disabled={busy || !ready} />
-            <p
-              className={`suppliers__status${status?.kind === 'error' ? ' suppliers__status--error' : ''}`}
-              aria-live={status?.kind === 'error' ? 'assertive' : 'polite'}
-            >
-              {status?.text}
-            </p>
+            <StatusLine status={status} />
           </div>
         </form>
 
-        <div className="suppliers__grid">
-          {loadState === 'loading' && <p className="suppliers__grid-state">Učitavanje…</p>}
+        <div className="screen__grid">
+          {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
           {loadState === 'error' && (
-            <div className="suppliers__grid-state" role="alert">
+            <div className="screen__grid-state" role="alert">
               <p>Dobavljači nisu učitani.</p>
               <button type="button" onClick={retryLoad}>
                 Pokušaj ponovo
@@ -410,7 +390,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
               columns={COLUMNS}
               rows={suppliers}
               getRowKey={(s) => s.code}
-              selectedKey={selectedCode}
+              selectedKey={editingCode}
               onSelect={selectRow}
               exportName="dobavljaci"
               xmlNames={{ root: 'suppliers', row: 'supplier' }}
@@ -424,13 +404,10 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
         </div>
       </main>
 
-      <footer className="suppliers__footer">
-        <span>Copyright R-Soft</span>
-        <span>Version {APP_VERSION}</span>
-      </footer>
+      <ScreenFooter />
 
       {/* Printed instead of the screen (see @media print). */}
-      <section className="suppliers__print">{printJob && <Printout job={printJob} />}</section>
+      <section className="screen__print">{printJob && <Printout job={printJob} />}</section>
     </div>
   )
 }
@@ -450,8 +427,8 @@ function Printout({ job }: { job: PrintJob }) {
   if (job.kind === 'contract') return <PurchaseContract data={job.contract} />
   return (
     <div className="suppliers__print-list">
-      <h2 className="suppliers__print-title">Dobavljači</h2>
-      <table className="suppliers__print-table">
+      <h2 className="screen__print-title">Dobavljači</h2>
+      <table className="screen__print-table">
         <thead>
           <tr>
             {PRINT_COLUMNS.map((c) => (
@@ -498,57 +475,5 @@ function Field({ label, value, onChange, className, inputRef, inputMode, maxLeng
         autoComplete="off"
       />
     </div>
-  )
-}
-
-interface ToolbarButtonProps {
-  icon: ReactNode
-  label: string
-  onClick?: (e: MouseEvent<HTMLButtonElement>) => void
-  disabled?: boolean
-  /** Set when the button opens a menu: whether it is open. */
-  expanded?: boolean
-}
-
-function ToolbarButton({ icon, label, onClick, disabled, expanded }: ToolbarButtonProps) {
-  return (
-    <button
-      type="button"
-      className="suppliers__tool"
-      onClick={onClick}
-      disabled={disabled}
-      aria-expanded={expanded}
-      aria-haspopup={expanded === undefined ? undefined : 'true'}
-      // While its menu is open, keep the menu's outside-click handler from
-      // closing it first, so this click closes it instead of reopening it.
-      onPointerDown={expanded ? (e) => e.stopPropagation() : undefined}
-    >
-      <span className="suppliers__tool-icon" aria-hidden="true">
-        {icon}
-      </span>
-      {label}
-    </button>
-  )
-}
-
-interface ActionButtonProps {
-  icon: string
-  label: string
-  onClick?: () => void
-  type?: 'button' | 'submit'
-  primary?: boolean
-  danger?: boolean
-  disabled?: boolean
-}
-
-function ActionButton({ icon, label, onClick, type = 'button', primary, danger, disabled }: ActionButtonProps) {
-  const variant = primary ? ' suppliers__action--primary' : danger ? ' suppliers__action--danger' : ''
-  return (
-    <button type={type} className={`suppliers__action${variant}`} onClick={onClick} disabled={disabled}>
-      <span className="suppliers__action-icon" aria-hidden="true">
-        {icon}
-      </span>
-      {label}
-    </button>
   )
 }
