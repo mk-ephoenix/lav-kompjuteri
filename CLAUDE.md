@@ -30,7 +30,7 @@ If `wails`/`go` are not on `PATH`, ask the user rather than installing toolchain
 - Plan first for anything touching both sides: write down the binding contract (Go method signature, returned struct JSON) before writing code, then implement backend → regenerate bindings → frontend. The `/add-binding` skill walks through it.
 - Use the subagents in `.claude/agents/`: `backend-engineer` for `backend/` and `main.go`, `frontend-engineer` for `frontend/`, `code-reviewer` before declaring work done.
 - Language: everything in code is English (identifiers, ids, routes, JSON fields, DB tables/columns, comments, commit messages). Everything the user sees or hears is Serbian, Latin script (labels, headings, messages, errors shown in the UI, `aria-label`s), written exactly as the screen spec in `docs/screens/` has it.
-- Screens are specified in `docs/screens/<screen>/` (`DESCRIPTION.md` + mockups). Use the `/implement-screen` skill to build one.
+- Screens are specified in `docs/screens/<screen>/` (`DESCRIPTION.md` + mockups); what all module screens share is in `docs/screens/COMMON.md`, and a description lists its exceptions under `## Overrides of COMMON`. Skills: `/new-screen` starts a spec, `/implement-screen` builds a screen, `/update-description` fixes a description or records an override, `/sync-common` moves shared features into COMMON.md.
 - Keep changes small and focused; don't refactor unrelated code.
 - Run the relevant checks above and make them pass before saying a task is finished.
 - Update docs in the same change: new bindings go in the bindings table, schema changes in the database section, new decisions in the decisions log (all in `docs/ARCHITECTURE.md`).
