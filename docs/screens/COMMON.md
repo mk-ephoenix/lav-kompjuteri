@@ -25,6 +25,8 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 
 * One desktop window titled `Lav Kompjuteri` with the standard minimize / maximize / close. Screens have no title bar of their own.
 * The page fills the window height; the grid takes the height that is left.
+* **Closing the app** (the window's X, Alt+F4, the taskbar, the home screen's `KRAJ`) first asks, in a Windows message box titled `Lav Kompjuteri`: `Zatvoriti program?` with Yes / No (`No` is the default, so Enter keeps the app open). The buttons are labelled in the language of Windows.
+* **While the print preview is open** (it is drawn inside the window, so the window's X looks like it closes only the preview) the question is: `Otvoren je pregled štampe. Ovo zatvara ceo program, ne samo štampu.`, an empty line, then `Zatvoriti program?`
 
 ## Header Banner
 

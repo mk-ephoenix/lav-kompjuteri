@@ -50,6 +50,10 @@ export function ListSuppliers() {
   return window['go']['backend']['App']['ListSuppliers']();
 }
 
+export function SetPrintPreviewOpen(arg1) {
+  return window['go']['backend']['App']['SetPrintPreviewOpen'](arg1);
+}
+
 export function SetSetting(arg1, arg2) {
   return window['go']['backend']['App']['SetSetting'](arg1, arg2);
 }

@@ -27,6 +27,8 @@ export function ListSettings():Promise<Array<database.Setting>>;
 
 export function ListSuppliers():Promise<Array<database.Supplier>>;
 
+export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
+
 export function SetSetting(arg1:string,arg2:string):Promise<database.Setting>;
 
 export function Status():Promise<backend.Status>;
