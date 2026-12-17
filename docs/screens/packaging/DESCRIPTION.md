@@ -55,4 +55,6 @@ How to fill this in (delete this comment when done):
 
 * TODO: which fields are required, unique, digits only, max length, defaults.
 
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* Used by: the Fruit screen (`Voće`) needs packaging, so this screen comes first. TODO: how (e.g. each fruit has a default packaging type).
+
+* TODO: other links to data (e.g. receipt notes and the packaging balance report count crates per supplier).
