@@ -63,7 +63,7 @@ Radio buttons in a framed bar between the action buttons and the grid. They deci
 
 ## Generated Documents & Printouts
 
-* **List printout** (`Štampaj` and the grid's `Print...`): title `Ambalaža`; columns `ID`, `Naziv`, `Tezina` (right-aligned, `1,200.00` format); last row `*** Kraj izveštaja ***`. `Zamrznuta roba` and `Stara ambalaza` are not printed (as in the old app).
+* **List printout** (`Štampaj` and the grid's `Print...`): title `Ambalaža`; columns `ID`, `Naziv`, `Tezina` (right-aligned, `1,200.00` format). `Zamrznuta roba` and `Stara ambalaza` are not printed (as in the old app).
 
 ## Data & Rules
 

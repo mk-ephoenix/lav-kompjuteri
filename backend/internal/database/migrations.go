@@ -47,6 +47,15 @@ var migrations = []string{
 		created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
 		updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
+
+	// 4: purchase points (otkupna mesta). The id is the "Sifra" the user sees,
+	// so AUTOINCREMENT keeps a deleted one from being reused.
+	`CREATE TABLE purchase_points (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		name       TEXT NOT NULL CHECK (name <> ''),
+		created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

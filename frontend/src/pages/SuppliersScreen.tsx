@@ -1,19 +1,22 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type Ref } from 'react'
-import { flushSync } from 'react-dom'
+import { useCallback, useId, useRef, useState, type MouseEvent, type Ref } from 'react'
 import { createSupplier, deleteSupplier, listSuppliers, updateSupplier } from '../api/suppliers'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
 import {
   ActionButton,
   ScreenFooter,
+  ScreenGrid,
+  PrintedList,
   ScreenHeader,
   StatusLine,
+  type PrintColumn,
   ToolbarButton,
-  type Status,
 } from '../components/ScreenChrome'
 import { PurchaseContract } from '../components/PurchaseContract'
 import { SupplierCard } from '../components/SupplierCard'
 import { BackArrowIcon } from '../components/TileIcons'
+import { usePrintJob } from '../hooks/usePrintJob'
+import { useRecordList } from '../hooks/useRecordList'
 import type { PurchaseContractData, SupplierCardData } from '../types/printouts'
 import type { Supplier } from '../types/supplier'
 import {
@@ -60,7 +63,7 @@ const COLUMNS: GridColumn<Supplier>[] = [
 ]
 
 // Columns of the "Dobavljači" printout (Štampaj), as in the spec.
-const PRINT_COLUMNS: { label: string; value: (s: Supplier) => string }[] = [
+const PRINT_COLUMNS: PrintColumn<Supplier>[] = [
   { label: 'Šifra', value: (s) => s.code },
   { label: 'Ime i prezime', value: (s) => s.name },
   { label: 'Adresa', value: (s) => s.address },
@@ -110,143 +113,61 @@ function validate(s: Supplier): string | null {
   return null
 }
 
-const errorText = (err: unknown, fallback: string) =>
-  err instanceof Error && err.message ? err.message : fallback
+const supplierKey = (s: Supplier) => s.code
 
 interface SuppliersScreenProps {
   onBack: () => void
 }
 
 export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([])
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [loadAttempt, setLoadAttempt] = useState(0)
-  // Code of the supplier loaded into the form; null while entering a new one.
-  const [editingCode, setEditingCode] = useState<string | null>(null)
-  const [draft, setDraft] = useState<Supplier>(EMPTY_SUPPLIER)
-  const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState<Status | null>(null)
-  const [printJob, setPrintJob] = useState<PrintJob | null>(null)
+  // Codes ticked in the grid's checkbox column: whose cards "Označeni" prints.
+  const [checkedCodes, setCheckedCodes] = useState<ReadonlySet<string>>(new Set())
+  const list = useRecordList<Supplier, Supplier>({
+    load: listSuppliers,
+    getKey: supplierKey,
+    emptyDraft: EMPTY_SUPPLIER,
+    toDraft: (s) => s,
+    fromDraft: (draft) => {
+      const supplier = trimFields(draft)
+      return validate(supplier) ?? supplier
+    },
+    create: createSupplier,
+    // The code can change, so the stored one says which supplier to replace.
+    update: (s, editing) => updateSupplier(editing.code, s),
+    remove: (s) => deleteSupplier(s.code),
+    // The list is newest first.
+    insertNew: 'first',
+    messages: {
+      saved: 'Dobavljač je sačuvan.',
+      deleted: 'Dobavljač je obrisan.',
+      selectFirst: 'Izaberite dobavljača u tabeli.',
+      confirmDelete: (s) => `Obrisati dobavljača ${s.code} ${s.name}?`,
+    },
+    // A ticked supplier whose code changed stays ticked under the new code.
+    onSaved: (saved, previous) => {
+      if (!previous || saved.code === previous.code) return
+      // Checked against the ticks as they are now, not when Snimi was pressed.
+      setCheckedCodes((codes) =>
+        codes.has(previous.code) ? new Set([...codes].map((c) => (c === previous.code ? saved.code : c))) : codes,
+      )
+    },
+    onDeleted: (deleted) => setCheckedCodes((codes) => new Set([...codes].filter((c) => c !== deleted.code))),
+  })
+  const [printJob, print] = usePrintJob<PrintJob>()
   const [toolMenu, setToolMenu] = useState<ToolMenu | null>(null)
   // Rows the grid shows after its column searches; "Svi u tabeli" prints cards for these.
   const [shownRows, setShownRows] = useState<Supplier[]>([])
-  // Codes ticked in the grid's checkbox column: whose cards "Označeni" prints.
-  const [checkedCodes, setCheckedCodes] = useState<ReadonlySet<string>>(new Set())
   const codeInputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    listSuppliers().then(
-      (list) => {
-        if (cancelled) return
-        setSuppliers(list)
-        setLoadState('ready')
-      },
-      () => {
-        if (!cancelled) setLoadState('error')
-      },
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [loadAttempt])
-
-  const ready = loadState === 'ready'
-
-  // After printing, forget the job so Ctrl+P prints the screen's list again.
-  useEffect(() => {
-    const clear = () => setPrintJob(null)
-    window.addEventListener('afterprint', clear)
-    return () => window.removeEventListener('afterprint', clear)
-  }, [])
-
-  const retryLoad = () => {
-    setLoadState('loading')
-    setLoadAttempt((n) => n + 1)
-  }
+  const { items: suppliers, ready, busy, draft, setDraft, current } = list
 
   const field = (key: TextField) => ({
     value: draft[key],
     onChange: (value: string) => setDraft((d) => ({ ...d, [key]: value })),
   })
 
-  const selectRow = (supplier: Supplier) => {
-    // A save/delete in flight will set the selection itself when it finishes.
-    if (busy) return
-    setEditingCode(supplier.code)
-    setDraft(supplier)
-    setStatus(null)
-  }
-
   const handleNew = () => {
-    flushSync(() => {
-      setEditingCode(null)
-      setDraft({ ...EMPTY_SUPPLIER, code: nextSupplierCode(suppliers) })
-      setStatus(null)
-    })
+    list.startNew({ ...EMPTY_SUPPLIER, code: nextSupplierCode(suppliers) })
     codeInputRef.current?.select()
-  }
-
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault()
-    if (busy || !ready) return
-    const supplier = trimFields(draft)
-    const invalid = validate(supplier)
-    if (invalid) {
-      setStatus({ kind: 'error', text: invalid })
-      return
-    }
-    setBusy(true)
-    try {
-      const saved =
-        editingCode === null
-          ? await createSupplier(supplier)
-          : await updateSupplier(editingCode, supplier)
-      setSuppliers((list) =>
-        editingCode === null ? [saved, ...list] : list.map((s) => (s.code === editingCode ? saved : s)),
-      )
-      // A ticked supplier whose code changed stays ticked under the new code.
-      if (editingCode !== null && saved.code !== editingCode && checkedCodes.has(editingCode)) {
-        setCheckedCodes((codes) => new Set([...codes].map((c) => (c === editingCode ? saved.code : c))))
-      }
-      setEditingCode(saved.code)
-      setDraft(saved)
-      setStatus({ kind: 'info', text: 'Dobavljač je sačuvan.' })
-    } catch (err) {
-      setStatus({ kind: 'error', text: errorText(err, 'Čuvanje nije uspelo.') })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // The supplier loaded into the form: Briši, Kartica and Ugovor act on it.
-  const current = suppliers.find((s) => s.code === editingCode) ?? null
-
-  const handleDelete = async () => {
-    if (busy) return
-    if (!current) {
-      setStatus({ kind: 'error', text: 'Izaberite dobavljača u tabeli.' })
-      return
-    }
-    if (!window.confirm(`Obrisati dobavljača ${current.code} ${current.name}?`)) return
-    setBusy(true)
-    try {
-      await deleteSupplier(current.code)
-      setSuppliers((list) => list.filter((s) => s.code !== current.code))
-      setCheckedCodes((codes) => new Set([...codes].filter((c) => c !== current.code)))
-      setEditingCode(null)
-      setDraft(EMPTY_SUPPLIER)
-      setStatus({ kind: 'info', text: 'Dobavljač je obrisan.' })
-    } catch (err) {
-      setStatus({ kind: 'error', text: errorText(err, 'Brisanje nije uspelo.') })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const print = (job: PrintJob) => {
-    flushSync(() => setPrintJob(job))
-    window.print()
   }
 
   const printList = (rows: Supplier[]) => print({ kind: 'list', rows })
@@ -334,7 +255,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
       </ScreenHeader>
 
       <main className="screen__main">
-        <form className="suppliers__form" aria-label="Dobavljač" onSubmit={handleSave}>
+        <form className="suppliers__form" aria-label="Dobavljač" onSubmit={list.save}>
           <div className="suppliers__panel">
             <div className="suppliers__fields suppliers__fields--top">
               <Field
@@ -369,39 +290,28 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
           <div className="screen__actions">
             <ActionButton icon="📄" label="Novi" onClick={handleNew} disabled={busy || !ready} />
             <ActionButton icon="✔" label="Snimi" type="submit" primary disabled={busy || !ready} />
-            <ActionButton icon="✖" label="Briši" onClick={handleDelete} danger disabled={busy || !ready} />
-            <StatusLine status={status} />
+            <ActionButton icon="✖" label="Briši" onClick={list.remove} danger disabled={busy || !ready} />
+            <StatusLine status={list.status} />
           </div>
         </form>
 
-        <div className="screen__grid">
-          {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
-          {loadState === 'error' && (
-            <div className="screen__grid-state" role="alert">
-              <p>Dobavljači nisu učitani.</p>
-              <button type="button" onClick={retryLoad}>
-                Pokušaj ponovo
-              </button>
-            </div>
-          )}
-          {ready && (
-            <DataGrid
-              label="Dobavljači"
-              columns={COLUMNS}
-              rows={suppliers}
-              getRowKey={(s) => s.code}
-              selectedKey={editingCode}
-              onSelect={selectRow}
-              exportName="dobavljaci"
-              xmlNames={{ root: 'suppliers', row: 'supplier' }}
-              onPrint={printList}
-              onShownRowsChange={setShownRows}
-              checkedKeys={checkedCodes}
-              onCheckedChange={setCheckedCodes}
-              onMessage={(kind, text) => setStatus({ kind, text })}
-            />
-          )}
-        </div>
+        <ScreenGrid loadState={list.loadState} errorText="Dobavljači nisu učitani." onRetry={list.retryLoad}>
+          <DataGrid
+            label="Dobavljači"
+            columns={COLUMNS}
+            rows={suppliers}
+            getRowKey={supplierKey}
+            selectedKey={list.editingKey}
+            onSelect={list.selectRecord}
+            exportName="dobavljaci"
+            xmlNames={{ root: 'suppliers', row: 'supplier' }}
+            onPrint={printList}
+            onShownRowsChange={setShownRows}
+            checkedKeys={checkedCodes}
+            onCheckedChange={setCheckedCodes}
+            onMessage={(kind, text) => list.setStatus({ kind, text })}
+          />
+        </ScreenGrid>
       </main>
 
       <ScreenFooter />
@@ -426,27 +336,13 @@ function Printout({ job }: { job: PrintJob }) {
   }
   if (job.kind === 'contract') return <PurchaseContract data={job.contract} />
   return (
-    <div className="suppliers__print-list">
-      <h2 className="screen__print-title">Dobavljači</h2>
-      <table className="screen__print-table">
-        <thead>
-          <tr>
-            {PRINT_COLUMNS.map((c) => (
-              <th key={c.label}>{c.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {job.rows.map((s) => (
-            <tr key={s.code}>
-              {PRINT_COLUMNS.map((c) => (
-                <td key={c.label}>{c.value(s)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PrintedList
+      title="Dobavljači"
+      columns={PRINT_COLUMNS}
+      rows={job.rows}
+      getKey={supplierKey}
+      className="suppliers__print-list"
+    />
   )
 }
 

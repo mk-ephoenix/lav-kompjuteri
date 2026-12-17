@@ -25,6 +25,8 @@ Each request is one of these; if unsure which, ask (one short question):
 
 Never turn a contradiction into an override on your own: an override is only recorded when the user asked for one, or already exists.
 
+If you'd recommend something other than what the user asked for or what the description says, say so and ask before writing it, as COMMON.md ("How to ask") describes: their version and yours side by side, yours with a one-line reason. Don't change the text to your preference silently.
+
 ## 3. Bring the description in line with the code
 
 Go through the code and compare with COMMON.md + DESCRIPTION.md. For each difference:
