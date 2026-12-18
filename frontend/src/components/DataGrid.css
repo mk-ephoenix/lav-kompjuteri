@@ -23,6 +23,11 @@
 }
 
 .data-grid__scroll {
+  /* Positioned, so the rows table's hidden header labels (.visually-hidden,
+     position: absolute) are placed and clipped inside the scroller. Without
+     it they belong to .data-grid, escape the clipping and stretch the page
+     by the grid's hidden width (a page scrollbar showing empty space). */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
