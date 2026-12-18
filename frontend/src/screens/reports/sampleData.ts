@@ -33,6 +33,13 @@ export interface SampleDelivery {
   gross: number
   net: number
   price: number
+  /** The receipt note's number; items of one supplier, day and point share a note. */
+  noteNumber: string
+  /** Packaging (Tip gajbe). */
+  packaging: string
+  /** Crates issued to the supplier (Gajbi -) and received back with the fruit (Gajbi +). */
+  issued: number
+  received: number
 }
 
 export const VAT_RATE = 10
@@ -120,8 +127,30 @@ const ROWS: Row[] = [
   ['30007', 4, 2, '2026-07-02', 140, 117.5, 111.11],
 ]
 
-export const DELIVERIES: SampleDelivery[] = ROWS.map(
-  ([supplierCode, fruitId, purchasePointId, date, gross, net, price], i) => ({
+/** The three sample crates, numbered as on the Robni izveštaj packaging table. */
+export const PACKAGING = ['Gajba 6/1', 'Gajba 4/1', 'Gajbe 3/1-za organsku'] as const
+
+// Organic raspberries in the organic crate, strawberries and frozen fruit in
+// 4/1, the rest in 6/1 (kg per crate for the crate count).
+function packagingOf(fruitId: number): { name: string; kg: number } {
+  if (fruitId === 1) return { name: PACKAGING[2], kg: 3 }
+  if (fruitId === 2 || fruitId === 3 || fruitId >= 9) return { name: PACKAGING[1], kg: 4 }
+  return { name: PACKAGING[0], kg: 6 }
+}
+
+// Note numbers: one note per supplier, day and point, numbered by date from 9501.
+const noteKey = ([code, , point, date]: Row) => `${date}|${code}|${point}`
+const NOTE_NUMBERS = new Map(
+  [...new Set(ROWS.map(noteKey))].sort().map((key, i) => [key, String(9501 + i)] as const),
+)
+
+export const DELIVERIES: SampleDelivery[] = ROWS.map((row, i) => {
+  const [supplierCode, fruitId, purchasePointId, date, gross, net, price] = row
+  const pack = packagingOf(fruitId)
+  const received = Math.round(gross / pack.kg)
+  // Varied: some suppliers got no crates, some as many as they brought back, some half.
+  const issued = i % 3 === 0 ? 0 : i % 3 === 1 ? received : Math.round(received / 2)
+  return {
     id: i + 1,
     supplierCode,
     fruitId,
@@ -130,8 +159,12 @@ export const DELIVERIES: SampleDelivery[] = ROWS.map(
     gross,
     net,
     price,
-  }),
-)
+    noteNumber: NOTE_NUMBERS.get(noteKey(row)) ?? '',
+    packaging: pack.name,
+    issued,
+    received,
+  }
+})
 
 export const findSupplier = (code: string) => SUPPLIERS.find((s) => s.code === code.trim()) ?? null
 export const fruitName = (id: number) => FRUITS.find((f) => f.id === id)?.name ?? ''
@@ -150,11 +183,18 @@ export interface SamplePayout {
   supplierCode: string
   kind: 'transfer' | 'goods' | 'cash' | 'price_difference'
   amount: number
+  /** "YYYY-MM-DD" */
+  date: string
+  receiptNumber: string
+  bankAccount: string
+  note: string
 }
+
+type PayoutRow = Pick<SamplePayout, 'supplierCode' | 'kind' | 'amount'>
 
 // Some suppliers have several payouts of one type, some only one type, some
 // none (left out of "Ukupno isplaćeno dinara"); one has every type.
-export const PAYOUTS: SamplePayout[] = [
+const PAYOUT_ROWS: PayoutRow[] = [
   { supplierCode: '57', kind: 'transfer', amount: 25000 },
   { supplierCode: '57', kind: 'transfer', amount: 12450.5 },
   { supplierCode: '104', kind: 'cash', amount: 8000 },
@@ -174,3 +214,13 @@ export const PAYOUTS: SamplePayout[] = [
   { supplierCode: '30007', kind: 'transfer', amount: 250000 },
   { supplierCode: '30007', kind: 'cash', amount: 22724 },
 ]
+
+// Dates spread over June – August 2026; transfers go to an (invented) account,
+// a few payouts have a note.
+export const PAYOUTS: SamplePayout[] = PAYOUT_ROWS.map((p, i) => ({
+  ...p,
+  date: `2026-${String(6 + (i % 3)).padStart(2, '0')}-${String(3 + ((i * 7) % 25)).padStart(2, '0')}`,
+  receiptNumber: String(301 + i),
+  bankAccount: p.kind === 'transfer' ? `160-00${String(4100 + i * 37).padStart(6, '0')}-${String(10 + i)}` : '',
+  note: i % 5 === 0 ? 'Akontacija' : i % 7 === 3 ? 'Konačni obračun' : '',
+}))

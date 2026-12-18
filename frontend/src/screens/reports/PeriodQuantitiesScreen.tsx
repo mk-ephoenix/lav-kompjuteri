@@ -1,8 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { DataGrid } from '../../components/DataGrid'
 import { DateField } from '../../components/DateField'
 import { FilterBar } from '../../components/FilterBar'
 import { StatusLine, type Status } from '../../components/ScreenChrome'
+import { usePrintJob } from '../../hooks/usePrintJob'
+import { PeriodPrintout } from './MainPrintouts'
 import { parseIsoDate, toIsoDate } from '../../utils/formatDate'
 import { defaultPeriod, PERIOD_ERROR, PREVIEW_STATUS } from './preview'
 import { PurchasePointSelect } from './PurchasePointSelect'
@@ -45,9 +47,16 @@ export function PeriodQuantitiesScreen({ onBack }: PeriodQuantitiesScreenProps) 
   }
 
   const preview = () => setStatus(periodProblem() ?? PREVIEW_STATUS)
+  const [printJob, print] = usePrintJob<ReactNode>()
+  // UI preview: prints the sample rows of the period, kind and point set above.
+  const printReport = () => {
+    const problem = periodProblem()
+    setStatus(problem)
+    if (!problem) print(<PeriodPrintout {...period} kind={kind} purchasePointId={pointId} printedOn={new Date()} />)
+  }
 
   return (
-    <SubScreen icon="📅" title={TITLE} onBack={onBack} onPrint={preview}>
+    <SubScreen icon="📅" title={TITLE} onBack={onBack} onPrint={printReport} printout={printJob}>
       <div className="reports-sub__bar">
         <div className="reports__dates reports__dates--row">
           <label htmlFor={ids.from}>Od datuma</label>
@@ -60,7 +69,7 @@ export function PeriodQuantitiesScreen({ onBack }: PeriodQuantitiesScreenProps) 
         <button type="button" className="reports__button" onClick={show}>
           Prikaži
         </button>
-        <button type="button" className="reports__button" onClick={preview}>
+        <button type="button" className="reports__button" onClick={printReport}>
           Štampa
         </button>
         <StatusLine status={status} />

@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { DataGrid } from '../../components/DataGrid'
 import { StatusLine, type Status } from '../../components/ScreenChrome'
+import { usePrintJob } from '../../hooks/usePrintJob'
+import { PricesPrintout } from './MainPrintouts'
 import { PREVIEW_STATUS } from './preview'
 import { SubScreen } from './SubScreen'
 import { PRICE_COLUMNS, PRICE_GROUPS, priceRows } from './summaries'
@@ -18,9 +20,15 @@ export function PriceQuantitiesScreen({ onBack }: PriceQuantitiesScreenProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
   const preview = () => setStatus(PREVIEW_STATUS)
+  const [printJob, print] = usePrintJob<ReactNode>()
+  // UI preview: prints the sample rows, every supplier (collapsed or not).
+  const printReport = () => {
+    setStatus(null)
+    print(<PricesPrintout />)
+  }
 
   return (
-    <SubScreen icon="📊" title="Količine po otkupnim cenama" onBack={onBack} onPrint={preview}>
+    <SubScreen icon="📊" title="Količine po otkupnim cenama" onBack={onBack} onPrint={printReport} printout={printJob}>
       <div className="reports-sub__bar reports-sub__bar--status">
         <StatusLine status={status} />
       </div>

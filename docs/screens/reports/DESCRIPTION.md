@@ -140,14 +140,14 @@ Layout choices the preview made where this description is silent (confirm or cha
 * The pivot's first column is headed `Ime i prezime` (empty in the old grid, named as on the printout) so the right-click menu's `Select columns...` and the search can name it.
 * `Otkupljene količine u periodu`: the grid is empty until `Prikaži` and has no totals row (the sums are on the printout only).
 * An unreadable date in `Prikaži` shows `Unesite ispravan datum.`
-* The three summary printouts are printed from the sample rows, so their look can be checked: the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, and the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one). Every other `Štampaj` / `Štampa` and the grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
+* Every printout with an old screenshot prints the sample rows (COMMON, UI Previews): the four main reports (`Štampaj` with the chosen report and its parameters; `Kartica dobavljača` needs a known supplier code, else `Izaberite dobavljača.`; an unreadable date gives `Unesite ispravan datum.`), the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one), `Količine po otkupnim cenama`' `Štampaj` and `Otkupljene količine u periodu`' `Štampa` / `Štampaj` (its period, kind and point as set, `Prikaži` not needed). The grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
+* Printouts as built: totals rows start with `Ukupno:` (company report template). `Robni izveštaj` puts `*** Kraj izveštaja ***` after the packaging table, then `M.P.` and the signature. `Kartica dobavljača` shows `Br.reš:` empty (sample suppliers have no decision number); each list is a bordered table with its sums, an empty list only its heading; `Lista isplata` is followed by the four payout-type lines; the closing lines end with `Trenutno stanje prema dobavljaču:` (with `+` when positive, as on the printed receipt note). `Otkupljene količine u periodu` has no company block (as in the old printout), the print date `dd/mm/yyyy` right of the title. Sample receipt notes: one per supplier, day and purchase point, numbered from `9501` by date; crates per item computed from the gross mass, some with none issued.
 * The two pivot printouts print A4 landscape with every column on one page width (twelve columns with all purchase points: `Ime i prezime`, the ten sample fruits, `Ukupno`; checked, they fit), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).
 
 ## Overrides of COMMON
 
 * **Layout** (COMMON: form, action buttons and grid): a menu of report buttons with parameter bubbles; no records are edited.
 * **Printing** (COMMON: printed list of the grid): `Štampaj` prints the chosen report.
-* **UI Previews** (COMMON: every print button shows `Još nije urađeno.`): the three summary printouts print the sample rows (see UI preview notes), because a `Sumarni izveštaj` menu entry does nothing but print.
 
 ## Differences from the Old App
 

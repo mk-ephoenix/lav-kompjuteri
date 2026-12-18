@@ -31,6 +31,8 @@ export interface ReportColumn<T> {
   numeric?: boolean
   /** Width in % of the table; columns without one share the rest. */
   width?: number
+  /** Extra class of its cells, e.g. bold or italic text. */
+  className?: string
 }
 
 interface CompanyReportProps<T> {
@@ -101,7 +103,7 @@ export function CompanyReport<T>({
           {rows.map((row) => (
             <tr key={getKey(row)}>
               {columns.map((c) => (
-                <td key={c.id} className={c.numeric ? 'company-report__num' : undefined}>
+                <td key={c.id} className={[c.numeric && 'company-report__num', c.className].filter(Boolean).join(' ') || undefined}>
                   {c.value(row)}
                 </td>
               ))}

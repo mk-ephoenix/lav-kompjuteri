@@ -380,3 +380,103 @@
     width: 90px;
   }
 }
+
+/* ---- Main report printouts (reports/MainPrintouts.tsx) ---- */
+
+/* Robni izveštaj / Kartica dobavljača: the packaging table, narrower, right of center. */
+.company-report__table.reports__print-packaging {
+  width: 48%;
+  margin: 24px 6% 0 auto;
+}
+
+/* Robni izveštaj: "M.P." left of the signature line. */
+.reports__print-stamp {
+  margin: 32px 0 -40px 40%;
+}
+
+/* Kartica dobavljača: the rounded supplier box right of the title. */
+.reports__print-supplier {
+  min-width: 240px;
+  padding: 6px 14px;
+  border: 1px solid #000;
+  border-radius: 10px;
+
+  & p {
+    margin: 0 0 2px;
+  }
+}
+
+.reports__print-supplier-name {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Kartica dobavljača: Lista predatih artikala / ambalaže / isplata. */
+.reports__print-section {
+  margin: 28px 0 10px;
+  font-size: 16px;
+  font-style: italic;
+  break-after: avoid;
+}
+
+/* Label + bold amount lines (payout types, the closing balance). */
+.reports__print-sums {
+  width: 88%;
+  margin: 18px auto 0;
+  break-inside: avoid;
+
+  & div {
+    display: grid;
+    grid-template-columns: 260px 140px;
+    margin-bottom: 5px;
+  }
+
+  & dt {
+    font-style: italic;
+  }
+
+  & dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+/* Otkupljene količine po cenama: centered code, bold supplier, italic fruit. */
+.company-report__table {
+  & td.reports__print-center {
+    text-align: center;
+  }
+
+  & td.reports__print-bold {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  & td.reports__print-italic {
+    font-style: italic;
+  }
+}
+
+/* Otkupljene količine u periodu: no company block; the title with the print date on the right. */
+.reports__print-period-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 94%;
+  margin: 0 auto 14px;
+
+  & h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  & span {
+    font-size: 10px;
+  }
+}
+
+.reports__print-period .company-report__table {
+  width: 94%;
+}

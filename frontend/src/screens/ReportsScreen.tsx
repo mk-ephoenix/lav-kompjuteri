@@ -5,14 +5,15 @@ import { PreviewNotice } from '../components/PreviewNotice'
 import { ScreenFooter, ScreenHeader, StatusLine, ToolbarButton, type Status } from '../components/ScreenChrome'
 import { BackArrowIcon } from '../components/TileIcons'
 import { usePrintJob } from '../hooks/usePrintJob'
-import { toIsoDate } from '../utils/formatDate'
+import { parseIsoDate, toIsoDate } from '../utils/formatDate'
 import type { ReportParams } from './reports/ParamBubble'
 import { PeriodQuantitiesScreen } from './reports/PeriodQuantitiesScreen'
 import { PivotScreen } from './reports/PivotScreen'
 import { defaultPeriod, PERIOD_ERROR, PREVIEW_STATUS } from './reports/preview'
 import { PriceQuantitiesScreen } from './reports/PriceQuantitiesScreen'
 import { ReportMenu, type MainReport, type SummaryReport } from './reports/ReportMenu'
-import { PURCHASE_POINTS, SUPPLIERS, type SampleSupplier } from './reports/sampleData'
+import { findSupplier, PURCHASE_POINTS, SUPPLIERS, type SampleSupplier } from './reports/sampleData'
+import { BalancePrintout, FinancialPrintout, GoodsPrintout, SupplierLedgerPrintout } from './reports/MainPrintouts'
 import { PaidPrintout, PivotPrintout } from './reports/SummaryPrintouts'
 import './ReportsScreen.css'
 
@@ -139,15 +140,41 @@ export function ReportsScreen({ onBack, initialReport }: ReportsScreenProps) {
     }
   }
 
+  // UI preview: the chosen report prints the sample rows.
   const printChosen = () => {
-    if (chosen && chosen !== 'supplier-balance') {
-      const { from, to } = params.periods[chosen]
-      if (from !== '' && to !== '' && from > to) {
-        setStatus(PERIOD_ERROR)
+    if (!chosen) {
+      setStatus(PREVIEW_STATUS)
+      return
+    }
+    if (chosen === 'supplier-balance') {
+      setStatus(null)
+      print(<BalancePrintout />)
+      return
+    }
+    const period = params.periods[chosen]
+    if (!parseIsoDate(period.from) || !parseIsoDate(period.to)) {
+      setStatus({ kind: 'error', text: 'Unesite ispravan datum.' })
+      return
+    }
+    if (period.from > period.to) {
+      setStatus(PERIOD_ERROR)
+      return
+    }
+    if (chosen === 'goods') {
+      setStatus(null)
+      print(<GoodsPrintout {...period} kind={params.kind} purchasePointId={params.purchasePointId} />)
+    } else if (chosen === 'financial') {
+      setStatus(null)
+      print(<FinancialPrintout {...period} />)
+    } else {
+      const supplier = findSupplier(params.supplierCode)
+      if (!supplier) {
+        setStatus({ kind: 'error', text: 'Izaberite dobavljača.' })
         return
       }
+      setStatus(null)
+      print(<SupplierLedgerPrintout {...period} supplierCode={supplier.code} />)
     }
-    setStatus(PREVIEW_STATUS)
   }
 
   return (
