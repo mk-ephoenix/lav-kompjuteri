@@ -26,6 +26,14 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 	if list[0].Code != sampleSuppliers[0].Code {
 		t.Errorf("first row = %q, want %q (newest first)", list[0].Code, sampleSuppliers[0].Code)
 	}
+	packaging, err := a.ListPackaging()
+	if err != nil || len(packaging) != len(samplePackaging) || packaging[0].Name != samplePackaging[0].Name {
+		t.Errorf("ListPackaging = %+v, %v; want samplePackaging in order", packaging, err)
+	}
+	points, err := a.ListPurchasePoints()
+	if err != nil || len(points) != len(samplePurchasePoints) || points[0].Name != samplePurchasePoints[0].Name {
+		t.Errorf("ListPurchasePoints = %+v, %v; want samplePurchasePoints in order", points, err)
+	}
 }
 
 func TestDevBuildUsesItsOwnDatabaseFolder(t *testing.T) {

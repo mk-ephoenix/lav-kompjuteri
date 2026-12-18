@@ -17,6 +17,17 @@ export namespace database {
 	    foreignKeys: boolean;
 	    schemaVersion: number;
 	}
+	export interface Packaging {
+	    id: number;
+	    name: string;
+	    weight: number;
+	    frozenGoods: boolean;
+	    oldPackaging: boolean;
+	}
+	export interface PurchasePoint {
+	    id: number;
+	    name: string;
+	}
 	export interface Setting {
 	    key: string;
 	    value: string;

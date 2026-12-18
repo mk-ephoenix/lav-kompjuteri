@@ -1,11 +1,13 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
@@ -16,9 +18,19 @@ export interface GridColumn<T> {
   /** English id; also the element name in the XML export. */
   id: string
   label: string
-  /** Column width in px. */
-  width: number
+  /**
+   * Column width in px. Leave it out on one column to let that column take
+   * the grid's leftover width (at least FILL_MIN_WIDTH), so no empty strip
+   * is left after the last column.
+   */
+  width?: number
+  /** Text used for search, copy, export and (unless sortValue is set) sorting. */
   value: (row: T) => string
+  /** What the cell shows, when it should not be the plain value (e.g. a checkbox). */
+  render?: (row: T) => ReactNode
+  /** Sort key, e.g. the number behind a formatted "1,200.00". */
+  sortValue?: (row: T) => number
+  align?: 'right' | 'center'
 }
 
 interface DataGridProps<T> {
@@ -55,7 +67,7 @@ type SortState = { id: string; direction: 'asc' | 'desc' }
 const collator = new Intl.Collator('sr-Latn', { numeric: true, sensitivity: 'base' })
 
 /**
- * Desktop-style data grid: sticky green header with a search (🔍) per column,
+ * Desktop-style data grid: green header (fixed above the scrolling rows) with a search (🔍) per column,
  * click a header to sort (again to reverse), striped rows, click or ↑/↓ to select, and a right-click menu for copying,
  * exporting, choosing columns and printing.
  */
@@ -75,6 +87,10 @@ export function DataGrid<T>({
   onCheckedChange,
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const headRef = useRef<HTMLDivElement>(null)
+  const bodyTableRef = useRef<HTMLTableElement>(null)
+  // Width of the rows' vertical scrollbar; 0 while every row fits.
+  const [scrollbarWidth, setScrollbarWidth] = useState(0)
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [openFilters, setOpenFilters] = useState<ReadonlySet<string>>(new Set())
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
@@ -98,8 +114,9 @@ export function DataGrid<T>({
     const sortColumn = sort && columns.find((c) => c.id === sort.id)
     if (!sort || !sortColumn) return filtered
     const sign = sort.direction === 'asc' ? 1 : -1
-    return [...filtered].sort(
-      (a, b) => sign * collator.compare(sortColumn.value(a), sortColumn.value(b)),
+    const { sortValue } = sortColumn
+    return [...filtered].sort((a, b) =>
+      sign * (sortValue ? sortValue(a) - sortValue(b) : collator.compare(sortColumn.value(a), sortColumn.value(b))),
     )
   }, [rows, columns, filters, sort])
 
@@ -195,6 +212,8 @@ export function DataGrid<T>({
 
   const onContextMenu = (e: MouseEvent<HTMLDivElement>) => {
     e.preventDefault()
+    // A right-click inside the open menu (rendered in this grid) leaves it where it is.
+    if ((e.target as HTMLElement).closest('.context-menu')) return
     const tr = (e.target as HTMLElement).closest<HTMLElement>('tr[data-key]')
     const row = tr && shownRows.find((r) => getRowKey(r) === tr.dataset.key)
     if (row) onSelect(row)
@@ -265,39 +284,70 @@ export function DataGrid<T>({
   ]
 
   const CHECK_WIDTH = 32
-  const tableWidth = visibleColumns.reduce((sum, c) => sum + c.width, checkable ? CHECK_WIDTH : 0)
+  // The table options button (⧉) sits at the right end of the header row,
+  // above the rows' vertical scrollbar, as in the old app. Without a
+  // scrollbar its cell is this wide and the last column's rows reach under it.
+  const TOOL_WIDTH = 17
+  const FILL_MIN_WIDTH = 150
+  const toolWidth = scrollbarWidth > 0 ? scrollbarWidth : TOOL_WIDTH
+  const fills = visibleColumns.some((c) => c.width === undefined)
+  const columnsWidth = visibleColumns.reduce(
+    (sum, c) => sum + (c.width ?? FILL_MIN_WIDTH),
+    checkable ? CHECK_WIDTH : 0,
+  )
+  const lastColumn = visibleColumns.at(-1)
+  // Rows end at the scrollbar; without one, the last column takes the ⧉ cell's width too.
+  const rowExtra = scrollbarWidth > 0 ? 0 : toolWidth
+  const colCount = visibleColumns.length + (checkable ? 1 : 0)
+
+  // Header and rows are two tables so the scrollbar starts below the header;
+  // the header follows the rows' sideways scrolling.
+  const syncHeader = () => {
+    if (headRef.current && scrollRef.current) headRef.current.scrollLeft = scrollRef.current.scrollLeft
+  }
+
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current
+    const table = bodyTableRef.current
+    if (!scroll || !table) return
+    const measure = () => setScrollbarWidth(scroll.offsetWidth - scroll.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(scroll)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [])
+
+  // The same column widths in both tables; `extraOnLast` widens the last column.
+  const cols = (extraOnLast: number) => [
+    checkable && <col key="check" style={{ width: CHECK_WIDTH }} />,
+    ...visibleColumns.map((c) => {
+      const extra = c === lastColumn ? extraOnLast : 0
+      return <col key={c.id} style={c.width === undefined ? undefined : { width: c.width + extra }} />
+    }),
+  ]
+
+  // A grid with a "fills" column is as wide as the window; otherwise as wide as its columns.
+  const tableStyle = (width: number) => (fills ? { width: '100%', minWidth: width } : { width })
 
   return (
-    <div className="data-grid">
-      <button
-        type="button"
-        className="data-grid__tool"
-        aria-label="Opcije tabele"
-        title="Opcije tabele"
-        // Keep the menu's outside-click handler from closing it first, so the button toggles it.
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          setMenu((open) => (open ? null : { x: box.left, y: box.bottom }))
+    <div
+      className="data-grid"
+      style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
+      onContextMenu={onContextMenu}
+    >
+      <div
+        ref={headRef}
+        className="data-grid__head"
+        // Tabbing to a header button off to the side scrolls the header; the rows follow.
+        onScroll={() => {
+          if (headRef.current && scrollRef.current) scrollRef.current.scrollLeft = headRef.current.scrollLeft
         }}
       >
-        ⧉
-      </button>
-      <div
-        ref={scrollRef}
-        className="data-grid__scroll"
-        tabIndex={0}
-        role="region"
-        aria-label={label}
-        onKeyDown={onKeyDown}
-        onContextMenu={onContextMenu}
-      >
-        <table className="data-grid__table" style={{ width: tableWidth }}>
+        <table className="data-grid__table" style={tableStyle(columnsWidth + toolWidth)}>
           <colgroup>
-            {checkable && <col style={{ width: CHECK_WIDTH }} />}
-            {visibleColumns.map((c) => (
-              <col key={c.id} style={{ width: c.width }} />
-            ))}
+            {cols(0)}
+            <col style={{ width: toolWidth }} />
           </colgroup>
           <thead>
             <tr>
@@ -372,6 +422,54 @@ export function DataGrid<T>({
                   </th>
                 )
               })}
+              <th className="data-grid__tool-cell">
+                <button
+                  type="button"
+                  className="data-grid__tool"
+                  aria-label="Opcije tabele"
+                  title="Opcije tabele"
+                  // Keep the menu's outside-click handler from closing it first, so the button toggles it.
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect()
+                    setMenu((open) => (open ? null : { x: box.left, y: box.bottom }))
+                  }}
+                >
+                  ⧉
+                </button>
+              </th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div
+        ref={scrollRef}
+        className="data-grid__scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={label}
+        onKeyDown={onKeyDown}
+        onScroll={syncHeader}
+      >
+        <table
+          ref={bodyTableRef}
+          className="data-grid__table"
+          style={tableStyle(columnsWidth + rowExtra)}
+        >
+          <colgroup>{cols(rowExtra)}</colgroup>
+          {/* Column names for screen readers; the visible header is the table above. */}
+          <thead className="data-grid__sr-head">
+            <tr>
+              {checkable && (
+                <th scope="col">
+                  <span className="visually-hidden">Označen</span>
+                </th>
+              )}
+              {visibleColumns.map((c) => (
+                <th key={c.id} scope="col">
+                  <span className="visually-hidden">{c.label}</span>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -398,14 +496,16 @@ export function DataGrid<T>({
                     </td>
                   )}
                   {visibleColumns.map((c) => (
-                    <td key={c.id}>{c.value(row)}</td>
+                    <td key={c.id} className={c.align && `data-grid__cell--${c.align}`}>
+                      {c.render ? c.render(row) : c.value(row)}
+                    </td>
                   ))}
                 </tr>
               )
             })}
             {shownRows.length === 0 && (
               <tr>
-                <td className="data-grid__empty" colSpan={visibleColumns.length + (checkable ? 1 : 0)}>
+                <td className="data-grid__empty" colSpan={colCount}>
                   Nema podataka.
                 </td>
               </tr>

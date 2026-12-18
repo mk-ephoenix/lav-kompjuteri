@@ -1,0 +1,312 @@
+/* Shared look of the module screens (Dobavljači, Ambalaža, …): yellow page,
+   header with logo/title/toolbar, Novi/Snimi/Briši buttons, footer and the
+   printed list. Screen-specific layout (form panels) stays in the screen's CSS. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 560px;
+  background: #fedd86;
+  color: #1a1a1a;
+  font: 13px/1.3 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---- Header ---- */
+
+.screen__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 4px 16px 4px 8px;
+  border-bottom: 1px solid #e9c25f;
+  background: linear-gradient(to bottom, #fff4cf, #fde7a3);
+}
+
+.screen__brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.screen__avatar {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.screen__company {
+  color: #d01010;
+  font: italic 700 32px/1 Arial, Helvetica, sans-serif;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #5c0000;
+}
+
+.screen__site {
+  padding-left: 18px;
+  color: #8a1c00;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.screen__title {
+  flex: 1;
+  margin: 0 0 0 40px;
+  font: 700 38px/1.1 Candara, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.screen__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.screen__tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: #1a1a1a;
+  font: 700 16px/1 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: #e0b44a;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}
+
+.screen__tool-icon {
+  font-size: 34px;
+  line-height: 1;
+
+  & svg {
+    display: block;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* ---- Main area ---- */
+
+.screen__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 32px 8px;
+}
+
+/* ---- Novi / Snimi / Briši ----
+   Centered under the form panel, as in the old app: the row is as wide as
+   its parent (the screen makes that the panel's width) and the status
+   message sits in the right-hand column, so it never shifts the buttons. */
+
+.screen__actions {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, auto) 1fr;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 14px;
+
+  & > :first-child {
+    grid-column: 2;
+  }
+}
+
+.screen__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 104px;
+  padding: 6px 4px 4px;
+  border: 1px solid #ecd59c;
+  border-radius: 10px;
+  background: #fdebb4;
+  color: #1a1a1a;
+  font: 13px/1.2 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: #e0b44a;
+    background: #fff3cc;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.screen__action-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.screen__action--primary .screen__action-icon {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7be37b, #13a313 60%, #087008);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-weight: 700;
+}
+
+.screen__action--danger .screen__action-icon {
+  color: #e01010;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.screen__status {
+  margin: 0 0 0 16px;
+  color: #145c14;
+  font-weight: 600;
+}
+
+.screen__status--error {
+  color: #b00000;
+}
+
+/* ---- Grid ---- */
+
+.screen__grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 200px;
+
+  & > .data-grid {
+    flex: 1;
+  }
+}
+
+.screen__grid-state {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #b6a26a;
+  background: #fff;
+
+  & p {
+    margin: 0 0 8px;
+  }
+}
+
+/* ---- Footer ---- */
+
+.screen__footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 90px 4px 10px;
+  border-top: 1px solid #e9c25f;
+  background: #fde7a3;
+  font-size: 12px;
+}
+
+/* ---- Narrow windows ---- */
+
+@media (max-width: 900px) {
+  .screen__title {
+    margin-left: 0;
+  }
+
+  .screen__main {
+    padding: 10px 12px 6px;
+  }
+}
+
+/* ---- Printout: only .screen__print is printed ---- */
+
+.screen__print {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  .screen {
+    display: block;
+    height: auto;
+    min-height: 0;
+    background: none;
+  }
+
+  .screen > :not(.screen__print) {
+    display: none;
+  }
+
+  .screen__print {
+    display: block;
+    print-color-adjust: exact;
+  }
+}
+
+.screen__print-title {
+  width: fit-content;
+  margin: 0 auto 24px;
+  padding: 4px 90px;
+  border: 1px solid #555;
+  border-radius: 10px;
+  font: 700 22px/1.2 Candara, 'Segoe UI', sans-serif;
+}
+
+.screen__print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 9px/1.3 Tahoma, Verdana, sans-serif;
+
+  & th {
+    padding: 4px;
+    background: #7f9bbb;
+    font-weight: 400;
+  }
+
+  & td {
+    padding: 4px;
+  }
+
+  & tbody tr:nth-child(odd) td {
+    background: #eef0f3;
+  }
+
+  & tbody tr:nth-child(even) td {
+    background: #fffde8;
+  }
+}
+
+.screen__print-end td {
+  border-top: 1px solid #9aa7b8;
+  background: #eef0f3;
+}
+
+.screen__num {
+  text-align: right;
+}

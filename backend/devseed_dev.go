@@ -10,22 +10,48 @@ import (
 )
 
 func init() {
-	devSeed = seedSampleSuppliers
+	devSeed = seedSampleData
 	// Development gets its own database file, so sample data can never end
 	// up in the database an installed exe on the same machine uses.
 	dbFolder = AppName + "Dev"
 }
 
-// seedSampleSuppliers inserts sampleSuppliers if the suppliers table is
-// empty, so `wails dev` starts with data to click through. Delete all
-// suppliers (or %AppData%\LavKompjuteriDev\app.db) and restart `wails dev`
-// to get them back.
-func seedSampleSuppliers(ctx context.Context, db *database.DB) error {
+// seedSampleData fills each table that is empty with its sample rows, so
+// `wails dev` starts with data to click through. Empty a table (or delete
+// %AppData%\LavKompjuteriDev\app.db) and restart `wails dev` to get them back.
+func seedSampleData(ctx context.Context, db *database.DB) error {
 	// The list is newest first; SeedSuppliers makes the last row the newest.
 	rows := slices.Clone(sampleSuppliers)
 	slices.Reverse(rows)
-	_, err := db.SeedSuppliers(ctx, rows)
+	if _, err := db.SeedSuppliers(ctx, rows); err != nil {
+		return err
+	}
+	if _, err := db.SeedPackaging(ctx, samplePackaging); err != nil {
+		return err
+	}
+	_, err := db.SeedPurchasePoints(ctx, samplePurchasePoints)
 	return err
+}
+
+// samplePurchasePoints are the purchase points from the old app's screenshot
+// (docs/screens/purchase-point); its fourth row, without a name, is left out.
+var samplePurchasePoints = []database.PurchasePoint{
+	{Name: "Subotica"},
+	{Name: "Caric"},
+	{Name: "KOTRAZA"},
+}
+
+// samplePackaging is the packaging list from the old app's screenshot
+// (docs/screens/packaging), plus one invented frozen-goods box so the
+// "Ambalaža zamrznute robe" filter shows something.
+var samplePackaging = []database.Packaging{
+	{Name: "Gajba 6/1", Weight: 500},
+	{Name: "Gajba 12/1", Weight: 1200},
+	{Name: "Kartonska kutija", Weight: 500},
+	{Name: "Drvena gajbica", Weight: 500},
+	{Name: "GAJBA 4/1", Weight: 400, OldPackaging: true},
+	{Name: "Gajbe 3/1-za organsku-", Weight: 400, OldPackaging: true},
+	{Name: "Kartonska kutija 10 kg", Weight: 350, FrozenGoods: true},
 }
 
 // sampleSuppliers is invented data, newest first. Names, ID numbers and
