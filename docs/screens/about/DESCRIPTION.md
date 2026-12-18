@@ -1,60 +1,35 @@
 # About Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/AboutScreen.tsx` (texts in `screens/about/sampleData.ts`). The screenshot next to this file shows the old dialog `O programu...`; `about.txt` is a note on the copyright holders.
+
 ## Identity
 
-* Id / route: `about` / `#/about`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `O programu`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `about` / `#/about`. Opened by the menu item `Ostalo` → `O programu`.
+* Header icon: ℹ️. Title: `O programu`.
+* Toolbar: `Nazad`.
 
-## Form Panel
+## Content
 
-* `TODO` – type, max length, required or not.
+One centered panel (480 px), as the old dialog:
 
-## Action Buttons
-
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
-
-## Grid
-
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
-
-## Generated Documents & Printouts
-
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* A framed box with the lines `Ime programa: OTKUP`, `Verzija:<version>` (the shared app version, `2.3.94.1`), `Copyright © R-Soft & Lav kompjuter 2011, ephoenix soft 2026`, `Opis: Progam za elektronsko vodjenje podataka o otkupu voća i povrća` (spelled as in the old app), then `office@rsoft.rs` and `www.rsoft.rs` in orange.
+* Under it: `Napomena:neovlašćeno korišćenje i kopiranje programa nije dozvoljeno` and `Za instalaciju i upotrebu programa morate se složiti sa uslovima licence`.
+* `OK` – returns to the home screen, like `Nazad`.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* ephoenix soft, who is modernizing the app for the two holders named in the copyright, is named in the copyright line (the user's decision). TODO: the copyright line, e-mail and web address are still placeholders (`about.txt`); decide the final texts.
+* TODO: the version should come from the running app (COMMON, Footer).
+* The e-mail and web address are plain text. TODO: open them with `BrowserOpenURL` / a mail link, or leave them as text (the app is offline).
 
 ## Overrides of COMMON
 
-None.
+* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): an information panel only.
 
 ## Differences from the Old App
 
-* TODO
+* A screen with the common header and footer instead of a small dialog window over the home screen.
