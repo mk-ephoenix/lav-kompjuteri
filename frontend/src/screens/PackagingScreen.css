@@ -1,0 +1,62 @@
+/* Packaging-only layout; header, buttons, grid, footer and printing are in
+   components/ScreenChrome.css. */
+
+/* The table is a centered column; the form panel and the filter bar are
+   compact and centered above it. */
+.packaging {
+  --packaging-width: 740px;
+}
+
+/* ---- Form: Naziv on top, Tezina + two checkboxes below; Naziv ends where
+   the last checkbox ends ---- */
+
+.packaging__panel {
+  display: grid;
+  grid-template-columns: auto 110px auto auto;
+  gap: 10px 8px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px 30px 18px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+}
+
+.packaging-field--name .form-field__input {
+  grid-column: 2 / -1;
+}
+
+.packaging-field--name + .packaging-field--weight label {
+  grid-column: 1;
+}
+
+/* The grid is narrow (five columns), so center it like the old screen. */
+.packaging .screen__grid {
+  width: min(100%, var(--packaging-width));
+  margin: 0 auto;
+}
+
+/* Novi / Snimi / Briši: as wide as the form panel, so they center under it. */
+.packaging .screen__actions {
+  width: min(100%, var(--packaging-width));
+  margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .packaging__panel {
+    grid-template-columns: auto 1fr;
+    width: 100%;
+    padding: 10px 12px 14px;
+  }
+
+  .packaging-field--name .form-field__input {
+    grid-column: 2;
+  }
+
+  .packaging .form-check {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

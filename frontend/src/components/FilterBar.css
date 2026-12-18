@@ -1,0 +1,25 @@
+/* FilterBar.tsx: the framed radio bar between the action buttons and a grid:
+   as wide as its options, centered over the grid. */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 6px;
+  padding: 6px 12px;
+  border: 1px solid #ecc56a;
+  background: #fdebb4;
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  & input {
+    margin: 0;
+  }
+}

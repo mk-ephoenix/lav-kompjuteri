@@ -1,0 +1,55 @@
+/* DateField.tsx: a dd.mm.gggg field typed part by part, with a 📅 button;
+   the browser's date input under the button only provides the calendar. */
+
+.date-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+
+  /* flex: none so a form row's "input { flex: 1 }" doesn't stretch it. */
+  & .date-field__input {
+    flex: none;
+    width: 92px;
+    caret-color: transparent;
+    font-variant-numeric: tabular-nums;
+
+    &.is-empty {
+      color: #777;
+    }
+  }
+}
+
+.date-field__button {
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid #b8b8b8;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff, #e4e4e4);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+/* Invisible, under the button, so the calendar opens next to the field. */
+.date-field__picker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

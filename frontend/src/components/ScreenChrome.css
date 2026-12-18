@@ -93,6 +93,14 @@
   }
 }
 
+.screen__tool-label {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 .screen__tool-icon {
   font-size: 34px;
   line-height: 1;

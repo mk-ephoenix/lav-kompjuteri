@@ -1,6 +1,6 @@
 ---
 name: update-description
-description: Fix or update one screen's docs/screens/<name>/DESCRIPTION.md so it matches the code and COMMON.md, applies corrections the user gives, and records overrides of COMMON ("on Ambalaža, Štampaj prints only the filtered rows", "overrule common for …"). Use when the user asks to fix, update, correct or sync a screen description, or to overrule/override a COMMON rule for one screen. Also used as the last step of /implement-screen.
+description: Fix or update one screen's docs/screens/<name>/DESCRIPTION.md so it matches the code and COMMON.md, moves features it shares with other screens into COMMON.md, applies corrections the user gives, and records overrides of COMMON ("on Ambalaža, Štampaj prints only the filtered rows", "overrule common for …"). Use when the user asks to fix, update, correct or sync a screen description, or to overrule/override a COMMON rule for one screen. Also used as the last step of /implement-screen.
 ---
 
 # Update a screen description
@@ -11,8 +11,8 @@ A description must let someone rebuild the screen exactly from COMMON.md + DESCR
 
 ## 1. Find the screen
 
-- Match the name to a folder in `docs/screens/` like `/implement-screen` does (case-insensitive; spaces, `-`, `_` equal; Serbian names via the home screen ids in `frontend/src/pages/HomeScreen.tsx`, e.g. `Ambalaža` → `packaging`). Ask if it's unclear.
-- Read COMMON.md, the screen's DESCRIPTION.md and screenshots, and its code: `frontend/src/pages/<Name>Screen.tsx` (+ `.css`), the `src/api/` and `src/types/` files it uses, the Go methods behind them (`backend/<feature>.go`, `backend/internal/database/<table>.go`) and its sample data in `backend/devseed_dev.go`.
+- Match the name to a folder in `docs/screens/` like `/implement-screen` does (case-insensitive; spaces, `-`, `_` equal; Serbian names via the home screen ids in `frontend/src/screens/HomeScreen.tsx`, e.g. `Ambalaža` → `packaging`). Ask if it's unclear.
+- Read COMMON.md, the screen's DESCRIPTION.md and screenshots, and its code: `frontend/src/screens/<Name>Screen.tsx` (+ `.css`), the `src/api/` and `src/types/` files it uses, the Go methods behind them (`backend/<feature>.go`, `backend/internal/database/<table>.go`) and its sample data in `backend/devseed_dev.go`.
 
 ## 2. Classify what the user asked for
 
@@ -39,10 +39,17 @@ Go through the code and compare with COMMON.md + DESCRIPTION.md. For each differ
 
 Keep the standard structure (see `.claude/skills/new-screen/TEMPLATE.md`): the COMMON line, Identity, screen-specific sections, Data & Rules, `## Overrides of COMMON` (write `None.` if empty), `## Differences from the Old App`. Keep UI text exactly as the code shows it (Serbian, same spelling), in backticks. Keep open questions as `TODO`, and remove a TODO once it is answered.
 
-## 4. Check for shared features
+## 4. Update COMMON.md with shared features
 
-If the change adds a feature that another DESCRIPTION.md also has, say so and offer to move it to COMMON.md (see `/sync-common`). Don't move it without the user's OK.
+Compare the description with every other `docs/screens/*/DESCRIPTION.md` (find step 1 of `/sync-common`). A feature or rule this screen shares with at least one other screen (in substance, not word for word) goes into COMMON.md **without asking first**:
+
+- Write the rule in the matching COMMON section with placeholders (`<Thing>`, `<thing>`); screen-specific values (labels, widths, messages with the record name, options) stay in the descriptions.
+- In every description that had it, replace the repeated text with a short reference (`(COMMON, "<section>")`) plus that screen's values.
+- An override that is now the COMMON rule is removed; a screen that does it differently from the new rule gets an override, so no behavior changes silently.
+- If the code behind the shared feature is duplicated, name the shared component COMMON should point to; build it only if the user agrees (code changes still need their OK).
+
+Still ask first (COMMON.md, "How to ask") when screens describe the "same" feature differently, or when moving it would change what a screen does: those are decisions, not syncing. List everything that moved in the report.
 
 ## 5. Report
 
-List what changed in the description (and in COMMON.md or the code, if anything), every override added or removed, and the questions you still need answered.
+List what changed in the description, what moved into COMMON.md (and which descriptions now refer to it), changes to the code if any, every override added or removed, and the questions you still need answered.

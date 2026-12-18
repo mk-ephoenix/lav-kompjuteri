@@ -1,6 +1,8 @@
-import { useId, useRef, useState, type Ref } from 'react'
+import { useRef, useState } from 'react'
 import { createPackaging, deletePackaging, listPackaging, updatePackaging } from '../api/packaging'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
+import { FilterBar } from '../components/FilterBar'
+import { CheckField, TextField } from '../components/FormFields'
 import {
   ActionButton,
   ScreenFooter,
@@ -85,7 +87,8 @@ const buildColumns = (toggle: ToggleFlag, disabled: boolean): GridColumn<Packagi
   {
     id: 'frozenGoods',
     label: 'Zamrznuta roba',
-    width: 100,
+    // Fits "Zamrznuta" with the 🔍 and the sort mark.
+    width: 115,
     align: 'center',
     value: (p) => (p.frozenGoods ? 'Da' : 'Ne'),
     render: (p) => flagCell(p, 'frozenGoods', 'Zamrznuta roba', toggle, disabled),
@@ -93,7 +96,7 @@ const buildColumns = (toggle: ToggleFlag, disabled: boolean): GridColumn<Packagi
   {
     id: 'oldPackaging',
     label: 'Stara ambalaza',
-    width: 100,
+    width: 115,
     align: 'center',
     value: (p) => (p.oldPackaging ? 'Da' : 'Ne'),
     render: (p) => flagCell(p, 'oldPackaging', 'Stara ambalaza', toggle, disabled),
@@ -146,7 +149,6 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
   const [filter, setFilter] = useState<Filter>('all')
   const [printRows, print] = usePrintJob<Packaging[]>()
   const nameRef = useRef<HTMLInputElement>(null)
-  const filterName = useId()
   const { ready, busy, draft, setDraft } = list
 
   const matches = FILTERS.find((f) => f.id === filter)?.matches ?? (() => true)
@@ -198,6 +200,7 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
               onChange={(weight) => setDraft((d) => ({ ...d, weight }))}
               className="packaging-field--weight"
               inputMode="decimal"
+              numeric
               maxLength={12}
             />
             <CheckField
@@ -220,21 +223,7 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
           </div>
         </form>
 
-        <fieldset className="packaging__filters">
-          <legend className="visually-hidden">Prikaz</legend>
-          {FILTERS.map((f) => (
-            <label key={f.id}>
-              <input
-                type="radio"
-                name={filterName}
-                value={f.id}
-                checked={filter === f.id}
-                onChange={() => setFilter(f.id)}
-              />
-              {f.label}
-            </label>
-          ))}
-        </fieldset>
+        <FilterBar options={FILTERS} value={filter} onChange={setFilter} />
 
         <ScreenGrid loadState={list.loadState} errorText="Ambalaža nije učitana." onRetry={list.retryLoad}>
           <DataGrid
@@ -259,42 +248,5 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
           <PrintedList title="Ambalaža" columns={PRINT_COLUMNS} rows={printRows} getKey={rowKey} />
         )}</section>
     </div>
-  )
-}
-
-interface TextFieldProps {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  className?: string
-  inputRef?: Ref<HTMLInputElement>
-  inputMode?: 'decimal'
-  maxLength?: number
-}
-
-function TextField({ label, value, onChange, className, inputRef, inputMode, maxLength }: TextFieldProps) {
-  const id = useId()
-  return (
-    <div className={`packaging-field${className ? ` ${className}` : ''}`}>
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        ref={inputRef}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        autoComplete="off"
-      />
-    </div>
-  )
-}
-
-function CheckField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="packaging-check">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      {label}
-    </label>
   )
 }

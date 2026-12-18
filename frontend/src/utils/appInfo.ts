@@ -12,6 +12,11 @@ export const COMPANY = {
   address: '14000 Valjevo',
   street: 'Branka Miljkovica 8/A',
   registrationNumber: '17283898',
+  /** PIB and bank account, as in the old receipt and report headers. */
+  taxId: '100076813',
+  bankAccount: '250-1330000985770-72',
+  /** Line under the company name on reports. */
+  activity: 'Preduzece za otkup, preradu, proizvodnju,',
   director: 'Aleksandar Cupic',
   /** Where purchase contracts are signed, in the locative case as the contract uses it ("u Subotici"). */
   contractPlace: 'Subotici',

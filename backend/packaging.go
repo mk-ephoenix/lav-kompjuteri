@@ -16,6 +16,10 @@ func packagingError(err error, id int64, failed string) error {
 		return nil
 	case errors.Is(err, database.ErrNotFound):
 		return fmt.Errorf("Ambalaža sa ID %d ne postoji.", id)
+	case errors.Is(err, database.ErrPackagingHasFruits):
+		return errors.New("Ambalaža je zadata voću i ne može se obrisati.")
+	case errors.Is(err, database.ErrInUse):
+		return errors.New("Ambalaža se koristi na prijemnim listovima i ne može se obrisati.")
 	case errors.Is(err, database.ErrPackagingName):
 		return errors.New("Unesite naziv ambalaže.")
 	case errors.Is(err, database.ErrPackagingWeight):
