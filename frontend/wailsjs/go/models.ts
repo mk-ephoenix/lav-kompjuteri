@@ -23,6 +23,27 @@ export namespace database {
 	    vat: number;
 	    total: number;
 	}
+	export interface Freezing {
+	    id: number;
+	    number: number;
+	    tunnel: string;
+	    onDate: string;
+	    onTime: string;
+	    onTemperature: number;
+	    onPerson: string;
+	    offDate: string;
+	    offTime: string;
+	    offTemperature: number;
+	    offPerson: string;
+	    goodsTemperature1: number;
+	    goodsTemperature2: number;
+	    goodsTemperature3: number;
+	    thawStart: string;
+	    thawEnd: string;
+	    thawTemperature: number;
+	    thawOnPerson: string;
+	    thawOffPerson: string;
+	}
 	export interface Fruit {
 	    id: number;
 	    name: string;
@@ -40,12 +61,32 @@ export namespace database {
 	    foreignKeys: boolean;
 	    schemaVersion: number;
 	}
+	export interface LedgerEntry {
+	    id: number;
+	    purchasePointId: number;
+	    purchasePointName: string;
+	    date: string;
+	    description: string;
+	    debit: number;
+	    credit: number;
+	    automatic: boolean;
+	}
 	export interface Packaging {
 	    id: number;
 	    name: string;
 	    weight: number;
 	    frozenGoods: boolean;
 	    oldPackaging: boolean;
+	}
+	export interface Pallet {
+	    id: number;
+	    number: string;
+	    date: string;
+	    fruitId: number;
+	    fruitName: string;
+	    gross: number;
+	    crates: number;
+	    freezingId: number;
 	}
 	export interface Payment {
 	    id: number;

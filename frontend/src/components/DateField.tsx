@@ -18,6 +18,13 @@ interface DateFieldProps {
   onChange: (iso: string) => void
   /** A day picked in the calendar (after onChange). */
   onPick?: (iso: string) => void
+  /**
+   * Told after every edit whether the field holds a date that is typed but
+   * not valid (some part filled, e.g. "17.12.20" or "31.02.2026"); the value
+   * is "" then. An optional date field uses it to tell "empty" from "wrong".
+   * To show a new value over such text, remount the field (React `key`).
+   */
+  onValidityChange?: (invalid: boolean) => void
   'aria-label'?: string
   disabled?: boolean
   className?: string
@@ -54,7 +61,7 @@ function isoOf([d, m, y]: Parts): string {
 
 const partAt = (caret: number): Part => (caret <= 2 ? 0 : caret <= 5 ? 1 : 2)
 
-export function DateField({ id, value, onChange, onPick, disabled, className, ...rest }: DateFieldProps) {
+export function DateField({ id, value, onChange, onPick, onValidityChange, disabled, className, ...rest }: DateFieldProps) {
   const [parts, setParts] = useState<Parts>(() => partsOf(value))
   const [active, setActive] = useState<Part>(0)
   // A new value from outside (Novi, a row loaded into the form) replaces the
@@ -82,6 +89,7 @@ export function DateField({ id, value, onChange, onPick, disabled, className, ..
     const iso = isoOf(next)
     setShownValue(iso)
     onChange(iso)
+    onValidityChange?.(iso === '' && next.some((p) => p !== ''))
   }
 
   const enter = (part: Part) => {

@@ -45,6 +45,7 @@ import type { ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
 import type { Supplier } from '../types/supplier'
 import { formatGridDate, formatPrintDate, toIsoDate } from '../utils/formatDate'
 import { formatDecimal, parseDecimal } from '../utils/formatNumber'
+import { amountInputHandlers } from '../utils/amountInput'
 import { netWeight, PAYMENT_TYPES, type PaymentType } from '../utils/receiptAmounts'
 import './ReceiptNoteScreen.css'
 
@@ -823,6 +824,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     maxLength={12}
                     autoComplete="off"
                     onChange={(e) => changeItem({ price: e.target.value })}
+                    {...amountInputHandlers((price) => changeItem({ price }))}
                   />
                   <label htmlFor={itemIds.gross}>Bruto</label>
                   <span className="receipt-note__unit">

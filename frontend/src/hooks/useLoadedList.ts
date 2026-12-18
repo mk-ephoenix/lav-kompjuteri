@@ -6,7 +6,8 @@ import { errorMessage, type LoadState } from './useRecordList'
  * a date is picked). It loads again when `load` or `reloadKey` changes, or on
  * retry; until the new list arrives it is 'loading' and empty, so old rows
  * are never shown for a new query. `load` null means nothing is asked yet
- * (an empty, ready list). Memoize `load` (useMemo / useCallback).
+ * (an empty, ready list). Memoize `load` (useMemo / useCallback). `update`
+ * changes the loaded rows locally without loading again.
  */
 export function useLoadedList<T>(load: (() => Promise<T[]>) | null, reloadKey: number, failed: string) {
   const [attempt, setAttempt] = useState(0)
@@ -38,8 +39,18 @@ export function useLoadedList<T>(load: (() => Promise<T[]>) | null, reloadKey: n
 
   const mine = load !== null && loaded !== null && loaded.source === load && loaded.tag === tag ? loaded : null
   const loadState: LoadState = load === null ? 'ready' : (mine?.state ?? 'loading')
+  /**
+   * Changes the loaded list in place (e.g. after moving a row elsewhere), so
+   * the grid stays as it is; ignored while a load is pending or failed.
+   */
+  const update = (change: (items: T[]) => T[]) =>
+    setLoaded((l) =>
+      l !== null && l.source === load && l.tag === tag && l.state === 'ready' ? { ...l, items: change(l.items) } : l,
+    )
+
   return {
     items: mine?.items ?? [],
+    update,
     loadState,
     errorText: mine?.error || failed,
     retry: () => setAttempt((n) => n + 1),

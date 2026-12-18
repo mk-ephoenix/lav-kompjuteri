@@ -39,7 +39,7 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedFruits(ctx, fruits); err != nil {
 		return err
 	}
-	// Receipt notes and payments reference the rows above, so they go last.
+	// Receipt notes, payments and KEP entries reference the rows above, so they go last.
 	notes, err := sampleReceiptNoteSeeds(ctx, db)
 	if err != nil {
 		return err
@@ -47,8 +47,120 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedReceiptNotes(ctx, notes); err != nil {
 		return err
 	}
-	_, err = db.SeedPayments(ctx, samplePayments)
+	if _, err := db.SeedPayments(ctx, samplePayments); err != nil {
+		return err
+	}
+	// Automatic KEP entries are computed from the receipt notes above.
+	ledger, err := sampleLedgerSeeds(ctx, db)
+	if err != nil {
+		return err
+	}
+	if _, err := db.SeedLedgerEntries(ctx, ledger); err != nil {
+		return err
+	}
+	// Pallets and freezings only need fruits; each table is filled on its
+	// own, so they also appear in a dev database whose other tables were
+	// seeded before they existed.
+	pallets, err := samplePalletSeeds(ctx, db)
+	if err != nil || len(pallets) == 0 {
+		return err
+	}
+	if _, err := db.SeedPallets(ctx, pallets); err != nil {
+		return err
+	}
+	_, err = db.SeedFreezings(ctx, sampleFreezings)
 	return err
+}
+
+// samplePallets are invented formed pallets (TEMPORARY until a Formiranje
+// paleta screen creates them), by fruit name in FruitName: numbers that sort
+// differently as text and as numbers (SJ12 before SJ5, MA10 before MA2),
+// several on the same day, 2025 and 2026, gross 180-950 and 20-120 crates.
+// sampleFreezings puts 16 of them on freezings; 8 stay formed.
+var samplePallets = []database.Pallet{
+	{Number: "SJ1", Date: "2025-06-10", FruitName: "Sveža jagoda bez peteljke", Gross: 420.5, Crates: 48},
+	{Number: "SJ2", Date: "2025-06-10", FruitName: "sveza jagoda sa peteljkom", Gross: 385, Crates: 44},
+	{Number: "SJ3", Date: "2025-06-11", FruitName: "Sveža jagoda bez peteljke", Gross: 512.25, Crates: 60},
+	{Number: "MA1", Date: "2025-06-18", FruitName: "Sveza malina Vilamet", Gross: 640, Crates: 96},
+	{Number: "MA2", Date: "2025-06-18", FruitName: "Sveza malina Miker", Gross: 598.4, Crates: 90},
+	{Number: "MA3", Date: "2025-06-19", FruitName: "Sveza malina Vilamet", Gross: 702.8, Crates: 108},
+	{Number: "MA4", Date: "2025-06-19", FruitName: "Sveza malina Glen", Gross: 455, Crates: 70},
+	{Number: "KU1", Date: "2025-07-02", FruitName: "Sveza kupina", Gross: 880, Crates: 110},
+	{Number: "KU2", Date: "2025-07-03", FruitName: "Sveza kupina loh nes", Gross: 950, Crates: 120},
+	{Number: "KU3", Date: "2025-07-03", FruitName: "Sveza kupina", Gross: 760.6, Crates: 95},
+	{Number: "KU5", Date: "2025-07-20", FruitName: "Sveza kupina", Gross: 240, Crates: 30},
+	{Number: "SJ4", Date: "2026-06-14", FruitName: "sveza jagoda sa peteljkom", Gross: 180, Crates: 20},
+	{Number: "MA5", Date: "2026-06-15", FruitName: "Malina organska", Gross: 310.75, Crates: 52},
+	{Number: "MA6", Date: "2026-06-16", FruitName: "Sveza malina Vilamet", Gross: 615, Crates: 94},
+	{Number: "MA10", Date: "2026-06-16", FruitName: "Sveza malina Miker", Gross: 590.2, Crates: 88},
+	{Number: "MA7", Date: "2026-12-15", FruitName: "Sveza malina Vilamet", Gross: 680, Crates: 102},
+	{Number: "KU4", Date: "2026-12-16", FruitName: "Sveza kupina loh nes", Gross: 820.4, Crates: 104},
+	{Number: "SJ5", Date: "2026-12-16", FruitName: "Sveža jagoda bez peteljke", Gross: 402, Crates: 46},
+	{Number: "SJ12", Date: "2026-12-16", FruitName: "sveza jagoda sa peteljkom", Gross: 366.5, Crates: 42},
+	{Number: "SJ6", Date: "2026-12-17", FruitName: "Sveža jagoda bez peteljke", Gross: 298, Crates: 34},
+	{Number: "MA8", Date: "2026-12-17", FruitName: "Sveza malina Glen", Gross: 525.9, Crates: 80},
+	{Number: "SJ7", Date: "2026-12-18", FruitName: "sveza jagoda sa peteljkom", Gross: 210, Crates: 24},
+	{Number: "MA9", Date: "2026-12-18", FruitName: "Malina organska", Gross: 275.35, Crates: 46},
+	{Number: "KU6", Date: "2026-12-18", FruitName: "Sveza kupina", Gross: 905, Crates: 114},
+}
+
+// samplePalletSeeds returns samplePallets with each fruit name looked up in
+// the fruits table. A name that is missing (a dev database whose fruits were
+// renamed or deleted) takes an existing fruit instead; without any fruits
+// there are no pallets.
+func samplePalletSeeds(ctx context.Context, db *database.DB) ([]database.Pallet, error) {
+	fruits, err := db.ListFruits(ctx)
+	if err != nil || len(fruits) == 0 {
+		return nil, err
+	}
+	fruitID := map[string]int64{}
+	for _, f := range fruits {
+		fruitID[f.Name] = f.ID
+	}
+	list := slices.Clone(samplePallets)
+	for i, p := range list {
+		if id, ok := fruitID[p.FruitName]; ok {
+			list[i].FruitID = id
+		} else {
+			list[i].FruitID = fruits[i%len(fruits)].ID
+		}
+	}
+	return list, nil
+}
+
+// sampleFreezings are invented freezings in tunnels 1-3 over 2025 and 2026,
+// with generic placeholder names: several with pallets, number 4 without
+// any, number 3 below zero from the start (-18 / -22.5) with thawing filled
+// in, number 6 not switched off yet.
+var sampleFreezings = []database.FreezingSeed{
+	{Freezing: database.Freezing{Number: 1, Tunnel: "1",
+		OnDate: "2025-06-12", OnTime: "07:30", OnTemperature: 14.5, OnPerson: "Marko Marković",
+		OffDate: "2025-06-13", OffTime: "06:15", OffTemperature: -20, OffPerson: "Jovan Jovanović",
+		GoodsTemperature1: -18.5, GoodsTemperature2: -19, GoodsTemperature3: -18.2},
+		Pallets: []string{"SJ1", "SJ2", "SJ3"}},
+	{Freezing: database.Freezing{Number: 2, Tunnel: "2",
+		OnDate: "2025-06-20", OnTime: "16:00", OnTemperature: 12, OnPerson: "Ana Petrović",
+		OffDate: "2025-06-21", OffTime: "14:30", OffTemperature: -21.5, OffPerson: "Ana Petrović",
+		GoodsTemperature1: -19, GoodsTemperature2: -18.75, GoodsTemperature3: -19.5},
+		Pallets: []string{"MA1", "MA2", "MA3", "MA4"}},
+	{Freezing: database.Freezing{Number: 3, Tunnel: "3",
+		OnDate: "2025-07-05", OnTime: "09:00", OnTemperature: -18, OnPerson: "Jovan Jovanović",
+		OffDate: "2025-07-06", OffTime: "08:45", OffTemperature: -22.5, OffPerson: "Marko Marković",
+		GoodsTemperature1: -20.5, GoodsTemperature2: -21, GoodsTemperature3: -20,
+		ThawStart: "10:00", ThawEnd: "13:30", ThawTemperature: 5.5,
+		ThawOnPerson: "Petar Petrović", ThawOffPerson: "Ana Petrović"},
+		Pallets: []string{"KU1", "KU2", "KU3"}},
+	{Freezing: database.Freezing{Number: 4, Tunnel: "1",
+		OnDate: "2026-06-10", OnTime: "06:00", OnTemperature: 15, OnPerson: "Marko Marković",
+		OffDate: "2026-06-10", OffTime: "22:00", OffTemperature: -19.5}},
+	{Freezing: database.Freezing{Number: 5, Tunnel: "2",
+		OnDate: "2026-06-18", OnTime: "18:20", OnTemperature: 13.25, OnPerson: "Ana Petrović",
+		OffDate: "2026-06-19", OffTime: "12:00", OffTemperature: -20.75, OffPerson: "Jovan Jovanović",
+		GoodsTemperature1: -18, GoodsTemperature2: -18.4, GoodsTemperature3: -19.1},
+		Pallets: []string{"MA5", "MA6", "MA10", "SJ4"}},
+	{Freezing: database.Freezing{Number: 6, Tunnel: "3",
+		OnDate: "2026-12-17", OnTime: "20:00", OnTemperature: 11, OnPerson: "Petar Petrović"},
+		Pallets: []string{"MA7", "KU4"}},
 }
 
 // sampleFruits are the names from the old app's Artikli list
@@ -219,6 +331,105 @@ var sampleReceiptNotes = []sampleNote{
 	{number: "9536/2", point: "Caric", date: "2021-06-24", supplierCode: "300076", paymentType: database.PaymentTypeGoods, items: []sampleItem{
 		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 101.2, net: 83.7, newReceived: 35, newIssued: 35},
 	}},
+	// A few later notes, so KEP has automatic entries in recent years.
+	{number: "109", point: "Subotica", date: "2025-07-10", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 130.4, net: 110.4, newReceived: 40, newIssued: 40},
+	}},
+	{number: "110", point: "Subotica", date: "2025-07-10", supplierCode: "300083", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Gajba 6/1", price: 250, gross: 66, net: 56, newReceived: 20},
+	}},
+	{number: "111", point: "Subotica", date: "2026-06-15", supplierCode: "30099", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 305, net: 255, newReceived: 100, newIssued: 100},
+		{fruit: "Visnja I klasa", packaging: "Drvena gajbica", price: 90, gross: 120, net: 110},
+	}},
+	{number: "112", point: "Subotica", date: "2026-06-16", supplierCode: "300084", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 92.6, net: 77.6, newReceived: 30, newIssued: 30},
+	}},
+	{number: "9537/2", point: "Caric", date: "2026-06-16", supplierCode: "300082", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Visnja I klasa", packaging: "Drvena gajbica", price: 90, gross: 210, net: 195, newReceived: 25, newIssued: 25},
+	}},
+	{number: "113", point: "Subotica", date: "2026-06-16", supplierCode: "300080", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveza kupina", packaging: "Kartonska kutija", price: 250, gross: 48.5, net: 40.5, newReceived: 16, newIssued: 16},
+	}},
+}
+
+// sampleLedger is one invented KEP entry, by purchase point name. Automatic
+// entries get their description and debit from that day's receipt notes.
+type sampleLedger struct {
+	point, date, description string
+	debit, credit            float64
+	automatic                bool
+}
+
+// sampleLedgerEntries are entries for Subotica and Caric (KOTRAZA has none),
+// from 2021 to 2026, so a printed period has a carry-over ("Promet do"):
+// automatic ones from one or several receipt notes, manual ones with only a
+// debit, only a credit or both, several on the same day, not in date order.
+var sampleLedgerEntries = []sampleLedger{
+	{point: "Subotica", date: "2021-06-12", automatic: true}, // notes 95 and 96
+	{point: "Subotica", date: "2021-06-14", automatic: true}, // notes 98 and 99
+	{point: "Subotica", date: "2021-06-14", description: "Prodaja robe – račun 1", credit: 85000},
+	{point: "Subotica", date: "2021-06-15", automatic: true}, // note 9525/1
+	{point: "Subotica", date: "2021-06-22", automatic: true}, // notes 107 and 9535/1
+	{point: "Caric", date: "2021-06-13", automatic: true},    // note 9524/2
+	{point: "Caric", date: "2021-06-20", automatic: true},    // note 9533/2
+	{point: "Subotica", date: "2024-01-15", description: "Prenos robe iz magacina", debit: 45000},
+	{point: "Subotica", date: "2024-03-20", description: "Prodaja robe – račun 3", credit: 38250.5},
+	{point: "Caric", date: "2024-05-05", description: "Prenos robe iz magacina", debit: 8000},
+	{point: "Subotica", date: "2024-07-01", description: "Povrat robe dobavljaču", credit: 4200},
+	{point: "Subotica", date: "2024-12-30", description: "Popis – višak robe", debit: 1250.75},
+	{point: "Subotica", date: "2025-02-10", description: "Prenos robe iz magacina", debit: 60000},
+	{point: "Subotica", date: "2025-07-10", automatic: true}, // notes 109 and 110
+	{point: "Subotica", date: "2025-07-10", description: "Prodaja robe – račun 9", credit: 52000},
+	{point: "Caric", date: "2025-09-09", description: "Prodaja robe – račun 4", credit: 7000},
+	{point: "Subotica", date: "2025-11-04", description: "Korekcija knjiženja", debit: 300, credit: 150},
+	{point: "Subotica", date: "2026-01-05", description: "Prenos robe iz magacina", debit: 25000},
+	{point: "Caric", date: "2026-02-02", description: "Povrat robe dobavljaču", credit: 900},
+	{point: "Subotica", date: "2026-03-18", description: "Prodaja robe – račun 12", credit: 18900},
+	{point: "Subotica", date: "2026-06-16", description: "Prodaja robe – račun 15", credit: 150000},
+	{point: "Subotica", date: "2026-06-15", automatic: true}, // note 111
+	{point: "Subotica", date: "2026-06-16", automatic: true}, // notes 112 and 113
+	{point: "Subotica", date: "2026-06-16", description: "Povrat robe dobavljaču", credit: 2300},
+	{point: "Caric", date: "2026-06-16", automatic: true}, // note 9537/2
+	{point: "Subotica", date: "2026-12-18", description: "Prenos robe iz magacina", debit: 12000},
+}
+
+// sampleLedgerSeeds turns sampleLedgerEntries into entries, looking up the
+// purchase points by name (a missing name gives id 0, so seeding fails).
+// Automatic entries whose point and date have no receipt notes are left out:
+// a dev database seeded before the later sample notes existed keeps its old
+// notes (SeedReceiptNotes only fills an empty table), and one missing day
+// must not roll back the whole KEP seed.
+func sampleLedgerSeeds(ctx context.Context, db *database.DB) ([]database.LedgerEntry, error) {
+	points, err := db.ListPurchasePoints(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pointID := map[string]int64{}
+	for _, p := range points {
+		pointID[p.Name] = p.ID
+	}
+	notes, err := db.ListReceiptNotes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	type pointDay struct {
+		point int64
+		date  string
+	}
+	noteDays := map[pointDay]bool{}
+	for _, n := range notes {
+		noteDays[pointDay{n.PurchasePointID, n.Date}] = true
+	}
+	list := make([]database.LedgerEntry, 0, len(sampleLedgerEntries))
+	for _, e := range sampleLedgerEntries {
+		if e.automatic && !noteDays[pointDay{pointID[e.point], e.date}] {
+			continue
+		}
+		list = append(list, database.LedgerEntry{PurchasePointID: pointID[e.point], Date: e.date,
+			Description: e.description, Debit: e.debit, Credit: e.credit, Automatic: e.automatic})
+	}
+	return list, nil
 }
 
 // samplePayments are invented payouts (Isplate) to suppliers that have

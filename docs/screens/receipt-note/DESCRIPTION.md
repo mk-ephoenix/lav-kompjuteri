@@ -88,9 +88,9 @@ Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 
 ## Data & Rules
 
 * Tables `receipt_notes` (number unique, purchase point, date, supplier by internal id, payment days and type, note) and `receipt_note_items` (fruit, packaging and its weight, price, gross, net, VAT rate, four counters). Deleting a note deletes its items.
-* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove i ne može se obrisati.`).
+* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove ili knjiženja u KEP-u i ne može se obrisati.`).
 * Fruits come from the `Voće` screen. **Temporary:** supplier payments (`supplier_payments`) have no screen yet; `wails dev` fills them with sample data (four payments). The Isplate screen will own them.
-* Sample data (`wails dev`): 30 notes dated 10.–24.6.2021 at `Subotica`, `Caric` and `KOTRAZA`, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), every one with 1–3 items; supplier `300084` has eleven, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
+* Sample data (`wails dev`): 36 notes at `Subotica`, `Caric` and `KOTRAZA`: 30 dated 10.–24.6.2021, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), plus `109`–`113` and `9537/2` in 2025 and 2026 (the KEP screen's automatic entries come from them); every one has 1–3 items; supplier `300084` has thirteen, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
 * TODO: in the old listing some dates are red; what that means is unknown, so all dates are black.
 
 ## Overrides of COMMON

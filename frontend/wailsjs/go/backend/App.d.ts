@@ -3,7 +3,13 @@
 import {database} from '../models';
 import {backend} from '../models';
 
+export function AddFreezingPallet(arg1:number,arg2:number):Promise<database.Pallet>;
+
+export function CreateFreezing(arg1:database.Freezing):Promise<database.Freezing>;
+
 export function CreateFruit(arg1:database.Fruit):Promise<database.Fruit>;
+
+export function CreateLedgerEntry(arg1:database.LedgerEntry):Promise<database.LedgerEntry>;
 
 export function CreatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 
@@ -19,7 +25,11 @@ export function CreateSupplier(arg1:database.Supplier):Promise<database.Supplier
 
 export function DailyReceiptReport(arg1:string):Promise<Array<database.DailyReceiptRow>>;
 
+export function DeleteFreezing(arg1:number):Promise<void>;
+
 export function DeleteFruit(arg1:number):Promise<void>;
+
+export function DeleteLedgerEntry(arg1:number):Promise<void>;
 
 export function DeletePackaging(arg1:number):Promise<void>;
 
@@ -41,7 +51,15 @@ export function GetSupplierBalance(arg1:string):Promise<database.SupplierBalance
 
 export function ImportPayments(arg1:Array<database.Payment>):Promise<number>;
 
+export function ListFormedPallets():Promise<Array<database.Pallet>>;
+
+export function ListFreezingPallets(arg1:number):Promise<Array<database.Pallet>>;
+
+export function ListFreezings():Promise<Array<database.Freezing>>;
+
 export function ListFruits():Promise<Array<database.Fruit>>;
+
+export function ListLedgerEntries(arg1:number):Promise<Array<database.LedgerEntry>>;
 
 export function ListPackaging():Promise<Array<database.Packaging>>;
 
@@ -61,6 +79,8 @@ export function ListSettings():Promise<Array<database.Setting>>;
 
 export function ListSuppliers():Promise<Array<database.Supplier>>;
 
+export function NextFreezingNumber():Promise<number>;
+
 export function NextPaymentReceiptNumber():Promise<string>;
 
 export function NextReceiptNoteNumber():Promise<string>;
@@ -69,13 +89,19 @@ export function OpenImportFile():Promise<backend.ImportTable>;
 
 export function ParseImportText(arg1:string):Promise<Array<any>>;
 
+export function RemoveFreezingPallet(arg1:number,arg2:number):Promise<database.Pallet>;
+
 export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
 
 export function SetSetting(arg1:string,arg2:string):Promise<database.Setting>;
 
 export function Status():Promise<backend.Status>;
 
+export function UpdateFreezing(arg1:database.Freezing):Promise<database.Freezing>;
+
 export function UpdateFruit(arg1:database.Fruit):Promise<database.Fruit>;
+
+export function UpdateLedgerEntry(arg1:database.LedgerEntry):Promise<database.LedgerEntry>;
 
 export function UpdatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 

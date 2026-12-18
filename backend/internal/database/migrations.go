@@ -156,6 +156,66 @@ var migrations = []string{
 	ALTER TABLE supplier_payments_new RENAME TO supplier_payments;
 	CREATE INDEX supplier_payments_supplier_id ON supplier_payments (supplier_id);
 	CREATE INDEX supplier_payments_date ON supplier_payments (date)`,
+
+	// 11: the KEP screen's turnover ledger (knjiga evidencije prometa), one
+	// per purchase point. Automatic entries are computed from the receipt
+	// notes on save; there is at most one per point and day.
+	`CREATE TABLE turnover_ledger (
+		id                INTEGER PRIMARY KEY AUTOINCREMENT,
+		purchase_point_id INTEGER NOT NULL REFERENCES purchase_points (id) ON DELETE RESTRICT,
+		date              TEXT NOT NULL,
+		description       TEXT NOT NULL DEFAULT '',
+		debit             REAL NOT NULL DEFAULT 0 CHECK (debit >= 0),
+		credit            REAL NOT NULL DEFAULT 0 CHECK (credit >= 0),
+		automatic         INTEGER NOT NULL DEFAULT 0 CHECK (automatic IN (0, 1)),
+		created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX turnover_ledger_purchase_point_id ON turnover_ledger (purchase_point_id);
+	CREATE INDEX turnover_ledger_point_date ON turnover_ledger (purchase_point_id, date);
+	CREATE UNIQUE INDEX turnover_ledger_automatic ON turnover_ledger (purchase_point_id, date) WHERE automatic = 1`,
+
+	// 12: the Zamrzavanje screen: freezings (one run of a freezing tunnel)
+	// and pallets. pallets is TEMPORARY, filled only by the dev seed, until a
+	// Formiranje paleta screen owns it. A pallet is on at most one freezing
+	// (freezing_id NULL = formed, not frozen); deleting a freezing releases
+	// its pallets. Empty dates and times are ''.
+	`CREATE TABLE freezings (
+		id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+		number             INTEGER NOT NULL UNIQUE CHECK (number > 0),
+		tunnel             TEXT NOT NULL CHECK (tunnel <> ''),
+		on_date            TEXT NOT NULL,
+		on_time            TEXT NOT NULL DEFAULT '',
+		on_temperature     REAL NOT NULL DEFAULT 0,
+		on_person          TEXT NOT NULL DEFAULT '',
+		off_date           TEXT NOT NULL DEFAULT '',
+		off_time           TEXT NOT NULL DEFAULT '',
+		off_temperature    REAL NOT NULL DEFAULT 0,
+		off_person         TEXT NOT NULL DEFAULT '',
+		goods_temperature1 REAL NOT NULL DEFAULT 0,
+		goods_temperature2 REAL NOT NULL DEFAULT 0,
+		goods_temperature3 REAL NOT NULL DEFAULT 0,
+		thaw_start         TEXT NOT NULL DEFAULT '',
+		thaw_end           TEXT NOT NULL DEFAULT '',
+		thaw_temperature   REAL NOT NULL DEFAULT 0,
+		thaw_on_person     TEXT NOT NULL DEFAULT '',
+		thaw_off_person    TEXT NOT NULL DEFAULT '',
+		created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE TABLE pallets (
+		id          INTEGER PRIMARY KEY AUTOINCREMENT,
+		number      TEXT NOT NULL UNIQUE CHECK (number <> ''),
+		date        TEXT NOT NULL,
+		fruit_id    INTEGER NOT NULL REFERENCES fruits (id) ON DELETE RESTRICT,
+		gross       REAL NOT NULL DEFAULT 0 CHECK (gross >= 0),
+		crates      INTEGER NOT NULL DEFAULT 0 CHECK (crates >= 0),
+		freezing_id INTEGER REFERENCES freezings (id) ON DELETE SET NULL,
+		created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX pallets_fruit_id ON pallets (fruit_id);
+	CREATE INDEX pallets_freezing_id ON pallets (freezing_id)`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

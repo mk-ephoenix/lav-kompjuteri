@@ -90,8 +90,8 @@ const LEFT_ACTIONS: HomeAction[] = [
   { id: 'fruit', label: 'Voće', icon: '🍎' },
   { id: 'packaging', label: 'Ambalaža', icon: <CrateIcon /> },
   { id: 'purchase-point', label: 'Otkupno mesto', icon: '🗺️' },
-  // KEP = "Knjiga evidencije prometa" (sales ledger); the acronym is its usual name.
-  { id: 'kep', label: 'KEP', icon: '📕' },
+  // KEP = "Knjiga evidencije prometa" (turnover ledger); the acronym is its usual name.
+  { id: 'turnover-ledger', label: 'KEP', icon: '📕' },
 ]
 
 const RIGHT_ACTIONS: HomeAction[] = [
