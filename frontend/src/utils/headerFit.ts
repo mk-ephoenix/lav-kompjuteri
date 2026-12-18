@@ -1,5 +1,6 @@
-// Width and line count for a DataGrid column whose header label comes from
-// data (e.g. a fruit name), so it can't be sized by hand.
+// Width and line count of a DataGrid column's header (COMMON, Header labels):
+// a label that doesn't fit on two lines widens its column a little, or takes
+// a third line. DataGrid applies it to every column with a width.
 
 /** Header font, as in DataGrid.css (`.data-grid__table th`). */
 const HEADER_FONT = "700 14px 'Segoe UI', system-ui, sans-serif"
@@ -57,6 +58,18 @@ function minWidth(words: string[], lines: number): number {
  * the label takes three lines (and the column only widens if one word needs it).
  */
 export function fitHeader(label: string, width: number): { width: number; headerLines?: number } {
+  const key = `${width}|${label}`
+  let fit = fits.get(key)
+  if (!fit) {
+    fit = computeFit(label, width)
+    fits.set(key, fit)
+  }
+  return fit
+}
+
+const fits = new Map<string, { width: number; headerLines?: number }>()
+
+function computeFit(label: string, width: number): { width: number; headerLines?: number } {
   const words = label.split(/\s+/).filter(Boolean)
   if (words.length === 0) return { width }
   const twoLines = minWidth(words, 2)

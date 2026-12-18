@@ -33,9 +33,9 @@ Heading `Zamrzavanje`, then:
 
 ### Pallets
 
-* **`Formirane palete`** (green grid, title above it): every pallet that is not on any freezing, by `Datum`, then in the order the pallets were made. Columns: `Broj paletnog lista` (75 px), `Datum` (80 px, `dd.mm.gggg`), `Artikli` (fills; the fruit), `Bruto` (85 px, `1,200.00`).
+* **`Formirane palete`** (green grid, title above it): every pallet that is not on any freezing, by `Datum`, then in the order the pallets were made. Columns: `Broj paletnog lista` (125 px), `Datum` (80 px, `dd.mm.gggg`), `Artikli` (fills; the fruit), `Bruto` (85 px, `1,200.00`).
 * **`Dodaj`** (→) moves the selected formed pallet onto the freezing in the form; **`Skini`** (←) moves the selected pallet of the freezing back. Both save at once (`Paleta je dodata.` / `Paleta je skinuta.`) and are disabled until the freezing is saved (`Najpre snimite zamrzavanje.` as their tooltip) and until a row is selected in their grid. Double-click / Enter on a row does the same as the button on its side.
-* **`Palete za zamrzavanje`** (red detail grid): the pallets on the freezing in the form. Columns `Broj paletnog lista` (110 px), `Bruto` (100 px), `Gajbica` (85 px); totals row `Ukupno` with the sums of `Bruto` and `Gajbica`.
+* **`Palete za zamrzavanje`** (red detail grid): the pallets on the freezing in the form. Columns `Broj paletnog lista` (125 px), `Bruto` (100 px), `Gajbica` (85 px); totals row `Ukupno` with the sums of `Bruto` and `Gajbica`.
 * **`Novo zamrzavanje`** (under the arrow buttons) clears the form for a new freezing (next number, today, temperatures `0.00`), empties `Palete za zamrzavanje` and puts the cursor in `Broj tunela`. When the screen opens the form is already new.
 
 ### Snimi checks, in this order (messages from Go)
@@ -51,7 +51,7 @@ Success: `Zamrzavanje je sačuvano.`; the freezing stays in the form, so pallets
 
 ## Tab `Listanje zamrzavanja`
 
-* Left, title `Zamrzavanja`: every freezing, newest first (`Broj zamrzavanja` descending). Columns: `Broj` (60 px), `Tunel` (55 px), `Datum uključenja` (90 px), `Vreme uklj.` (65 px), `Temp.` (60 px, right, `-18.00`), `Uključio` (130 px), `Datum isklj.` (90 px), `Vreme isklj.` (65 px), `Temp.` (60 px), `Isključio` (130 px), `Otapanje` (70 px, start time), `Otapanje završetak` (80 px). It scrolls sideways.
+* Left, title `Zamrzavanja`: every freezing, newest first (`Broj zamrzavanja` descending). Columns: `Broj` (60 px), `Tunel` (65 px), `Datum uključenja` (110 px), `Vreme uklj.` (75 px), `Temp.` (70 px, right, `-18.00`), `Uključio` (130 px), `Datum isklj.` (90 px), `Vreme isklj.` (75 px), `Temp.` (70 px), `Isključio` (130 px), `Otapanje` (90 px, start time), `Otapanje završetak` (105 px). It scrolls sideways.
 * Right, title `Zamrznute palete` (red detail grid): the pallets of the selected freezing, columns and `Ukupno` totals as `Palete za zamrzavanje`.
 * Double-click / Enter on a freezing opens it in `Unos zamrzavanja` to change it or its pallets.
 * **`Brisanje`** deletes the selected freezing after `Obrisati zamrzavanje <broj>?`; its pallets go back to `Formirane palete`. Nothing selected: `Izaberite zamrzavanje u tabeli.` Success: `Zamrzavanje je obrisano.` If that freezing is open in `Unos zamrzavanja`, the form becomes a new one.

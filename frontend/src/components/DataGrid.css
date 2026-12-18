@@ -10,6 +10,12 @@
 .data-grid__head {
   flex: none;
   overflow: hidden;
+
+  /* Narrow side padding (here, on the label and on 🔍) leaves room for a
+     label next to its 🔍 in the old app's narrow columns ("Slovo" in 65px). */
+  & .data-grid__table th {
+    padding: 2px 2px;
+  }
 }
 
 /* The rows table's own header row: zero height, so it stays a real table
@@ -82,8 +88,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-
+  gap: 1px;
 }
 
 .data-grid__sort {
@@ -94,7 +99,7 @@
   -webkit-line-clamp: var(--header-lines, 2);
   line-clamp: var(--header-lines, 2);
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 1px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -121,7 +126,7 @@
 
 .data-grid__search {
   flex: none;
-  padding: 0 2px;
+  padding: 0 1px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: none;

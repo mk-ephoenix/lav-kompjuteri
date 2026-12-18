@@ -68,9 +68,9 @@ Detail grid (red header; COMMON, "Grid"). Default order: as entered. Export name
 ## Tab `Listanje prijemnih listova`
 
 * `Otkupno mesto` dropdown above the left grid; empty at first, and empty shows no notes.
-* **Left grid** (`Prijemni listovi`, newest first): `Broj Prijemnice` 110 px right (label on two lines), `Datum` 90 px right (`14.6.2021`), `Dobavljac` fills (`(<šifra>) <ime>`). Export name `prijemni-listovi`. Clicking a note shows its items on the right (`Učitavanje…` meanwhile; they are reloaded whenever this tab is opened) (it does not open it for editing; that is done in `Unos podataka` with the 🔍 next to `Broj dokumenta`).
+* **Left grid** (`Prijemni listovi`, newest first): `Broj Prijemnice` 115 px right (label on two lines), `Datum` 90 px right (`14.6.2021`), `Dobavljac` fills (`(<šifra>) <ime>`). Export name `prijemni-listovi`. Clicking a note shows its items on the right (`Učitavanje…` meanwhile; they are reloaded whenever this tab is opened) (it does not open it for editing; that is done in `Unos podataka` with the 🔍 next to `Broj dokumenta`).
 * Under it: `Briši prijemni list` (red X) deletes the selected note with its items after `Obrisati prijemni list <broj> <dobavljač>?` → `Prijemni list je obrisan.`; nothing selected: `Izaberite prijemni list u tabeli.` If that note was open in `Unos podataka`, a new note is started there.
-* **Right grid** (items of the selected note; detail grid, red header): `Datum` 90 px (the note's date), `Naziv` fills, `Cena` / `Bruto` / `Neto` 70 px, `Ambalaza` 124 px, `Primljeno novih` 84 px, `Izdato novih` 76 px, `Primljeno starih` 84 px, `Izdato starih` 76 px; `Datum` and numbers right-aligned. Export name `stavke-prijemnog-lista`.
+* **Right grid** (items of the selected note; detail grid, red header): `Datum` 90 px (the note's date), `Naziv` fills, `Cena` / `Bruto` / `Neto` 70 px, `Ambalaza` 124 px, `Primljeno novih` 95 px, `Izdato novih` 80 px, `Primljeno starih` 95 px, `Izdato starih` 80 px; `Datum` and numbers right-aligned. Export name `stavke-prijemnog-lista`.
 
 ## Generated Documents & Printouts
 

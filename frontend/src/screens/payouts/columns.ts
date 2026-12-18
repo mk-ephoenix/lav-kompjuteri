@@ -45,13 +45,13 @@ const bankAccount: GridColumn<Payment> = { id: 'bankAccount', label: 'tekuci', w
 const note: GridColumn<Payment> = { id: 'note', label: 'Napomena', value: (p) => p.note }
 
 /** "Unos": the payouts of the supplier in the form. */
-export const ENTRY_COLUMNS = [id, code, name, amount, kind, receipt('Priznanica', 95), note]
+export const ENTRY_COLUMNS = [id, code, name, amount, kind, receipt('Priznanica', 100), note]
 /** "Spisak svih isplata". */
 export const ALL_COLUMNS = [date, code, name, amount, kind, receipt('Priz.', 70), bankAccount, note]
 /** "Spisak dnevnih isplata". */
-export const DAILY_COLUMNS = [date, code, name, amount, kind, receipt('Priznanica', 95), bankAccount, note]
+export const DAILY_COLUMNS = [date, code, name, amount, kind, receipt('Priznanica', 100), bankAccount, note]
 /** "Isplate dobavljaču". */
-export const SUPPLIER_COLUMNS = [date, code, amount, kind, receipt('Priznanica', 95), bankAccount, note]
+export const SUPPLIER_COLUMNS = [date, code, amount, kind, receipt('Priznanica', 100), bankAccount, note]
 
 /** The UKUPNO row under every payout grid: the sum of Iznos of the rows shown. */
 export const AMOUNT_TOTALS: GridTotals<Payment> = {

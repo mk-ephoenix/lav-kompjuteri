@@ -142,7 +142,7 @@ const num = (n: number) => formatDecimal(n)
 const NOTE_COLUMNS: GridColumn<ReceiptNote>[] = [
   // The label wraps to two lines ("Broj" / "Prijemnice"); the width fits
   // "Prijemnice" plus the 🔍 and the sort mark.
-  { id: 'number', label: 'Broj Prijemnice', width: 110, align: 'right', value: (n) => n.number },
+  { id: 'number', label: 'Broj Prijemnice', width: 115, align: 'right', value: (n) => n.number },
   { id: 'date', label: 'Datum', width: 90, align: 'right', value: (n) => formatGridDate(n.date), sortValue: (n) => Date.parse(n.date) },
   { id: 'supplier', label: 'Dobavljac', value: supplierLabel },
 ]
@@ -190,10 +190,10 @@ const listItemColumns = (date: string): GridColumn<ReceiptNoteItem>[] => [
   amount('gross', 'Bruto', 70),
   amount('net', 'Neto', 70),
   { id: 'packagingName', label: 'Ambalaza', width: 124, value: (it) => it.packagingName },
-  count('newReceived', 'Primljeno novih', 84),
-  count('newIssued', 'Izdato novih', 76),
-  count('oldReceived', 'Primljeno starih', 84),
-  count('oldIssued', 'Izdato starih', 76),
+  count('newReceived', 'Primljeno novih', 95),
+  count('newIssued', 'Izdato novih', 80),
+  count('oldReceived', 'Primljeno starih', 95),
+  count('oldIssued', 'Izdato starih', 80),
 ]
 
 const SUPPLIER_LOOKUP_COLUMNS: GridColumn<Supplier>[] = [

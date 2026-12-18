@@ -31,7 +31,7 @@ const gross = (width: number): GridColumn<Pallet> => ({
 
 /** "Formirane palete": the pallets on no freezing. Artikli takes the leftover width. */
 export const FORMED_COLUMNS: GridColumn<Pallet>[] = [
-  palletNumber(75),
+  palletNumber(125),
   {
     id: 'date',
     label: 'Datum',
@@ -46,7 +46,7 @@ export const FORMED_COLUMNS: GridColumn<Pallet>[] = [
 
 /** "Palete za zamrzavanje" and "Zamrznute palete": the pallets on one freezing. */
 export const FROZEN_COLUMNS: GridColumn<Pallet>[] = [
-  palletNumber(110),
+  palletNumber(125),
   gross(100),
   {
     id: 'crates',
@@ -72,7 +72,7 @@ export const PALLET_TOTALS: GridTotals<Pallet> = {
 const temperature = (id: 'onTemperature' | 'offTemperature'): GridColumn<Freezing> => ({
   id,
   label: 'Temp.',
-  width: 60,
+  width: 70,
   align: 'right',
   value: (f) => formatDecimal(f[id]),
   sortValue: (f) => f[id],
@@ -81,16 +81,16 @@ const temperature = (id: 'onTemperature' | 'offTemperature'): GridColumn<Freezin
 /** "Zamrzavanja" on Listanje zamrzavanja; no column fills, the grid scrolls sideways. */
 export const FREEZING_COLUMNS: GridColumn<Freezing>[] = [
   { id: 'number', label: 'Broj', width: 60, align: 'right', value: (f) => String(f.number), sortValue: (f) => f.number },
-  { id: 'tunnel', label: 'Tunel', width: 55, value: (f) => f.tunnel },
+  { id: 'tunnel', label: 'Tunel', width: 65, value: (f) => f.tunnel },
   {
     id: 'onDate',
     label: 'Datum uključenja',
-    width: 90,
+    width: 110,
     align: 'right',
     value: (f) => formatPrintDate(f.onDate),
     sortValue: (f) => dateSort(f.onDate),
   },
-  { id: 'onTime', label: 'Vreme uklj.', width: 65, align: 'right', value: (f) => f.onTime },
+  { id: 'onTime', label: 'Vreme uklj.', width: 75, align: 'right', value: (f) => f.onTime },
   temperature('onTemperature'),
   { id: 'onPerson', label: 'Uključio', width: 130, value: (f) => f.onPerson },
   {
@@ -101,11 +101,11 @@ export const FREEZING_COLUMNS: GridColumn<Freezing>[] = [
     value: (f) => formatPrintDate(f.offDate),
     sortValue: (f) => dateSort(f.offDate),
   },
-  { id: 'offTime', label: 'Vreme isklj.', width: 65, align: 'right', value: (f) => f.offTime },
+  { id: 'offTime', label: 'Vreme isklj.', width: 75, align: 'right', value: (f) => f.offTime },
   temperature('offTemperature'),
   { id: 'offPerson', label: 'Isključio', width: 130, value: (f) => f.offPerson },
-  { id: 'thawStart', label: 'Otapanje', width: 70, align: 'right', value: (f) => f.thawStart },
-  { id: 'thawEnd', label: 'Otapanje završetak', width: 80, align: 'right', value: (f) => f.thawEnd },
+  { id: 'thawStart', label: 'Otapanje', width: 90, align: 'right', value: (f) => f.thawStart },
+  { id: 'thawEnd', label: 'Otapanje završetak', width: 105, align: 'right', value: (f) => f.thawEnd },
 ]
 
 export { printColumns }

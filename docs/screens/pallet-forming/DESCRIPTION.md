@@ -34,17 +34,17 @@ A pallet sheet (*paletni list*) is one pallet of one fruit, filled with receipt-
 
 ### `Popuni paletni list` (title over the grids)
 
-* **Receipt notes** (green grid, left): the notes that still have an item of the sheet's fruit that is on no pallet, newest first (date, then number). Columns: `Broj otk. lista` (70 px, right), `Datum` (75 px), `Dobavljac` (fills). Before the sheet is created it uses the fruit chosen in `Vrsta voća`.
-* **Items** (red detail grid, at the bottom, under the arrow `Izaberi stavku otkupnog lista`): the selected note's items of that fruit that are on no pallet. Columns: `Naziv` (fills; the fruit), `Cena`, `Bruto`, `Neto` (75 px each, `1,200.00`), `Ambalaza` (140 px), `Primljeno`, `Izdato` (75 px, whole numbers), `Datum` (80 px).
+* **Receipt notes** (green grid, left): the notes that still have an item of the sheet's fruit that is on no pallet, newest first (date, then number). Columns: `Broj otk. lista` (90 px, right), `Datum` (75 px), `Dobavljac` (fills). Before the sheet is created it uses the fruit chosen in `Vrsta voća`.
+* **Items** (red detail grid, at the bottom, under the arrow `Izaberi stavku otkupnog lista`): the selected note's items of that fruit that are on no pallet. Columns: `Naziv` (fills; the fruit), `Cena`, `Bruto`, `Neto` (75 px each, `1,200.00`), `Ambalaza` (140 px), `Primljeno` (95 px), `Izdato` (75 px) (whole numbers), `Datum` (80 px).
 * **`Dodaj`** (→) puts the selected item on the sheet; **`Skini`** (←) takes the selected row of the sheet off. Both save at once (`Stavka je dodata.` / `Stavka je skinuta.`), keep the grids' sorting and searches, and are disabled until the sheet is created (tooltip `Najpre kreirajte paletni list.`), while it is on a freezing, and until a row is selected on their side. Double-click / Enter in the items grid = `Dodaj`, in the sheet's grid = `Skini`.
-* **The sheet** (red grid, right): its items, in the order they were added. Columns: `Broj otk.lista` (75 px), `Dobavljač` (fills), `Neto` (85 px, `1,200.00`), `Gajbi` (70 px, whole number); totals row `Ukupno` with the sums of `Neto` and `Gajbi`.
+* **The sheet** (red grid, right): its items, in the order they were added. Columns: `Broj otk.lista` (95 px), `Dobavljač` (fills), `Neto` (85 px, `1,200.00`), `Gajbi` (70 px, whole number); totals row `Ukupno` with the sums of `Neto` and `Gajbi`.
 * An item is on at most one pallet sheet. After `Dodaj` it leaves the items grid (and its note leaves the notes grid when it has no other free item of that fruit); `Skini` brings it back.
 * A sheet on a freezing can't be changed: `Paletni list je na zamrzavanju <broj> i ne može se menjati.`
 
 ## Tab `Listanje paletnih listova`
 
-* Left (green grid): every pallet sheet, newest first (date, then the order they were made). Columns: `Broj pal. lista` (70 px), `Datum` (80 px), `Artikl` (fills; the fruit), `Masa palete`, `Masa ambalaze`, `Masa robe`, `UKUPNO` (75 px each, right, `1,200.00`); totals row `ZBIR` with the sums of the four masses.
-* Right (red detail grid): the selected sheet's items. Columns: `Dobavljač` (fills), `Količina` (85 px, the net mass), `Kol. ambalaze` (85 px, crates), `Otkupni list` (75 px, the note's number).
+* Left (green grid): every pallet sheet, newest first (date, then the order they were made). Columns: `Broj pal. lista` (90 px), `Datum` (80 px), `Artikl` (fills; the fruit), `Masa palete` (85 px), `Masa ambalaze` (105 px), `Masa robe` (75 px), `UKUPNO` (90 px) (right, `1,200.00`); totals row `ZBIR` with the sums of the four masses.
+* Right (red detail grid): the selected sheet's items. Columns: `Dobavljač` (fills), `Količina` (85 px, the net mass), `Kol. ambalaze` (105 px, crates), `Otkupni list` (85 px, the note's number).
 * Double-click / Enter on a sheet opens it in `Unos podataka` (its fields in the panel, its items on the right) to add or take off items.
 * **`Briši paletni list`** (red X, under the left grid) deletes the selected sheet after `Obrisati paletni list <broj>?`; its items become free again. Nothing selected: `Izaberite paletni list u tabeli.` On a freezing: `Paletni list je na zamrzavanju <broj> i ne može se obrisati.` Success: `Paletni list je obrisan.` If the sheet is open in `Unos podataka`, that tab starts a new one.
 * Load errors: `Paletni listovi nisu učitani.`, `Stavke nisu učitane.`; export names `paletni-listovi` (XML root `pallets`, rows `pallet`) and `stavke-paletnog-lista` (root `palletItems`, rows `item`).

@@ -19,7 +19,7 @@ export const PAYMENT_IMPORT_FIELDS: readonly ImportField[] = [
   { id: 'amount', label: 'Iznos', aliases: ['isplaćeni iznos', 'iznos isplate'], required: true, width: 110, align: 'right' },
   { id: 'date', label: 'Datum', aliases: ['datum isplate'], width: 90 },
   { id: 'kind', label: 'Tip', aliases: ['tip isplate'], width: 100 },
-  { id: 'receiptNumber', label: 'Priznanica', aliases: ['broj priznanice', 'br.prizn.', 'br. priznanice', 'priz.'], width: 90 },
+  { id: 'receiptNumber', label: 'Priznanica', aliases: ['broj priznanice', 'br.prizn.', 'br. priznanice', 'priz.'], width: 100 },
   { id: 'bankAccount', label: 'Tekući račun', aliases: ['tekuci', 'tekuci r.', 'račun', 'žiro račun'], width: 150 },
   { id: 'note', label: 'Napomena', aliases: [], width: 160 },
 ]

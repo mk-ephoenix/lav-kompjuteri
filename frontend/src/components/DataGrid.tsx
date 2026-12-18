@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
+import { fitHeader } from '../utils/headerFit'
 import { foldForSearch } from '../utils/text'
 import './DataGrid.css'
 
@@ -33,9 +34,10 @@ export interface GridColumn<T> {
   /** Sort key, e.g. the number behind a formatted "1,200.00". */
   sortValue?: (row: T) => number
   align?: 'right' | 'center'
-  /** Lines the header label may wrap onto before it is cut off (default 2). */
-  headerLines?: number
 }
+
+/** A column as shown: its width fitted to its header label (utils/headerFit). */
+type ShownColumn<T> = GridColumn<T> & { headerLines?: number }
 
 interface DataGridProps<T> {
   /** Accessible name of the table, e.g. "Dobavljači". */
@@ -151,7 +153,10 @@ export function DataGrid<T>({
   const [toggledGroups, setToggledGroups] = useState<ReadonlySet<string>>(new Set())
   const closeMenu = useCallback(() => setMenu(null), [])
 
-  const visibleColumns = columns.filter((c) => !hidden.has(c.id))
+  // A label that doesn't fit on two lines widens its column a little, or takes three lines.
+  const visibleColumns: ShownColumn<T>[] = columns
+    .filter((c) => !hidden.has(c.id))
+    .map((c) => (c.width === undefined ? c : { ...c, ...fitHeader(c.label, c.width) }))
 
   // shownRows: every row after the column searches, in display order (rows of
   // collapsed groups included). groups: the same rows by group, or null.
@@ -525,6 +530,8 @@ export function DataGrid<T>({
                         onClick={() => toggleSort(c.id)}
                       >
                         {c.label}
+                        {/* The ▲ / ▼ may go onto the next line rather than push the label under 🔍. */}
+                        {sort?.id === c.id && <wbr />}
                         {sort?.id === c.id && (
                           <span className="data-grid__sort-mark" aria-hidden="true">
                             {sort.direction === 'asc' ? '▲' : '▼'}
