@@ -1,60 +1,51 @@
 # Service Contract Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/ServiceContractScreen.tsx` (sample fill-ins in `screens/service-contract/sampleData.ts`). The page, blanks and frame are shared by the three contract screens: `screens/service-contract/ContractPaper.tsx` (+ `.css`) and `useContractFields.tsx`. The screenshot shows the old report preview `RPT_Ugovor_usluge`, whose blank fields could be typed into before printing.
+
 ## Identity
 
-* Id / route: `service-contract` / `#/service-contract`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Ugovor o pružanju usluga`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `service-contract` / `#/service-contract`. Opened by the menu item `Ugovori` → `Ugovor o pružanju usluga`.
+* Header icon: 📝 (all contracts). Title: `Ugovor o pružanju usluga`.
+* Toolbar: `Štampaj`, `Nazad`.
 
-## Form Panel
+## Layout (all three contracts)
 
-* `TODO` – type, max length, required or not.
+* Under the header: the preview notice, then the hint `Podatke upišite direktno u ugovor; štampaju se zajedno sa njim.` (the old app's green bar said this in English).
+* A grey scrolling area with the contract as white A4 pages (210 mm wide; they keep their size and the area scrolls in a small window).
+* Each blank of the document is an input (light yellow box with an underline) that can be typed into.
+* `Štampaj` prints the contract pages with what was typed (COMMON, UI Previews: the old printout is the screenshot): a typed blank prints as text on its line, an empty one as an empty line; nothing else of the screen is printed.
 
-## Action Buttons
+## Document
 
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
+Title `UGOVOR` / `O PRUŽANJU USLUGA`, one page. Fixed text transcribed from the screenshot; company data from `utils/appInfo.ts`.
 
-## Grid
-
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
-
-## Generated Documents & Printouts
-
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `zaključen u Subotici dana` **[date]**`, između:`
+* `1.` the company (name, street, PIB, tekući račun, director) `s jedne strane (kao primalac usluga), i`
+* `2.` **[service provider: name, address, ID; one long blank]** `sa druge strane (kao pružalac usluga).`
+* `Član 1.` – the company buys fruit and vegetables from farmers (fixed text).
+* `Član 2.` **[provider]** helps organize the purchase from other farmers and delivery to the collection point.
+* `Član 3.` the farmer **[provider]** uses a vehicle owned by the company, leased to the provider.
+* `Član 4.` when taking fruit from other farmers, **[provider]** keeps receipt notes / dispatch notes for the suppliers.
+* `Član 5.` payment through a stimulating purchase price; `Član 6.` court in Loznica; `Član 7.` two copies.
+* Signatures: left `Primalac usluga` with **[name]** and a line; right `Pružalac usluga` / `Z.A. FRUIT d.o.o.` and a line.
+* Preview: the blanks start filled with an invented provider.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: should the provider be picked from Dobavljači (🔍) so its name, address and ID fill the blanks, and the four "provider" blanks fill from one value?
+* TODO: the signature labels look swapped in the old document (the company is `primalac usluga` in the text but signs as `Pružalac usluga`); kept as in the old app until confirmed.
+* TODO: the place (`Subotici`, from `COMPANY.contractPlace`) and the court (`Loznici`) are fixed text.
+* Contracts are not stored; TODO: confirm.
 
 ## Overrides of COMMON
 
-None.
+* **No form panel, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): the document itself is the form.
+* **Printing** (COMMON: printed lists end with `*** Kraj izveštaja ***`): a contract is a document, not a list.
 
 ## Differences from the Old App
 
-* TODO
+* The old app opened the contract in a separate report-preview window (zoom, export, annotate); the new screen shows the pages in the app window, with only `Štampaj` and `Nazad`.
