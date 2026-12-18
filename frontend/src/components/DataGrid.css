@@ -83,11 +83,11 @@
 
 .data-grid__sort {
   /* A long label ("Stara ambalaza") wraps at spaces onto a second line;
-     only a third line would be cut off. */
+     only a third line would be cut off (a column's headerLines can allow more). */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: var(--header-lines, 2);
+  line-clamp: var(--header-lines, 2);
   min-width: 0;
   padding: 0 2px;
   overflow: hidden;
@@ -248,4 +248,37 @@
   & .data-grid__tool-cell {
     border-right: 0;
   }
+}
+
+/* Collapsible row groups (prop groupBy): a full-width heading row with a −/+
+   button above each group's rows, white with space above, as in the old app.
+   A screen colours the label (.data-grid__group-label) itself. */
+.data-grid__table .data-grid__group td {
+  height: 34px;
+  padding: 8px 6px 2px;
+  border-right: 0;
+  border-bottom: 1px solid #d6d0b8;
+  background: #fff;
+}
+
+.data-grid__group-toggle {
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  padding: 0;
+  border: 1px solid #8a8a8a;
+  background: #fff;
+  color: #000;
+  font: 700 12px/11px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.data-grid__group-label {
+  font-weight: 700;
+  vertical-align: middle;
 }

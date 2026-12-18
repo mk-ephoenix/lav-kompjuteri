@@ -1,12 +1,14 @@
 # Reports Screen
 
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
+
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
 Written from the old app's screenshots in this folder; not built yet. `TODO`s are filled in once the screens they depend on exist.
 
 ## Identity
 
-* Id / route: `reports` / `#/reports`. Opened by the home tile `Izveštaji`. The home menu `Izveštaji` has entries for the same reports (`Robni izveštaj`, `Finansijski izveštaj`, `Kartica dobavljača`, `Stanje dobavljača`, `Pregled zaduženja ambalaže`, `Sumarni izveštaj` › `Količina otkupljenog voća` / `Vrednost otkupljenog voća` / `Isplaćeno do sada`). `Pregled zaduženja ambalaže` is only in the top menu (no button here, no screenshot): a separate report, described when it is built. A menu entry opens this screen with that report already chosen (its bubble open, as in the old app); a `Sumarni izveštaj` entry opens its sub-screen.
+* Id / route: `reports` / `#/reports`. Opened by the home tile `Izveštaji`. The home menu `Izveštaji` has entries for the same reports (`Robni izveštaj`, `Finansijski izveštaj`, `Kartica dobavljača`, `Stanje dobavljača`, `Pregled zaduženja ambalaže`, `Sumarni izveštaj` › `Količina otkupljenog voća` / `Vrednost otkupljenog voća` / `Isplaćeno do sada`). `Pregled zaduženja ambalaže` is only in the top menu (no button here, no screenshot): a separate report, described when it is built. A main report entry opens this screen with that report already chosen (its bubble open, as in the old app). A `Sumarni izveštaj` entry opens this screen and at once the print page (system print dialog) of its printout, as in the old app; after printing (or cancelling) the app goes back to the home screen, since the user never opened Izveštaji: `Količina otkupljenog voća` prints `Primljene količine po vrsti voća u kg.`, `Vrednost otkupljenog voća` prints `Vrednost primljenih količina po vrsti voća u din.`, `Isplaćeno do sada` prints `Ukupno isplaćeno dinara`, all three for all suppliers from all purchase points, all time. The entry `Količine po cenama` opens the sub-screen `Količine po otkupnim cenama`; its `Nazad` then goes back to the home screen, not to this screen's menu.
 * Header icon: a bar chart over a building (old app). Title: `Izveštaji`.
 * Toolbar: `Štampaj`, `Nazad`.
 * No records, no form and no grid of its own: the screen is a menu of reports. Every report is read-only.
@@ -84,7 +86,7 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 ### `Otkupljene količine po proizvodjačima i vrstama voća`
 
 * **Bar:** `Otkupno mesto` dropdown, checkbox `Štampati sve dobavljače`, button `Štampa`.
-* **Grid** (a pivot): one row per supplier who delivered (supplier name in a grey first column), one column per fruit (fruit name as header), then `Ukupno kg`. Cells are net kg, empty when 0. A fixed bottom row `Ukupno za vrstu` holds the column sums (COMMON totals row). Alternate rows are shaded.
+* **Grid** (a pivot): one row per supplier who delivered (supplier name in a grey first column), one column per fruit (fruit name as header), then `Ukupno kg`. A fruit column is 125 px; a longer fruit name follows COMMON's header label rule (wider column or a third line). The sample fruits `Smrznuta malina Vilamet rolend` (wider column) and `Smrznuta kupina bez peteljke prve klase` (three lines) show both cases. Cells are net kg, empty when 0. A fixed bottom row `Ukupno za vrstu` holds the column sums (COMMON totals row). Alternate rows are shaded.
 * **Printout** `Primljene količine po vrsti voća u kg.`:
   * `Štampati sve dobavljače` not ticked: only the chosen purchase point (as the grid)
   * ticked: all suppliers from all purchase points
@@ -94,23 +96,23 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 ### `Otkupna vrednost po proizvodjačima i vrstama voća`
 
 * The same sub-screen and pivot as the quantities report (`Otkupno mesto`, `Štampati sve dobavljače`, `Štampa`), but each cell is the **value in dinars (RSD)** of that fruit from that supplier (`Ukupno` with VAT, as on the receipt notes), the last column the supplier's total of all fruit, and `Ukupno za vrstu` each fruit's total plus the grand total.
-* Printout title: TODO (e.g. `Otkupna vrednost po vrsti voća u dinarima`).
+* **Printout** `Vrednost primljenih količina po vrsti voća u din.`: laid out like the quantities printout (same `Štampati sve dobavljače` rule), cells in dinars, last column `Ukupno (din)`.
 * The old button printed `Pregled stanja sa dobavljačima` instead (an old-app bug).
 
 ### `Isplaćeni iznosi po proizvodjačima i vrstama isplate`
 
-* No sub-screen and no parameters: the button opens the printout at once, all time, all purchase points.
+* No sub-screen and no parameters: the button (and the menu entry `Isplaćeno do sada`) opens the printout at once, all time, all purchase points.
 * **Printout** `Ukupno isplaćeno dinara`:
   * one row per supplier with payouts
   * columns `Ime i prezime`, `Žiralno`, `Robno`, `Gotovina`, `Razlika u ceni`, `Ukupno` (the old printout had only `Žiralno` and `Robno`; our payouts have four types)
-  * a sums row, then `Stavki:` with the row count
+  * a sums row, then `Stavki:` with the row count, then `*** Kraj izveštaja ***` (COMMON, Printing; the old printout had none)
 
 ### `Otkupljene količine po proizvodjačima i trenutnim cenama`
 
 * Sub-screen titled `Količine po otkupnim cenama`.
-* **Grid** grouped by supplier: a group heading `<NAME> (<code>)` (dark red bold italic, collapsible `−`), then one row per fruit and price the supplier was paid. Columns `Art.ID`, `Artikl`, `Cena`, `Kol`.
+* **Grid** grouped by supplier (COMMON, Grid, Row groups): a group heading `<NAME> (<code>)` (dark red bold italic) with its `−` / `+` button, groups expanded at start and ordered by supplier name; under it one row per fruit and price the supplier was paid. Columns `Art.ID`, `Artikl`, `Cena`, `Kol` (the supplier is only in the heading).
 * **Printout** `Otkupljene količine po cenama`: columns `Sifra`, `Dobavljac` (bold, only on the supplier's first row), `Artikl` (italic), `Cena`, `Kol`; `*** Kraj izveštaja ***`. (The old printout shows `++++` for some codes: a bug.)
-* No period or purchase point: all time. `Štampaj` prints all suppliers. Collapsible groups need a grouping feature in `DataGrid`; a flat grid with the supplier on each row would also work.
+* No period or purchase point: all time. `Štampaj` prints all suppliers, collapsed or not.
 
 ### `Otkupljene količine u periodu`
 
@@ -128,10 +130,25 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 * Default period: 1 January of the current year to today (the dates in the old screenshots were typed in to get data; this default is our choice).
 * New Go bindings (one per report), computed in SQL; TODO when implementing.
 
+## UI preview notes
+
+Layout choices the preview made where this description is silent (confirm or change when implementing):
+
+* The status line of the menu sits centered between the main panel and the summary buttons.
+* Each main report keeps its own `Od` / `do` (the old screenshots show different periods per bubble); `Poljoprivrednici` / `Firme` starts on `Poljoprivrednici`, `Otkupno mesto` on the first purchase point.
+* The chosen main button stays pressed (darker blue) while its bubble is open.
+* The bubble's tail points at the chosen button; `Robni izveštaj`'s bubble starts at the top of the panel because it is taller than the button.
+* The pivot's first column is headed `Ime i prezime` (empty in the old grid, named as on the printout) so the right-click menu's `Select columns...` and the search can name it.
+* `Otkupljene količine u periodu`: the grid is empty until `Prikaži`, has a dark header as in the old app and no totals row (the sums are on the printout only).
+* An unreadable date in `Prikaži` shows `Unesite ispravan datum.`
+* The three summary printouts are printed from the sample rows, so their look can be checked: the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, and the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one). Every other `Štampaj` / `Štampa` and the grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
+* The two pivot printouts print A4 landscape (ten columns with the sample fruits), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).
+
 ## Overrides of COMMON
 
 * **Layout** (COMMON: form, action buttons and grid): a menu of report buttons with parameter bubbles; no records are edited.
 * **Printing** (COMMON: printed list of the grid): `Štampaj` prints the chosen report.
+* **UI Previews** (COMMON: every print button shows `Još nije urađeno.`): the three summary printouts print the sample rows (see UI preview notes), because a `Sumarni izveštaj` menu entry does nothing but print.
 
 ## Differences from the Old App
 

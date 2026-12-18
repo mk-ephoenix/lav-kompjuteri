@@ -9,11 +9,27 @@ import { PalletFormingScreen } from './screens/PalletFormingScreen'
 import { PayoutsScreen } from './screens/PayoutsScreen'
 import { PurchasePointScreen } from './screens/PurchasePointScreen'
 import { ReceiptNoteScreen } from './screens/ReceiptNoteScreen'
+import { ReportsScreen } from './screens/ReportsScreen'
 import { SuppliersScreen } from './screens/SuppliersScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports'])
+
+/**
+ * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
+ * report already chosen (route `reports/<id>`, docs/screens/reports).
+ */
+const REPORT_MENU_IDS = new Set([
+  'goods-report',
+  'financial-report',
+  'supplier-ledger',
+  'supplier-balance',
+  'purchased-quantity',
+  'purchased-value',
+  'paid-to-date',
+  'quantities-by-price',
+])
 
 function App() {
   const route = useHashRoute()
@@ -28,6 +44,10 @@ function App() {
   if (route === 'turnover-ledger') return <TurnoverLedgerScreen onBack={() => navigate('')} />
   if (route === 'freezing') return <FreezingScreen onBack={() => navigate('')} />
   if (route === 'pallet-forming') return <PalletFormingScreen onBack={() => navigate('')} />
+  if (route === 'reports' || route.startsWith('reports/')) {
+    // key: a different menu entry while the screen is open starts it again with that report.
+    return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
+  }
 
   return (
     <HomeScreen
@@ -35,6 +55,7 @@ function App() {
         // "KRAJ" closes the desktop app (after "Zatvoriti program?", backend/close.go).
         if (id === 'exit') Quit()
         else if (SCREEN_ROUTES.has(id)) navigate(id)
+        else if (REPORT_MENU_IDS.has(id)) navigate(`reports/${id}`)
       }}
     />
   )

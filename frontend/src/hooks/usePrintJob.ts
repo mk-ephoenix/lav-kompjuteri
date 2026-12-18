@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 /**
@@ -16,11 +16,12 @@ export function usePrintJob<J>(): [job: J | null, print: (job: J) => void] {
     return () => window.removeEventListener('afterprint', clear)
   }, [])
 
-  const print = (next: J) => {
+  // Stable, so a screen can print from an effect.
+  const print = useCallback((next: J) => {
     // The printout must be in the DOM before the dialog takes its snapshot.
     flushSync(() => setJob(next))
     window.print()
-  }
+  }, [])
 
   return [job, print]
 }
