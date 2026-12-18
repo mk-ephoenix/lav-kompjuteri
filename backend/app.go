@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log"
 	"sync"
+	"sync/atomic"
 
 	"github.com/mk-ephoenix/lav-kompjuteri/backend/internal/database"
 )
@@ -31,6 +32,9 @@ type App struct {
 	// seed fills an empty database with sample data in `wails dev` builds
 	// (see devseed.go); nil otherwise and in tests.
 	seed func(ctx context.Context, db *database.DB) error
+	// printPreviewOpen is set by the frontend while the print preview is
+	// shown; closing the app then warns that it closes the whole app.
+	printPreviewOpen atomic.Bool
 }
 
 // NewApp returns an App that opens the database in the user's config folder

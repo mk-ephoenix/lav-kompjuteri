@@ -24,6 +24,10 @@ export namespace database {
 	    frozenGoods: boolean;
 	    oldPackaging: boolean;
 	}
+	export interface PurchasePoint {
+	    id: number;
+	    name: string;
+	}
 	export interface Setting {
 	    key: string;
 	    value: string;

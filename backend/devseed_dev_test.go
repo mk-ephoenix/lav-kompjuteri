@@ -30,6 +30,10 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 	if err != nil || len(packaging) != len(samplePackaging) || packaging[0].Name != samplePackaging[0].Name {
 		t.Errorf("ListPackaging = %+v, %v; want samplePackaging in order", packaging, err)
 	}
+	points, err := a.ListPurchasePoints()
+	if err != nil || len(points) != len(samplePurchasePoints) || points[0].Name != samplePurchasePoints[0].Name {
+		t.Errorf("ListPurchasePoints = %+v, %v; want samplePurchasePoints in order", points, err)
+	}
 }
 
 func TestDevBuildUsesItsOwnDatabaseFolder(t *testing.T) {

@@ -2,7 +2,7 @@
 
 What every **module screen** has in common (a screen opened from the home screen to work on one kind of record, e.g. `Dobavljači`, `Ambalaža`). The home screen is not a module screen; only [Navigation](#navigation) applies to it.
 
-A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only what is specific to it. Code: the shared parts live in `frontend/src/components/ScreenChrome.tsx` (+ `.css`) and `frontend/src/components/DataGrid.tsx` (+ `.css`).
+A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only what is specific to it. Code: the shared parts live in `frontend/src/components/ScreenChrome.tsx` (+ `.css`; header, toolbar, action buttons, status line, grid area, footer, print styles), `frontend/src/components/DataGrid.tsx` (+ `.css`), `frontend/src/hooks/useRecordList.ts` (loading, selecting, `Novi` / `Snimi` / `Briši`, messages) and `frontend/src/hooks/usePrintJob.ts` (printing instead of the screen).
 
 ## How COMMON and a screen's description work together
 
@@ -10,6 +10,9 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * **The description lists it under `## Overrides of COMMON`** → the description wins, for that screen only. Every override names the COMMON rule it replaces.
 * **The description says something different without listing it as an override** → that's a contradiction, not an override. Don't guess: ask which one is right, then fix the description (`/update-description`) or this file.
 * **Something appears in two or more descriptions** → it probably belongs here (`/sync-common`). It is moved only after the user agrees.
+* **Claude would recommend something different from what a description or this file says** (a better layout, another behavior, leaving something out) → ask before building, don't silently follow it or silently deviate.
+
+**How to ask** (for contradictions, recommendations against the spec, and real gaps): before writing code, one question per decision, each naming the screen and the rule. Give the options side by side: what the description says, what COMMON says or what Claude recommends, with the recommended one first and a one-line reason, and what changes for the user with each. The answer goes into the description (or this file) so the question isn't asked again. Small details with an obvious default are not asked; they are listed in the report at the end.
 * Placeholders below: `<Thing>` is the screen's record name in Serbian, in the form the sentence needs (`Dobavljač` / `dobavljača`, `Ambalaža` / `ambalažu`); `<code>` is the record's code or ID; `<Name>` its name.
 
 ## Navigation
@@ -22,6 +25,8 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 
 * One desktop window titled `Lav Kompjuteri` with the standard minimize / maximize / close. Screens have no title bar of their own.
 * The page fills the window height; the grid takes the height that is left.
+* **Closing the app** (the window's X, Alt+F4, the taskbar, the home screen's `KRAJ`) first asks, in a Windows message box titled `Lav Kompjuteri`: `Zatvoriti program?` with Yes / No (`No` is the default, so Enter keeps the app open). The buttons are labelled in the language of Windows.
+* **While the print preview is open** (it is drawn inside the window, so the window's X looks like it closes only the preview) the question is: `Otvoren je pregled štampe. Ovo zatvara ceo program, ne samo štampu.`, an empty line, then `Zatvoriti program?`
 
 ## Header Banner
 
@@ -63,11 +68,14 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 
 ## Grid
 
+Every table on a module screen is a `DataGrid` (`components/DataGrid.tsx`), never a plain `<table>`, so every table has everything below: the right-click menu, `⧉`, sorting and search. A screen adds what is its own through `DataGrid` props (e.g. checkbox columns, `render`), not by building another table. Printouts are not grids; they use `PrintedList`.
+
 Look: thin frame, green gradient header row, white / light yellow striped rows, the selected row in grey-pink.
 
-* **Columns** have fixed widths, given per column in the description. A column described as "fills" has no fixed width and takes the leftover width, so there is no empty space after the last column; otherwise a wide window leaves empty space at the right.
+* **Columns** have fixed widths, given per column in the description. A column described as "fills" has no fixed width and takes the leftover width, so there is no empty space after the last column.
 * **Header labels** are centered and wrap onto a second line at spaces when they don't fit (a third line would be cut off).
-* **Table options button `⧉`** (tooltip `Opcije tabele`) in a narrow cell after the last header; opens the same menu as a right-click.
+* **Table options button `⧉`** (tooltip `Opcije tabele`) at the right end of the header row, directly above the rows' vertical scrollbar and as wide as it, as in the old app; opens the same menu as a right-click. The scrollbar starts below the header. When all rows fit (no scrollbar), the last column's data cells reach under the `⧉`, but its header label keeps its own width.
+* **Width:** a grid with a column that fills is as wide as the window; otherwise its frame ends after the last column (and `⧉`), up to the window width.
 * **Default order:** the order the screen loads its records in (given in the description) until a header is clicked.
 * **Sorting:** clicking a header label sorts by that column; clicking it again reverses the order. The active column shows ▲ / ▼. Text sorts in Serbian alphabetical order, numbers inside text compare as numbers (`57` before `300084`); number columns sort by value.
 * **Search:** each header has a 🔍 button that opens a search box under the label. Rows stay whose value in that column contains the typed text, ignoring capitals and Serbian diacritics (`č`/`ć` → `c`, `š` → `s`, `ž` → `z`, `đ` → `dj`). Several column searches combine. Escape or 🔍 again closes the box and clears that search.
@@ -86,7 +94,7 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 ## Printing
 
 * Printed with the system print dialog; only the document is printed, not the screen. A4 portrait, 12 mm margins.
-* **List printout layout:** the screen title in a rounded box, then a table with a blue header row and alternating grey / light yellow rows; columns given in the description.
+* **List printout layout** (every report / izveštaj): the screen title in a rounded box, then a table with a blue header row and alternating grey / light yellow rows; columns given in the description. The table always ends with the row `*** Kraj izveštaja ***`. Documents that are not lists (cards, contracts) don't have it. Code: `PrintedList` in `ScreenChrome.tsx`.
 * **`Štampaj`** prints the whole list in its default order. The grid's `Print...` prints what the grid shows.
 
 ## Data

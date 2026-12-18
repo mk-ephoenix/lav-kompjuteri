@@ -26,8 +26,19 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedSuppliers(ctx, rows); err != nil {
 		return err
 	}
-	_, err := db.SeedPackaging(ctx, samplePackaging)
+	if _, err := db.SeedPackaging(ctx, samplePackaging); err != nil {
+		return err
+	}
+	_, err := db.SeedPurchasePoints(ctx, samplePurchasePoints)
 	return err
+}
+
+// samplePurchasePoints are the purchase points from the old app's screenshot
+// (docs/screens/purchase-point); its fourth row, without a name, is left out.
+var samplePurchasePoints = []database.PurchasePoint{
+	{Name: "Subotica"},
+	{Name: "Caric"},
+	{Name: "KOTRAZA"},
 }
 
 // samplePackaging is the packaging list from the old app's screenshot

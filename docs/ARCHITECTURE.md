@@ -91,6 +91,11 @@ lav/
 | `CreatePackaging(p) (Packaging, error)` | `createPackaging(p)` | stored packaging with its new `id` (`p.id` ignored; name trimmed, weight rounded to 2 decimals); rejects with *Unesite naziv ambalaže.* / *Težina mora biti broj veći ili jednak nuli.* |
 | `UpdatePackaging(p) (Packaging, error)` | `updatePackaging(p)` | stored packaging, matched by `p.id`; same rejections, plus *Ambalaža sa ID … ne postoji.* |
 | `DeletePackaging(id) error` | `deletePackaging(id)` | rejects with *Ambalaža sa ID … ne postoji.* if missing |
+| `ListPurchasePoints() ([]PurchasePoint, error)` | `listPurchasePoints()` (`src/api/purchasePoints.ts`) | `[{id, name}]` ordered by id (`id` is shown as "Sifra") |
+| `CreatePurchasePoint(p) (PurchasePoint, error)` | `createPurchasePoint(p)` | stored purchase point with its new `id` (`p.id` ignored; name trimmed); rejects with *Unesite naziv otkupnog mesta.* |
+| `UpdatePurchasePoint(p) (PurchasePoint, error)` | `updatePurchasePoint(p)` | stored purchase point, matched by `p.id`; same rejection, plus *Otkupno mesto sa šifrom … ne postoji.* |
+| `DeletePurchasePoint(id) error` | `deletePurchasePoint(id)` | rejects with *Otkupno mesto sa šifrom … ne postoji.* if missing |
+| `SetPrintPreviewOpen(open)` | `setPrintPreviewOpen(open)` (`src/api/app.ts`) | nothing; called on `beforeprint` / `afterprint` by `hooks/useReportPrintPreview.ts` so the close question can warn that the whole app closes |
 
 Keep this table up to date when you add bindings.
 
@@ -98,7 +103,7 @@ Keep this table up to date when you add bindings.
 
 - Driver: `modernc.org/sqlite` (SQLite compiled to pure Go – no CGo, so `CGO_ENABLED=0` cross-builds for Windows work).
 - File: `os.UserConfigDir()/LavKompjuteri/app.db` – `%AppData%\LavKompjuteri\app.db` on Windows, `~/Library/Application Support/LavKompjuteri/app.db` on macOS. The directory is created (mode 0700) on first run.
-- `wails dev` builds (Go `dev` tag) use `LavKompjuteriDev` instead, e.g. `%AppData%\LavKompjuteriDev\app.db`, and start with sample suppliers (`backend/devseed_dev.go`).
+- `wails dev` builds (Go `dev` tag) use `LavKompjuteriDev` instead, e.g. `%AppData%\LavKompjuteriDev\app.db`, and start with sample data (suppliers, packaging, purchase points; `backend/devseed_dev.go`).
 - Opened in `backend.Startup`, closed in `backend.Shutdown`. If opening fails the app still starts; `Status()` reports the error and data bindings reject with `database unavailable: …`.
 - Pragmas, set in the DSN so every pooled connection gets them: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`. `_txlock=immediate` makes every transaction `BEGIN IMMEDIATE` (takes the write lock up front; avoids mid-transaction `SQLITE_BUSY`).
 - Migrations: ordered SQL strings in `backend/internal/database/migrations.go`; current version stored in `PRAGMA user_version`; all pending ones run in one immediate transaction at startup, so two processes can't migrate at once. Append only. A DB newer than the app refuses to open rather than being damaged.
@@ -111,6 +116,7 @@ Keep this table up to date when you add bindings.
 | 1 | `settings` (STRICT) | `key TEXT PK`, `value TEXT NOT NULL`, `updated_at TEXT` (UTC ISO-8601) |
 | 2 | `suppliers` (STRICT) | `id INTEGER PK` (internal, gives the newest-first order), `code TEXT NOT NULL UNIQUE` (digits only, editable), `name TEXT NOT NULL`, `address`, `city`, `phone`, `registration_number`, `decision_number`, `bank_account`, `tax_id`, `farm_id` (`TEXT NOT NULL DEFAULT ''`), `collection_point INTEGER NOT NULL DEFAULT 0`, `created_at`, `updated_at` (UTC ISO-8601) |
 | 3 | `packaging` (STRICT) | `id INTEGER PK AUTOINCREMENT` (shown as "ID"; never reused), `name TEXT NOT NULL`, `weight REAL NOT NULL DEFAULT 0` (≥ 0), `frozen_goods`, `old_packaging` (`INTEGER` 0/1), `created_at`, `updated_at` (UTC ISO-8601) |
+| 4 | `purchase_points` (STRICT) | `id INTEGER PK AUTOINCREMENT` (shown as "Sifra"; never reused), `name TEXT NOT NULL` (not empty), `created_at`, `updated_at` (UTC ISO-8601) |
 
 ## Offline rules
 
@@ -139,5 +145,7 @@ No environment variables or config files are needed. Product name/version for th
 | 2026-12-16 | Offline enforced at build time by `frontend/scripts/check-offline.mjs`. |
 | 2026-12-17 | Suppliers moved from the in-memory mock to the `suppliers` table and `*Supplier` bindings (replaces the 2026-12-15 mock). Errors the user can fix are turned into Serbian messages in `backend/suppliers.go`; the database layer stays English with sentinel errors. Sample suppliers are **development-only**: `backend/devseed_dev.go` has the `dev` build tag (set by `wails dev`, not by `wails build`), so the shipped exe contains no sample data. Under that tag the app also uses its own database, `%AppData%\LavKompjuteriDev\app.db`, and fills it in one transaction only when the suppliers table is empty; an installed exe on the same machine never sees sample data. Unexpected errors (disk, locks) are logged and shown as *Čuvanje nije uspelo.* / *Brisanje nije uspelo.* |
 | 2026-12-17 | Module screens share their header, toolbar/action buttons, status line, footer and printed list via `src/components/ScreenChrome.tsx` (+ `.css`, classes `screen__*`); each screen keeps only its form layout. `DataGrid` columns can have `render` (e.g. checkboxes), `sortValue` (numeric sort) and `align`, Numbers are shown as in the old app, `1,200.00` (`src/utils/formatNumber.ts`). The shared behavior (selecting, buttons, grid, printing, messages) is specified in `docs/screens/COMMON.md`; a screen's `DESCRIPTION.md` lists its exceptions under `## Overrides of COMMON`. |
+| 2026-12-17 | The list + form logic of module screens (load with retry, select a row, `Novi` / `Snimi` / `Briši` with validation, confirmation and status messages) is one generic hook, `src/hooks/useRecordList.ts`; printing a document instead of the screen is `src/hooks/usePrintJob.ts`; the grid's loading / error area is `ScreenGrid` in `ScreenChrome.tsx`. A screen passes its bindings, form ↔ record conversion and messages, and keeps its own layout, columns and printouts. New list screens must use them instead of copying another screen. |
+| 2026-12-17 | Closing the window asks *Zatvoriti program?* first (`backend/close.go`, Wails `OnBeforeClose`). WebView2 draws `window.print()`'s preview inside the app window, so its X closed the whole app; the classic Windows print dialog (WebView2 `ShowPrintUI`) isn't reachable through Wails v2 without using its internals. The question is a native Windows message box, because an in-app dialog would be hidden under the print preview; its Yes / No labels follow the Windows language. If the box can't be shown, the app closes. While the print preview is open (the frontend reports `beforeprint` / `afterprint` through `SetPrintPreviewOpen`) the question says that the whole app closes, not just the preview. |
 
 Add a row whenever you make a choice a newcomer would otherwise ask about (adding a dependency, schema approach, installer, code signing, auto-update…).

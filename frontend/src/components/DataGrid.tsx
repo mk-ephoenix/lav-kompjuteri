@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -66,7 +67,7 @@ type SortState = { id: string; direction: 'asc' | 'desc' }
 const collator = new Intl.Collator('sr-Latn', { numeric: true, sensitivity: 'base' })
 
 /**
- * Desktop-style data grid: sticky green header with a search (🔍) per column,
+ * Desktop-style data grid: green header (fixed above the scrolling rows) with a search (🔍) per column,
  * click a header to sort (again to reverse), striped rows, click or ↑/↓ to select, and a right-click menu for copying,
  * exporting, choosing columns and printing.
  */
@@ -86,6 +87,10 @@ export function DataGrid<T>({
   onCheckedChange,
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const headRef = useRef<HTMLDivElement>(null)
+  const bodyTableRef = useRef<HTMLTableElement>(null)
+  // Width of the rows' vertical scrollbar; 0 while every row fits.
+  const [scrollbarWidth, setScrollbarWidth] = useState(0)
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [openFilters, setOpenFilters] = useState<ReadonlySet<string>>(new Set())
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
@@ -207,6 +212,8 @@ export function DataGrid<T>({
 
   const onContextMenu = (e: MouseEvent<HTMLDivElement>) => {
     e.preventDefault()
+    // A right-click inside the open menu (rendered in this grid) leaves it where it is.
+    if ((e.target as HTMLElement).closest('.context-menu')) return
     const tr = (e.target as HTMLElement).closest<HTMLElement>('tr[data-key]')
     const row = tr && shownRows.find((r) => getRowKey(r) === tr.dataset.key)
     if (row) onSelect(row)
@@ -277,36 +284,70 @@ export function DataGrid<T>({
   ]
 
   const CHECK_WIDTH = 32
-  // Narrow last header cell holding the table options button (⧉), as in the old app.
-  const TOOL_WIDTH = 28
+  // The table options button (⧉) sits at the right end of the header row,
+  // above the rows' vertical scrollbar, as in the old app. Without a
+  // scrollbar its cell is this wide and the last column's rows reach under it.
+  const TOOL_WIDTH = 17
   const FILL_MIN_WIDTH = 150
+  const toolWidth = scrollbarWidth > 0 ? scrollbarWidth : TOOL_WIDTH
   const fills = visibleColumns.some((c) => c.width === undefined)
-  const tableWidth = visibleColumns.reduce(
+  const columnsWidth = visibleColumns.reduce(
     (sum, c) => sum + (c.width ?? FILL_MIN_WIDTH),
-    (checkable ? CHECK_WIDTH : 0) + TOOL_WIDTH,
+    checkable ? CHECK_WIDTH : 0,
   )
+  const lastColumn = visibleColumns.at(-1)
+  // Rows end at the scrollbar; without one, the last column takes the ⧉ cell's width too.
+  const rowExtra = scrollbarWidth > 0 ? 0 : toolWidth
+  const colCount = visibleColumns.length + (checkable ? 1 : 0)
+
+  // Header and rows are two tables so the scrollbar starts below the header;
+  // the header follows the rows' sideways scrolling.
+  const syncHeader = () => {
+    if (headRef.current && scrollRef.current) headRef.current.scrollLeft = scrollRef.current.scrollLeft
+  }
+
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current
+    const table = bodyTableRef.current
+    if (!scroll || !table) return
+    const measure = () => setScrollbarWidth(scroll.offsetWidth - scroll.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(scroll)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [])
+
+  // The same column widths in both tables; `extraOnLast` widens the last column.
+  const cols = (extraOnLast: number) => [
+    checkable && <col key="check" style={{ width: CHECK_WIDTH }} />,
+    ...visibleColumns.map((c) => {
+      const extra = c === lastColumn ? extraOnLast : 0
+      return <col key={c.id} style={c.width === undefined ? undefined : { width: c.width + extra }} />
+    }),
+  ]
+
+  // A grid with a "fills" column is as wide as the window; otherwise as wide as its columns.
+  const tableStyle = (width: number) => (fills ? { width: '100%', minWidth: width } : { width })
 
   return (
-    <div className="data-grid">
+    <div
+      className="data-grid"
+      style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
+      onContextMenu={onContextMenu}
+    >
       <div
-        ref={scrollRef}
-        className="data-grid__scroll"
-        tabIndex={0}
-        role="region"
-        aria-label={label}
-        onKeyDown={onKeyDown}
-        onContextMenu={onContextMenu}
+        ref={headRef}
+        className="data-grid__head"
+        // Tabbing to a header button off to the side scrolls the header; the rows follow.
+        onScroll={() => {
+          if (headRef.current && scrollRef.current) scrollRef.current.scrollLeft = headRef.current.scrollLeft
+        }}
       >
-        <table
-          className="data-grid__table"
-          style={fills ? { width: '100%', minWidth: tableWidth } : { width: tableWidth }}
-        >
+        <table className="data-grid__table" style={tableStyle(columnsWidth + toolWidth)}>
           <colgroup>
-            {checkable && <col style={{ width: CHECK_WIDTH }} />}
-            {visibleColumns.map((c) => (
-              <col key={c.id} style={c.width === undefined ? undefined : { width: c.width }} />
-            ))}
-            <col style={{ width: TOOL_WIDTH }} />
+            {cols(0)}
+            <col style={{ width: toolWidth }} />
           </colgroup>
           <thead>
             <tr>
@@ -399,6 +440,38 @@ export function DataGrid<T>({
               </th>
             </tr>
           </thead>
+        </table>
+      </div>
+      <div
+        ref={scrollRef}
+        className="data-grid__scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={label}
+        onKeyDown={onKeyDown}
+        onScroll={syncHeader}
+      >
+        <table
+          ref={bodyTableRef}
+          className="data-grid__table"
+          style={tableStyle(columnsWidth + rowExtra)}
+        >
+          <colgroup>{cols(rowExtra)}</colgroup>
+          {/* Column names for screen readers; the visible header is the table above. */}
+          <thead className="data-grid__sr-head">
+            <tr>
+              {checkable && (
+                <th scope="col">
+                  <span className="visually-hidden">Označen</span>
+                </th>
+              )}
+              {visibleColumns.map((c) => (
+                <th key={c.id} scope="col">
+                  <span className="visually-hidden">{c.label}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {shownRows.map((row) => {
               const key = getRowKey(row)
@@ -427,13 +500,12 @@ export function DataGrid<T>({
                       {c.render ? c.render(row) : c.value(row)}
                     </td>
                   ))}
-                  <td className="data-grid__tool-cell" />
                 </tr>
               )
             })}
             {shownRows.length === 0 && (
               <tr>
-                <td className="data-grid__empty" colSpan={visibleColumns.length + (checkable ? 1 : 0) + 1}>
+                <td className="data-grid__empty" colSpan={colCount}>
                   Nema podataka.
                 </td>
               </tr>

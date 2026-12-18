@@ -105,3 +105,86 @@ export function StatusLine({ status }: { status: Status | null }) {
     </p>
   )
 }
+
+interface ScreenGridProps {
+  loadState: 'loading' | 'ready' | 'error'
+  /** Shown when loading failed, e.g. "Ambalaža nije učitana." */
+  errorText: string
+  onRetry: () => void
+  /** The DataGrid, rendered once the list has loaded. */
+  children: ReactNode
+}
+
+/** The grid area: `Učitavanje…`, the load error with `Pokušaj ponovo`, or the grid. */
+export function ScreenGrid({ loadState, errorText, onRetry, children }: ScreenGridProps) {
+  return (
+    <div className="screen__grid">
+      {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
+      {loadState === 'error' && (
+        <div className="screen__grid-state" role="alert">
+          <p>{errorText}</p>
+          <button type="button" onClick={onRetry}>
+            Pokušaj ponovo
+          </button>
+        </div>
+      )}
+      {loadState === 'ready' && children}
+    </div>
+  )
+}
+
+/** One column of a printed list. */
+export interface PrintColumn<T> {
+  label: string
+  value: (row: T) => string
+  /** Right-aligned (numbers such as weights and amounts). */
+  numeric?: boolean
+}
+
+interface PrintedListProps<T> {
+  /** Shown in the rounded box above the table, e.g. "Ambalaža". */
+  title: string
+  columns: PrintColumn<T>[]
+  rows: T[]
+  getKey: (row: T) => string
+  /** Lets a screen give the printout its own page rule (e.g. landscape). */
+  className?: string
+}
+
+/**
+ * A list report (docs/screens/COMMON.md, "Printing"): title, table, and the
+ * closing row `*** Kraj izveštaja ***` that every report ends with.
+ * Not for documents such as cards or contracts.
+ */
+export function PrintedList<T>({ title, columns, rows, getKey, className }: PrintedListProps<T>) {
+  return (
+    <div className={className}>
+      <h2 className="screen__print-title">{title}</h2>
+      <table className="screen__print-table">
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c.label}>{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={getKey(row)}>
+              {columns.map((c) => (
+                <td key={c.label} className={c.numeric ? 'screen__num' : undefined}>
+                  {c.value(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="screen__print-end">
+            <td colSpan={columns.length}>*** Kraj izveštaja ***</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+}

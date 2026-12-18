@@ -6,12 +6,20 @@ export function CreatePackaging(arg1) {
   return window['go']['backend']['App']['CreatePackaging'](arg1);
 }
 
+export function CreatePurchasePoint(arg1) {
+  return window['go']['backend']['App']['CreatePurchasePoint'](arg1);
+}
+
 export function CreateSupplier(arg1) {
   return window['go']['backend']['App']['CreateSupplier'](arg1);
 }
 
 export function DeletePackaging(arg1) {
   return window['go']['backend']['App']['DeletePackaging'](arg1);
+}
+
+export function DeletePurchasePoint(arg1) {
+  return window['go']['backend']['App']['DeletePurchasePoint'](arg1);
 }
 
 export function DeleteSetting(arg1) {
@@ -30,12 +38,20 @@ export function ListPackaging() {
   return window['go']['backend']['App']['ListPackaging']();
 }
 
+export function ListPurchasePoints() {
+  return window['go']['backend']['App']['ListPurchasePoints']();
+}
+
 export function ListSettings() {
   return window['go']['backend']['App']['ListSettings']();
 }
 
 export function ListSuppliers() {
   return window['go']['backend']['App']['ListSuppliers']();
+}
+
+export function SetPrintPreviewOpen(arg1) {
+  return window['go']['backend']['App']['SetPrintPreviewOpen'](arg1);
 }
 
 export function SetSetting(arg1, arg2) {
@@ -48,6 +64,10 @@ export function Status() {
 
 export function UpdatePackaging(arg1) {
   return window['go']['backend']['App']['UpdatePackaging'](arg1);
+}
+
+export function UpdatePurchasePoint(arg1) {
+  return window['go']['backend']['App']['UpdatePurchasePoint'](arg1);
 }
 
 export function UpdateSupplier(arg1, arg2) {

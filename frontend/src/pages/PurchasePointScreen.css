@@ -1,0 +1,71 @@
+/* Purchase-point-only layout; header, buttons, grid, footer and printing are
+   in components/ScreenChrome.css. */
+
+/* Form, buttons and table share one centered column; the grid's Naziv
+   column stretches to fill it. */
+.purchase-point {
+  --purchase-point-width: 560px;
+}
+
+/* ---- Form: Sifra (read-only, short) above Naziv ---- */
+
+.purchase-point__panel {
+  display: grid;
+  grid-template-columns: auto 100px 1fr;
+  gap: 10px 8px;
+  align-items: center;
+  width: min(100%, var(--purchase-point-width));
+  margin: 0 auto;
+  padding: 14px 30px 18px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & label {
+    grid-column: 1;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  & input {
+    width: 100%;
+    min-width: 0;
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+}
+
+/* Sifra ends after the short column; the rest of its row stays empty. */
+.purchase-point__code {
+  grid-column: 2;
+  text-align: right;
+}
+
+.purchase-point__panel .purchase-point__code:read-only {
+  background: #f4f4f4;
+}
+
+.purchase-point__name {
+  grid-column: 2 / -1;
+}
+
+.purchase-point .screen__actions,
+.purchase-point .screen__grid {
+  width: min(100%, var(--purchase-point-width));
+  margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .purchase-point__panel {
+    padding: 10px 12px 14px;
+  }
+}
