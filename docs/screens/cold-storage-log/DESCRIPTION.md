@@ -1,60 +1,46 @@
 # Cold Storage Log Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/ColdStorageLogScreen.tsx` (sample values in `screens/cold-storage-log/sampleData.ts`). The screenshot next to this file shows the old window `Dnevna evidencija`.
+
 ## Identity
 
-* Id / route: `cold-storage-log` / `#/cold-storage-log`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Dnevna evidencija rada hladnjače`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `cold-storage-log` / `#/cold-storage-log`. Opened by the `Dnevna evidencija rada hladnjače` home tile.
+* Header icon: 📄 (the same as the home tile). Title: `Dnevna evidencija rada hladnjače`.
+* Toolbar: `Štampaj`, `Nazad`.
+* Record name in messages: TODO (nothing is saved yet; probably `Evidencija` / `evidenciju`, feminine).
 
 ## Form Panel
 
-* `TODO` – type, max length, required or not.
+One centered panel; the first three fields have their label on the left, the last two their label above a wide box, as in the old app.
+
+* `Smena` – text, max 10, short (160 px). TODO: free text or a choice (I / II / III)?
+* `Broj radnog naloga` – text, max 20, short. TODO: should it be picked from the `Radni nalog` (work-order) screen with 🔍?
+* `Datum` – `DateField`.
+* `Vrsta zastoja` – text, max 100, 380 px wide.
+* `Vreme, opis i razlozi zastoja` – multi-line text box, 8 rows, max 2000, 380 px wide.
+* Preview: the form starts filled with sample values; typing works.
 
 ## Action Buttons
 
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
-
-## Grid
-
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
+* None in the old window besides `Štampaj`. TODO: is an entry stored (then `Novi` / `Snimi` / `Briši` and a grid of past entries), or only printed?
 
 ## Generated Documents & Printouts
 
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `Štampaj` prints the day's log. TODO: layout of the printed document (no screenshot). Preview: shows `Još nije urađeno.`
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: required fields, whether several downtimes per day are separate records.
 
 ## Overrides of COMMON
 
-None.
+* **No grid and no `Novi` / `Snimi` / `Briši`** (COMMON: Form Panel + Action Buttons + Grid): the old window is a form to print only. The status line sits centered under the panel.
 
 ## Differences from the Old App
 
-* TODO
+* The old title is `Dnevna evidencija`; the new screen uses the home tile's full name.
+* `Štampaj` moved from under the panel to the toolbar (COMMON header).
