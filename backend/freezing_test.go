@@ -23,8 +23,8 @@ func freezingTestApp(t *testing.T) (*App, map[string]database.Pallet, database.F
 		t.Fatal(err)
 	}
 	if _, err := db.SeedPallets(ctx, []database.Pallet{
-		{Number: "MA1", Date: "2026-06-15", FruitID: fruit.ID, Gross: 450, Crates: 60},
-		{Number: "KU1", Date: "2026-06-16", FruitID: fruit.ID, Gross: 180.5, Crates: 24},
+		{Number: "MA1", Date: "2026-06-15", FruitID: fruit.ID, PalletWeight: 20},
+		{Number: "KU1", Date: "2026-06-16", FruitID: fruit.ID},
 	}); err != nil {
 		t.Fatal(err)
 	}

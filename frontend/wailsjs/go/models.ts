@@ -23,6 +23,30 @@ export namespace database {
 	    vat: number;
 	    total: number;
 	}
+	export interface FreeReceiptNote {
+	    id: number;
+	    number: string;
+	    date: string;
+	    supplierCode: string;
+	    supplierName: string;
+	}
+	export interface FreeReceiptNoteItem {
+	    id: number;
+	    receiptNoteId: number;
+	    receiptNoteNumber: string;
+	    date: string;
+	    supplierCode: string;
+	    supplierName: string;
+	    fruitId: number;
+	    fruitName: string;
+	    packagingName: string;
+	    price: number;
+	    gross: number;
+	    net: number;
+	    received: number;
+	    issued: number;
+	    packagingMass: number;
+	}
 	export interface Freezing {
 	    id: number;
 	    number: number;
@@ -84,9 +108,32 @@ export namespace database {
 	    date: string;
 	    fruitId: number;
 	    fruitName: string;
+	    palletWeight: number;
+	    netMass: number;
+	    packagingMass: number;
 	    gross: number;
 	    crates: number;
 	    freezingId: number;
+	    freezingNumber: number;
+	}
+	export interface PalletItem {
+	    id: number;
+	    palletId: number;
+	    receiptNoteItemId: number;
+	    receiptNoteId: number;
+	    receiptNoteNumber: string;
+	    receiptNoteDate: string;
+	    supplierCode: string;
+	    supplierName: string;
+	    fruitId: number;
+	    fruitName: string;
+	    packagingName: string;
+	    price: number;
+	    gross: number;
+	    net: number;
+	    crates: number;
+	    issued: number;
+	    packagingMass: number;
 	}
 	export interface Payment {
 	    id: number;

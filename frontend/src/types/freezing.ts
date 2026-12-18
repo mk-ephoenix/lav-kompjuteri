@@ -10,4 +10,5 @@
 import type { database } from '../../wailsjs/go/models'
 
 export type Freezing = database.Freezing
-export type Pallet = database.Pallet
+// Pallet sheets belong to Formiranje paleta (types/pallet.ts).
+export type { Pallet } from './pallet'

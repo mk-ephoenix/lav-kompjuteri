@@ -176,23 +176,6 @@
   }
 }
 
-.freezing__move-slot {
-  display: inline-block;
-}
-
-.freezing__move {
-  cursor: pointer;
-
-  & .screen__action-icon {
-    color: #3a3a3a;
-    font-size: 34px;
-  }
-
-  &:disabled {
-    cursor: default;
-  }
-}
-
 /* ---- Listanje zamrzavanja ---- */
 
 /* The list gives up width first: its grid scrolls sideways. */

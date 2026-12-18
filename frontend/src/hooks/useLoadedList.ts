@@ -56,3 +56,5 @@ export function useLoadedList<T>(load: (() => Promise<T[]>) | null, reloadKey: n
     retry: () => setAttempt((n) => n + 1),
   }
 }
+
+export type LoadedList<T> = ReturnType<typeof useLoadedList<T>>

@@ -1,0 +1,19 @@
+/* Dodaj / Skini between two grids (MoveButton.tsx); the button itself is a
+   screen__action (ScreenChrome.css). */
+
+.move-button {
+  display: inline-block;
+}
+
+.move-button__button {
+  cursor: pointer;
+
+  & .screen__action-icon {
+    color: #3a3a3a;
+    font-size: 34px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}

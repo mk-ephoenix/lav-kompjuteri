@@ -40,7 +40,7 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 		return err
 	}
 	// Receipt notes, payments and KEP entries reference the rows above, so they go last.
-	notes, err := sampleReceiptNoteSeeds(ctx, db)
+	notes, err := sampleReceiptNoteSeeds(ctx, db, sampleReceiptNotes)
 	if err != nil {
 		return err
 	}
@@ -68,40 +68,59 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedPallets(ctx, pallets); err != nil {
 		return err
 	}
+	// Pallet items need receipt notes of the pallets' fruits: the notes in
+	// samplePalletReceiptNotes are added here (not with sampleReceiptNotes),
+	// so a dev database seeded before pallet items existed gets them too.
+	palletNotes, err := sampleReceiptNoteSeeds(ctx, db, samplePalletReceiptNotes)
+	if err != nil {
+		return err
+	}
+	if _, err := db.SeedPalletItems(ctx, palletNotes, samplePalletFills()); err != nil {
+		return err
+	}
 	_, err = db.SeedFreezings(ctx, sampleFreezings)
 	return err
 }
 
-// samplePallets are invented formed pallets (TEMPORARY until a Formiranje
-// paleta screen creates them), by fruit name in FruitName: numbers that sort
-// differently as text and as numbers (SJ12 before SJ5, MA10 before MA2),
-// several on the same day, 2025 and 2026, gross 180-950 and 20-120 crates.
-// sampleFreezings puts 16 of them on freezings; 8 stay formed.
-var samplePallets = []database.Pallet{
-	{Number: "SJ1", Date: "2025-06-10", FruitName: "Sveža jagoda bez peteljke", Gross: 420.5, Crates: 48},
-	{Number: "SJ2", Date: "2025-06-10", FruitName: "sveza jagoda sa peteljkom", Gross: 385, Crates: 44},
-	{Number: "SJ3", Date: "2025-06-11", FruitName: "Sveža jagoda bez peteljke", Gross: 512.25, Crates: 60},
-	{Number: "MA1", Date: "2025-06-18", FruitName: "Sveza malina Vilamet", Gross: 640, Crates: 96},
-	{Number: "MA2", Date: "2025-06-18", FruitName: "Sveza malina Miker", Gross: 598.4, Crates: 90},
-	{Number: "MA3", Date: "2025-06-19", FruitName: "Sveza malina Vilamet", Gross: 702.8, Crates: 108},
-	{Number: "MA4", Date: "2025-06-19", FruitName: "Sveza malina Glen", Gross: 455, Crates: 70},
-	{Number: "KU1", Date: "2025-07-02", FruitName: "Sveza kupina", Gross: 880, Crates: 110},
-	{Number: "KU2", Date: "2025-07-03", FruitName: "Sveza kupina loh nes", Gross: 950, Crates: 120},
-	{Number: "KU3", Date: "2025-07-03", FruitName: "Sveza kupina", Gross: 760.6, Crates: 95},
-	{Number: "KU5", Date: "2025-07-20", FruitName: "Sveza kupina", Gross: 240, Crates: 30},
-	{Number: "SJ4", Date: "2026-06-14", FruitName: "sveza jagoda sa peteljkom", Gross: 180, Crates: 20},
-	{Number: "MA5", Date: "2026-06-15", FruitName: "Malina organska", Gross: 310.75, Crates: 52},
-	{Number: "MA6", Date: "2026-06-16", FruitName: "Sveza malina Vilamet", Gross: 615, Crates: 94},
-	{Number: "MA10", Date: "2026-06-16", FruitName: "Sveza malina Miker", Gross: 590.2, Crates: 88},
-	{Number: "MA7", Date: "2026-12-15", FruitName: "Sveza malina Vilamet", Gross: 680, Crates: 102},
-	{Number: "KU4", Date: "2026-12-16", FruitName: "Sveza kupina loh nes", Gross: 820.4, Crates: 104},
-	{Number: "SJ5", Date: "2026-12-16", FruitName: "Sveža jagoda bez peteljke", Gross: 402, Crates: 46},
-	{Number: "SJ12", Date: "2026-12-16", FruitName: "sveza jagoda sa peteljkom", Gross: 366.5, Crates: 42},
-	{Number: "SJ6", Date: "2026-12-17", FruitName: "Sveža jagoda bez peteljke", Gross: 298, Crates: 34},
-	{Number: "MA8", Date: "2026-12-17", FruitName: "Sveza malina Glen", Gross: 525.9, Crates: 80},
-	{Number: "SJ7", Date: "2026-12-18", FruitName: "sveza jagoda sa peteljkom", Gross: 210, Crates: 24},
-	{Number: "MA9", Date: "2026-12-18", FruitName: "Malina organska", Gross: 275.35, Crates: 46},
-	{Number: "KU6", Date: "2026-12-18", FruitName: "Sveza kupina", Gross: 905, Crates: 114},
+// samplePallet is one invented pallet sheet, by fruit name: its empty
+// pallet's weight and how many free receipt note items of its fruit
+// SeedPalletItems puts on it (the oldest ones dated on or before it).
+type samplePallet struct {
+	number, date, fruit string
+	weight              float64
+	items               int
+}
+
+// samplePallets are invented pallet sheets: numbers that sort differently
+// as text and as numbers (SJ12 before SJ5, MA10 before MA2), several on the
+// same day, 2025 and 2026, pallet weights 0-100 kg, 1-3 items each (SJ7 and
+// MA9 are empty). sampleFreezings puts 16 of them on freezings; 8 stay
+// formed. Every fruit keeps some free items (samplePalletReceiptNotes).
+var samplePallets = []samplePallet{
+	{number: "SJ1", date: "2025-06-10", fruit: "Sveža jagoda bez peteljke", weight: 20, items: 2},
+	{number: "SJ2", date: "2025-06-10", fruit: "sveza jagoda sa peteljkom", weight: 20, items: 2},
+	{number: "SJ3", date: "2025-06-11", fruit: "Sveža jagoda bez peteljke", weight: 25, items: 2},
+	{number: "MA1", date: "2025-06-18", fruit: "Sveza malina Vilamet", weight: 25, items: 3},
+	{number: "MA2", date: "2025-06-18", fruit: "Sveza malina Miker", weight: 0, items: 2},
+	{number: "MA3", date: "2025-06-19", fruit: "Sveza malina Vilamet", weight: 25, items: 3},
+	{number: "MA4", date: "2025-06-19", fruit: "Sveza malina Glen", weight: 20, items: 2},
+	{number: "KU1", date: "2025-07-02", fruit: "Sveza kupina", weight: 100, items: 3},
+	{number: "KU2", date: "2025-07-03", fruit: "Sveza kupina loh nes", weight: 25, items: 2},
+	{number: "KU3", date: "2025-07-03", fruit: "Sveza kupina", weight: 25, items: 2},
+	{number: "KU5", date: "2025-07-20", fruit: "Sveza kupina", weight: 0, items: 2},
+	{number: "SJ4", date: "2026-06-14", fruit: "sveza jagoda sa peteljkom", weight: 20, items: 2},
+	{number: "MA5", date: "2026-06-15", fruit: "Malina organska", weight: 22.5, items: 2},
+	{number: "MA6", date: "2026-06-16", fruit: "Sveza malina Vilamet", weight: 25, items: 2},
+	{number: "MA10", date: "2026-06-16", fruit: "Sveza malina Miker", weight: 25, items: 2},
+	{number: "MA7", date: "2026-12-15", fruit: "Sveza malina Vilamet", weight: 100, items: 2},
+	{number: "KU4", date: "2026-12-16", fruit: "Sveza kupina loh nes", weight: 25, items: 2},
+	{number: "SJ5", date: "2026-12-16", fruit: "Sveža jagoda bez peteljke", weight: 20, items: 2},
+	{number: "SJ12", date: "2026-12-16", fruit: "sveza jagoda sa peteljkom", weight: 0, items: 2},
+	{number: "SJ6", date: "2026-12-17", fruit: "Sveža jagoda bez peteljke", weight: 25, items: 1},
+	{number: "MA8", date: "2026-12-17", fruit: "Sveza malina Glen", weight: 20, items: 1},
+	{number: "SJ7", date: "2026-12-18", fruit: "sveza jagoda sa peteljkom", weight: 0, items: 0},
+	{number: "MA9", date: "2026-12-18", fruit: "Malina organska", weight: 25, items: 0},
+	{number: "KU6", date: "2026-12-18", fruit: "Sveza kupina", weight: 100, items: 2},
 }
 
 // samplePalletSeeds returns samplePallets with each fruit name looked up in
@@ -117,15 +136,92 @@ func samplePalletSeeds(ctx context.Context, db *database.DB) ([]database.Pallet,
 	for _, f := range fruits {
 		fruitID[f.Name] = f.ID
 	}
-	list := slices.Clone(samplePallets)
-	for i, p := range list {
-		if id, ok := fruitID[p.FruitName]; ok {
+	list := make([]database.Pallet, len(samplePallets))
+	for i, p := range samplePallets {
+		list[i] = database.Pallet{Number: p.number, Date: p.date, FruitName: p.fruit, PalletWeight: p.weight}
+		if id, ok := fruitID[p.fruit]; ok {
 			list[i].FruitID = id
 		} else {
 			list[i].FruitID = fruits[i%len(fruits)].ID
 		}
 	}
 	return list, nil
+}
+
+// samplePalletFills tells SeedPalletItems how to fill samplePallets.
+func samplePalletFills() []database.PalletFill {
+	fills := make([]database.PalletFill, len(samplePallets))
+	for i, p := range samplePallets {
+		fills[i] = database.PalletFill{Number: p.number, PalletWeight: p.weight, Items: p.items}
+	}
+	return fills
+}
+
+// samplePalletReceiptNotes are invented receipt notes with items of the
+// fruits on samplePallets that sampleReceiptNotes lacks (or has too few
+// of), dated just before their pallets; the last ones (2026-12-17/18) stay
+// free. They are at KOTRAZA, or at Subotica and Caric on days without an
+// automatic KEP entry, so the sample KEP totals don't change.
+var samplePalletReceiptNotes = []sampleNote{
+	{number: "9538/3", point: "KOTRAZA", date: "2025-06-09", supplierCode: "300081", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 111.4, net: 96.5, newReceived: 12, newIssued: 12},
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 102.8, net: 88.4, newReceived: 10, oldReceived: 2},
+	}},
+	{number: "114", point: "Subotica", date: "2025-06-11", supplierCode: "300077", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 129.4, net: 112.6, newReceived: 14, newIssued: 14},
+	}},
+	{number: "9539/3", point: "KOTRAZA", date: "2025-06-11", supplierCode: "300079", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 81, net: 70.2, newReceived: 9, newIssued: 9},
+	}},
+	{number: "9542/3", point: "KOTRAZA", date: "2025-06-17", supplierCode: "300076", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 132.5, net: 110.5, newReceived: 44, newIssued: 44},
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 66.75, net: 55.25, oldReceived: 23},
+	}},
+	{number: "115", point: "Subotica", date: "2025-06-19", supplierCode: "300075", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Glen", packaging: "GAJBA 4/1", price: 240, gross: 140.4, net: 120.4, newReceived: 50, newIssued: 50},
+		{fruit: "Sveza malina Glen", packaging: "GAJBA 4/1", price: 240, gross: 52.8, net: 44.8, oldReceived: 20, oldIssued: 20},
+	}},
+	{number: "9546/3", point: "KOTRAZA", date: "2025-07-01", supplierCode: "8005", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza kupina loh nes", packaging: "Kartonska kutija", price: 230, gross: 245, net: 205, newReceived: 80, newIssued: 80},
+		{fruit: "Sveza kupina loh nes", packaging: "Kartonska kutija", price: 230, gross: 98.6, net: 83.6, newReceived: 30},
+	}},
+	{number: "9544/3", point: "KOTRAZA", date: "2026-06-14", supplierCode: "300078", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "Malina organska", packaging: "Gajbe 3/1-za organsku-", price: 350, gross: 58.4, net: 46.4, oldReceived: 30, oldIssued: 30},
+		{fruit: "Malina organska", packaging: "Gajbe 3/1-za organsku-", price: 350, gross: 33.9, net: 27.5, newReceived: 16},
+	}},
+	{number: "9543/3", point: "KOTRAZA", date: "2026-06-15", supplierCode: "30099", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 215, net: 180, newReceived: 70, newIssued: 70},
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 94.2, net: 78.2, newReceived: 32},
+	}},
+	{number: "9540/2", point: "Caric", date: "2026-12-15", supplierCode: "300080", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 150.2, net: 130.6, newReceived: 16, newIssued: 16},
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 76.4, net: 66.8, oldReceived: 8},
+	}},
+	{number: "9547/3", point: "KOTRAZA", date: "2026-12-15", supplierCode: "300072", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza kupina loh nes", packaging: "Kartonska kutija", price: 230, gross: 160.5, net: 135.5, newReceived: 50, newIssued: 50},
+		{fruit: "Sveza malina Vilamet", packaging: "Gajba 6/1", price: 277.78, gross: 102, net: 85, newReceived: 34, newIssued: 34},
+	}},
+	{number: "9545/2", point: "Caric", date: "2026-12-16", supplierCode: "300074", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveza malina Glen", packaging: "GAJBA 4/1", price: 240, gross: 96.4, net: 82.4, newReceived: 35, newIssued: 35},
+		{fruit: "Sveza kupina loh nes", packaging: "Kartonska kutija", price: 230, gross: 120.5, net: 100.5, newReceived: 40, newIssued: 40},
+	}},
+	{number: "120", point: "Subotica", date: "2026-12-17", supplierCode: "300084", paymentType: database.PaymentTypeTransfer, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 92.4, net: 80, newReceived: 10, newIssued: 10},
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 58.6, net: 51, newReceived: 6},
+		{fruit: "Malina organska", packaging: "Gajbe 3/1-za organsku-", price: 350, gross: 44.8, net: 36, newReceived: 22, newIssued: 22},
+	}},
+	{number: "9541/3", point: "KOTRAZA", date: "2026-12-17", supplierCode: "300082", paymentType: database.PaymentTypeCash, items: []sampleItem{
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 104.4, net: 90, newReceived: 12, newIssued: 12},
+		{fruit: "sveza jagoda sa peteljkom", packaging: "Gajba 12/1", price: 83.33, gross: 61.2, net: 52.8, oldReceived: 7},
+		{fruit: "Malina organska", packaging: "Gajbe 3/1-za organsku-", price: 350, gross: 25.1, net: 20.3, newReceived: 12},
+	}},
+	{number: "121", point: "Subotica", date: "2026-12-18", supplierCode: "300083", paymentType: database.PaymentTypeGoods, items: []sampleItem{
+		{fruit: "Sveža jagoda bez peteljke", packaging: "Gajba 12/1", price: 95, gross: 70.5, net: 61.5, newReceived: 7, newIssued: 7},
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 85, net: 70, newReceived: 30, newIssued: 30},
+		{fruit: "Sveza malina Miker", packaging: "Gajba 6/1", price: 260, gross: 48.6, net: 40.6, newReceived: 16},
+		{fruit: "Sveza malina Glen", packaging: "GAJBA 4/1", price: 240, gross: 60.2, net: 51.4, newReceived: 22, newIssued: 22},
+		{fruit: "Sveza kupina loh nes", packaging: "Kartonska kutija", price: 230, gross: 55, net: 46, newReceived: 18},
+	}},
 }
 
 // sampleFreezings are invented freezings in tunnels 1-3 over 2025 and 2026,
@@ -476,10 +572,10 @@ var samplePayments = []database.Payment{
 	{Date: "2026-12-18", SupplierCode: "300074", Kind: database.PaymentKindTransfer, Amount: 50000, ReceiptNumber: "37", BankAccount: "160-0000000123456-11"},
 }
 
-// sampleReceiptNoteSeeds turns sampleReceiptNotes into seeds, looking up the
-// purchase point, fruits and packaging by name (SeedReceiptNotes ignores
-// them if the receipt notes table already has rows).
-func sampleReceiptNoteSeeds(ctx context.Context, db *database.DB) ([]database.ReceiptNoteSeed, error) {
+// sampleReceiptNoteSeeds turns notes into seeds, looking up the purchase
+// point, fruits and packaging by name (SeedReceiptNotes ignores them if the
+// receipt notes table already has rows).
+func sampleReceiptNoteSeeds(ctx context.Context, db *database.DB, notes []sampleNote) ([]database.ReceiptNoteSeed, error) {
 	points, err := db.ListPurchasePoints(ctx)
 	if err != nil {
 		return nil, err
@@ -506,8 +602,8 @@ func sampleReceiptNoteSeeds(ctx context.Context, db *database.DB) ([]database.Re
 	}
 
 	// Missing names give id 0; SeedReceiptNotes then fails with a clear error.
-	seeds := make([]database.ReceiptNoteSeed, 0, len(sampleReceiptNotes))
-	for _, n := range sampleReceiptNotes {
+	seeds := make([]database.ReceiptNoteSeed, 0, len(notes))
+	for _, n := range notes {
 		s := database.ReceiptNoteSeed{Note: database.ReceiptNote{
 			Number: n.number, PurchasePointID: pointID[n.point], Date: n.date,
 			SupplierCode: n.supplierCode, PaymentDays: 60, PaymentType: n.paymentType,

@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react'
 import { addFreezingPallet, removeFreezingPallet } from '../../api/freezing'
 import { DataGrid } from '../../components/DataGrid'
+import { MoveButton } from '../../components/MoveButton'
 import { ActionButton, ScreenGrid, StatusLine } from '../../components/ScreenChrome'
 import { errorMessage, SAVE_FAILED } from '../../hooks/useRecordList'
 import type { useLoadedList } from '../../hooks/useLoadedList'
@@ -118,32 +119,20 @@ export function EntryTab({ form, formed, pallets, tunnelRef, onNew, onPrintPalle
       </section>
 
       <div className="freezing__moves">
-        <span className="freezing__move-slot" title={saved === null ? SAVE_FIRST : undefined}>
-          <button
-            type="button"
-            className="screen__action freezing__move"
-            onClick={() => void move(selectedFormed, true)}
-            disabled={locked || selectedFormed === null}
-          >
-            <span className="screen__action-icon" aria-hidden="true">
-              ➡
-            </span>
-            Dodaj
-          </button>
-        </span>
-        <span className="freezing__move-slot" title={saved === null ? SAVE_FIRST : undefined}>
-          <button
-            type="button"
-            className="screen__action freezing__move"
-            onClick={() => void move(selectedPallet, false)}
-            disabled={locked || selectedPallet === null}
-          >
-            <span className="screen__action-icon" aria-hidden="true">
-              ⬅
-            </span>
-            Skini
-          </button>
-        </span>
+        <MoveButton
+          direction="add"
+          label="Dodaj"
+          title={saved === null ? SAVE_FIRST : undefined}
+          onClick={() => void move(selectedFormed, true)}
+          disabled={locked || selectedFormed === null}
+        />
+        <MoveButton
+          direction="remove"
+          label="Skini"
+          title={saved === null ? SAVE_FIRST : undefined}
+          onClick={() => void move(selectedPallet, false)}
+          disabled={locked || selectedPallet === null}
+        />
         <ActionButton icon="📄" label="Novo zamrzavanje" onClick={onNew} disabled={list.busy || moving || !list.ready} />
       </div>
 

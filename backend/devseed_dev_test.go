@@ -4,6 +4,7 @@ package backend
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -51,12 +52,13 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 			t.Errorf("fruit %d = %+v, want %+v", i, f, want)
 		}
 	}
+	allNotes := slices.Concat(sampleReceiptNotes, samplePalletReceiptNotes)
 	notes, err := a.ListReceiptNotes()
-	if err != nil || len(notes) != len(sampleReceiptNotes) {
-		t.Fatalf("ListReceiptNotes = %+v, %v; want %d notes", notes, err, len(sampleReceiptNotes))
+	if err != nil || len(notes) != len(allNotes) {
+		t.Fatalf("ListReceiptNotes = %+v, %v; want %d notes", notes, err, len(allNotes))
 	}
 	for i, n := range notes { // newest first
-		want := sampleReceiptNotes[len(sampleReceiptNotes)-1-i]
+		want := allNotes[len(allNotes)-1-i]
 		items, err := a.ListReceiptNoteItems(n.ID)
 		if n.Number != want.number || n.PurchasePointName != want.point || err != nil || len(items) != len(want.items) {
 			t.Errorf("note %+v with %d items (%v), want %q with %d items", n, len(items), err, want.number, len(want.items))
@@ -130,7 +132,7 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 
 // checkSampleFreezings checks that every sample pallet and freezing is
 // stored, each pallet with its fruit and on the freezing sampleFreezings
-// puts it on, and the totals per freezing.
+// puts it on, and the pallets' items and masses (checkSamplePallets).
 func checkSampleFreezings(t *testing.T, a *App) {
 	t.Helper()
 	onFreezing := map[string]int64{} // pallet number -> freezing number
@@ -155,9 +157,9 @@ func checkSampleFreezings(t *testing.T, a *App) {
 	if err != nil || len(freezings) != len(sampleFreezings) || freezings[0].Number != int64(len(sampleFreezings)) {
 		t.Fatalf("ListFreezings = %+v, %v; want %d, newest first", freezings, err, len(sampleFreezings))
 	}
-	sample := map[string]database.Pallet{}
+	sample := map[string]samplePallet{}
 	for _, p := range samplePallets {
-		sample[p.Number] = p
+		sample[p.number] = p
 	}
 	stored := 0
 	for _, f := range freezings {
@@ -165,23 +167,13 @@ func checkSampleFreezings(t *testing.T, a *App) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var gross, wantGross float64
-		crates, wantCrates := 0, 0
 		for _, p := range on {
-			if onFreezing[p.Number] != f.Number || p.FruitName != sample[p.Number].FruitName {
+			if onFreezing[p.Number] != f.Number || p.FreezingNumber != f.Number || p.FruitName != sample[p.Number].fruit {
 				t.Errorf("pallet %+v on freezing %d", p, f.Number)
 			}
-			gross += p.Gross
-			crates += p.Crates
-		}
-		for n, num := range onFreezing {
-			if num == f.Number {
-				wantGross += sample[n].Gross
-				wantCrates += sample[n].Crates
+			if p.Gross == 0 || p.Crates == 0 {
+				t.Errorf("pallet %s on freezing %d has no items (gross %.2f, crates %d)", p.Number, f.Number, p.Gross, p.Crates)
 			}
-		}
-		if math.Abs(gross-wantGross) > 0.005 || crates != wantCrates {
-			t.Errorf("freezing %d totals %.2f / %d, want %.2f / %d", f.Number, gross, crates, wantGross, wantCrates)
 		}
 		stored += len(on)
 	}
@@ -190,6 +182,54 @@ func checkSampleFreezings(t *testing.T, a *App) {
 	}
 	if next, err := a.NextFreezingNumber(); err != nil || next != int64(len(sampleFreezings))+1 {
 		t.Errorf("NextFreezingNumber = %d, %v", next, err)
+	}
+	checkSamplePallets(t, a)
+}
+
+// checkSamplePallets checks that every sample pallet has its weight and
+// number of items, all of its own fruit, that its masses are the sums of its
+// items, and that every fruit on the pallets keeps some free items.
+func checkSamplePallets(t *testing.T, a *App) {
+	t.Helper()
+	pallets, err := a.ListPallets()
+	if err != nil || len(pallets) != len(samplePallets) {
+		t.Fatalf("ListPallets = %d rows, %v; want %d", len(pallets), err, len(samplePallets))
+	}
+	sample := map[string]samplePallet{}
+	for _, p := range samplePallets {
+		sample[p.number] = p
+	}
+	fruits := map[int64]string{}
+	for _, p := range pallets {
+		want := sample[p.Number]
+		fruits[p.FruitID] = p.FruitName
+		items, err := a.ListPalletItems(p.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(items) != want.items || p.PalletWeight != want.weight || p.FruitName != want.fruit {
+			t.Errorf("pallet %+v with %d items, want %+v", p, len(items), want)
+		}
+		var net, packaging float64
+		crates := 0
+		for _, it := range items {
+			if it.FruitID != p.FruitID || it.ReceiptNoteDate > p.Date {
+				t.Errorf("pallet %s has item %+v", p.Number, it)
+			}
+			net += it.Net
+			packaging += it.PackagingMass
+			crates += it.Crates
+		}
+		if math.Abs(p.NetMass-net) > 0.005 || math.Abs(p.PackagingMass-packaging) > 0.005 || p.Crates != crates ||
+			math.Abs(p.Gross-(net+packaging+p.PalletWeight)) > 0.005 {
+			t.Errorf("pallet %s masses %.2f + %.2f + %.2f = %.2f, %d crates; want items %.2f + %.2f, %d crates",
+				p.Number, p.NetMass, p.PackagingMass, p.PalletWeight, p.Gross, p.Crates, net, packaging, crates)
+		}
+	}
+	for id, name := range fruits {
+		if notes, err := a.ListFreeReceiptNotes(id); err != nil || len(notes) == 0 {
+			t.Errorf("free receipt notes of %s = %d, %v; want some", name, len(notes), err)
+		}
 	}
 }
 
@@ -258,6 +298,55 @@ func TestSamplePalletSeedsFruits(t *testing.T) {
 	if _, err := db.SeedFreezings(ctx, sampleFreezings); err != nil {
 		t.Errorf("SeedFreezings on the fallback pallets: %v", err)
 	}
+}
+
+// A dev database seeded before pallet items existed (receipt notes,
+// pallets and freezings, but no pallet items or pallet sample notes) gets
+// the pallet notes and items on the next start.
+func TestDevSeedFillsPalletsOfAnOlderDatabase(t *testing.T) {
+	a := newTestApp(t, nil)
+	db, ctx, err := a.database()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := slices.Clone(sampleSuppliers)
+	slices.Reverse(rows)
+	must := func(_ bool, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	must(db.SeedSuppliers(ctx, rows))
+	must(db.SeedPackaging(ctx, samplePackaging))
+	must(db.SeedPurchasePoints(ctx, samplePurchasePoints))
+	fruits, err := sampleFruitSeeds(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	must(db.SeedFruits(ctx, fruits))
+	notes, err := sampleReceiptNoteSeeds(ctx, db, sampleReceiptNotes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	must(db.SeedReceiptNotes(ctx, notes))
+	pallets, err := samplePalletSeeds(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range pallets {
+		pallets[i].PalletWeight = 0 // migration 13 gave every old pallet 0
+	}
+	must(db.SeedPallets(ctx, pallets))
+	must(db.SeedFreezings(ctx, sampleFreezings))
+
+	if err := devSeed(ctx, db); err != nil {
+		t.Fatalf("devSeed on an older database: %v", err)
+	}
+	if list, err := a.ListReceiptNotes(); err != nil || len(list) != len(sampleReceiptNotes)+len(samplePalletReceiptNotes) {
+		t.Errorf("ListReceiptNotes = %d rows, %v; want the pallet notes added", len(list), err)
+	}
+	checkSampleFreezings(t, a)
 }
 
 func TestDevBuildUsesItsOwnDatabaseFolder(t *testing.T) {

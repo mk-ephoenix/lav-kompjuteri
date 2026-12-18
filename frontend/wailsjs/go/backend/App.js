@@ -6,6 +6,10 @@ export function AddFreezingPallet(arg1, arg2) {
   return window['go']['backend']['App']['AddFreezingPallet'](arg1, arg2);
 }
 
+export function AddPalletItem(arg1, arg2) {
+  return window['go']['backend']['App']['AddPalletItem'](arg1, arg2);
+}
+
 export function CreateFreezing(arg1) {
   return window['go']['backend']['App']['CreateFreezing'](arg1);
 }
@@ -20,6 +24,10 @@ export function CreateLedgerEntry(arg1) {
 
 export function CreatePackaging(arg1) {
   return window['go']['backend']['App']['CreatePackaging'](arg1);
+}
+
+export function CreatePallet(arg1) {
+  return window['go']['backend']['App']['CreatePallet'](arg1);
 }
 
 export function CreatePayment(arg1) {
@@ -62,6 +70,10 @@ export function DeletePackaging(arg1) {
   return window['go']['backend']['App']['DeletePackaging'](arg1);
 }
 
+export function DeletePallet(arg1) {
+  return window['go']['backend']['App']['DeletePallet'](arg1);
+}
+
 export function DeletePayment(arg1) {
   return window['go']['backend']['App']['DeletePayment'](arg1);
 }
@@ -102,6 +114,14 @@ export function ListFormedPallets() {
   return window['go']['backend']['App']['ListFormedPallets']();
 }
 
+export function ListFreeReceiptNoteItems(arg1, arg2) {
+  return window['go']['backend']['App']['ListFreeReceiptNoteItems'](arg1, arg2);
+}
+
+export function ListFreeReceiptNotes(arg1) {
+  return window['go']['backend']['App']['ListFreeReceiptNotes'](arg1);
+}
+
 export function ListFreezingPallets(arg1) {
   return window['go']['backend']['App']['ListFreezingPallets'](arg1);
 }
@@ -120,6 +140,14 @@ export function ListLedgerEntries(arg1) {
 
 export function ListPackaging() {
   return window['go']['backend']['App']['ListPackaging']();
+}
+
+export function ListPalletItems(arg1) {
+  return window['go']['backend']['App']['ListPalletItems'](arg1);
+}
+
+export function ListPallets() {
+  return window['go']['backend']['App']['ListPallets']();
 }
 
 export function ListPayments() {
@@ -158,6 +186,10 @@ export function NextFreezingNumber() {
   return window['go']['backend']['App']['NextFreezingNumber']();
 }
 
+export function NextPalletNumber(arg1) {
+  return window['go']['backend']['App']['NextPalletNumber'](arg1);
+}
+
 export function NextPaymentReceiptNumber() {
   return window['go']['backend']['App']['NextPaymentReceiptNumber']();
 }
@@ -176,6 +208,10 @@ export function ParseImportText(arg1) {
 
 export function RemoveFreezingPallet(arg1, arg2) {
   return window['go']['backend']['App']['RemoveFreezingPallet'](arg1, arg2);
+}
+
+export function RemovePalletItem(arg1) {
+  return window['go']['backend']['App']['RemovePalletItem'](arg1);
 }
 
 export function SetPrintPreviewOpen(arg1) {
@@ -204,6 +240,10 @@ export function UpdateLedgerEntry(arg1) {
 
 export function UpdatePackaging(arg1) {
   return window['go']['backend']['App']['UpdatePackaging'](arg1);
+}
+
+export function UpdatePallet(arg1) {
+  return window['go']['backend']['App']['UpdatePallet'](arg1);
 }
 
 export function UpdatePayment(arg1) {

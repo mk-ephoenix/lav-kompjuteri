@@ -45,7 +45,8 @@ const (
 )
 
 // PalletFrozenError is returned when a pallet that is already on a freezing
-// is added to one; FreezingNumber is that freezing's number. It wraps
+// is added to one, or changed, deleted or filled (pallets on a freezing are
+// locked); FreezingNumber is that freezing's number. It wraps
 // ErrPalletFrozen.
 type PalletFrozenError struct {
 	PalletID       int64
@@ -88,24 +89,6 @@ type Freezing struct {
 	ThawTemperature float64 `json:"thawTemperature"`
 	ThawOnPerson    string  `json:"thawOnPerson"`
 	ThawOffPerson   string  `json:"thawOffPerson"`
-}
-
-// Pallet is a formed pallet (paleta). TEMPORARY: the table belongs to the
-// future Formiranje paleta screen; only the dev seed creates pallets.
-type Pallet struct {
-	ID int64 `json:"id"`
-	// Number ("Broj paletnog lista") is unique.
-	Number string `json:"number"`
-	// Date is YYYY-MM-DD.
-	Date    string `json:"date"`
-	FruitID int64  `json:"fruitId"`
-	// FruitName ("Artikli") is read-only (joined).
-	FruitName string `json:"fruitName"`
-	// Gross ("Bruto") in kg, 2 decimals; Crates ("Gajbica").
-	Gross  float64 `json:"gross"`
-	Crates int     `json:"crates"`
-	// FreezingID is the freezing the pallet is on; 0 = none (NULL).
-	FreezingID int64 `json:"freezingId"`
 }
 
 // FreezingSeed is a sample freezing and the numbers of its pallets.
@@ -358,48 +341,6 @@ func (db *DB) DeleteFreezing(ctx context.Context, id int64) error {
 	return nil
 }
 
-const palletSelect = `SELECT p.id, p.number, p.date, p.fruit_id, f.name, p.gross, p.crates,
-	coalesce(p.freezing_id, 0)
-	FROM pallets p
-	JOIN fruits f ON f.id = p.fruit_id`
-
-func (p *Pallet) scanArgs() []any {
-	return []any{&p.ID, &p.Number, &p.Date, &p.FruitID, &p.FruitName, &p.Gross, &p.Crates, &p.FreezingID}
-}
-
-func getPallet(ctx context.Context, q querier, id int64) (Pallet, error) {
-	var p Pallet
-	err := q.QueryRowContext(ctx, palletSelect+" WHERE p.id = ?", id).Scan(p.scanArgs()...)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Pallet{}, fmt.Errorf("pallet %d: %w", id, ErrPalletNotFound)
-	}
-	if err != nil {
-		return Pallet{}, fmt.Errorf("reading pallet %d: %w", id, err)
-	}
-	return p, nil
-}
-
-func listPallets(ctx context.Context, q querier, where string, args ...any) ([]Pallet, error) {
-	rows, err := q.QueryContext(ctx, palletSelect+" "+where, args...)
-	if err != nil {
-		return nil, fmt.Errorf("listing pallets: %w", err)
-	}
-	defer rows.Close()
-
-	list := []Pallet{}
-	for rows.Next() {
-		var p Pallet
-		if err := rows.Scan(p.scanArgs()...); err != nil {
-			return nil, fmt.Errorf("scanning pallet: %w", err)
-		}
-		list = append(list, p)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("listing pallets: %w", err)
-	}
-	return list, nil
-}
-
 // ListFormedPallets returns the pallets that are on no freezing, by date,
 // then id.
 func (db *DB) ListFormedPallets(ctx context.Context) ([]Pallet, error) {
@@ -449,11 +390,7 @@ func (db *DB) movePallet(ctx context.Context, freezingID, palletID int64, add bo
 	newFreezing := sql.NullInt64{}
 	if add {
 		if p.FreezingID != 0 {
-			var number int64
-			if err := tx.QueryRowContext(ctx, "SELECT number FROM freezings WHERE id = ?", p.FreezingID).Scan(&number); err != nil {
-				return Pallet{}, fmt.Errorf("reading freezing %d: %w", p.FreezingID, err)
-			}
-			return Pallet{}, &PalletFrozenError{PalletID: palletID, FreezingNumber: number}
+			return Pallet{}, &PalletFrozenError{PalletID: palletID, FreezingNumber: p.FreezingNumber}
 		}
 		newFreezing = nullID(freezingID)
 	} else if p.FreezingID != freezingID {
@@ -471,65 +408,6 @@ func (db *DB) movePallet(ctx context.Context, freezingID, palletID int64, add bo
 		return Pallet{}, fmt.Errorf("moving pallet %d: %w", palletID, err)
 	}
 	return saved, nil
-}
-
-// validatePallet trims and rounds p and checks it; only seeding creates
-// pallets until the Formiranje paleta screen exists.
-func validatePallet(ctx context.Context, q querier, p Pallet) (Pallet, error) {
-	p.Number = strings.TrimSpace(p.Number)
-	p.Date = strings.TrimSpace(p.Date)
-	if p.Number == "" {
-		return p, fmt.Errorf("%w: number is empty", ErrInvalidPallet)
-	}
-	if !validDate(p.Date) {
-		return p, fmt.Errorf("%w: date %q is not YYYY-MM-DD", ErrInvalidPallet, p.Date)
-	}
-	if ok, err := exists(ctx, q, "SELECT 1 FROM fruits WHERE id = ?", p.FruitID); err != nil {
-		return p, fmt.Errorf("checking fruit %d: %w", p.FruitID, err)
-	} else if !ok {
-		return p, fmt.Errorf("%w: fruit %d does not exist", ErrInvalidPallet, p.FruitID)
-	}
-	if !validAmount(p.Gross) {
-		return p, fmt.Errorf("%w: gross is negative or not a number", ErrInvalidPallet)
-	}
-	if p.Crates < 0 {
-		return p, fmt.Errorf("%w: crates is negative", ErrInvalidPallet)
-	}
-	p.Gross = round2(p.Gross)
-	return p, nil
-}
-
-// SeedPallets inserts list in order, not on any freezing (FreezingID is
-// ignored), if, and only if, the pallets table is empty, in one transaction.
-// It reports whether it inserted anything.
-func (db *DB) SeedPallets(ctx context.Context, list []Pallet) (bool, error) {
-	tx, err := db.sql.BeginTx(ctx, nil)
-	if err != nil {
-		return false, fmt.Errorf("seeding pallets: %w", err)
-	}
-	defer tx.Rollback()
-
-	var n int
-	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM pallets").Scan(&n); err != nil {
-		return false, fmt.Errorf("counting pallets: %w", err)
-	}
-	if n > 0 {
-		return false, nil
-	}
-	for _, p := range list {
-		p, err := validatePallet(ctx, tx, p)
-		if err != nil {
-			return false, fmt.Errorf("seeding pallet %q: %w", p.Number, err)
-		}
-		if _, err := tx.ExecContext(ctx, "INSERT INTO pallets (number, date, fruit_id, gross, crates) VALUES (?, ?, ?, ?, ?)",
-			p.Number, p.Date, p.FruitID, p.Gross, p.Crates); err != nil {
-			return false, fmt.Errorf("seeding pallet %q: %w", p.Number, err)
-		}
-	}
-	if err := tx.Commit(); err != nil {
-		return false, fmt.Errorf("seeding pallets: %w", err)
-	}
-	return len(list) > 0, nil
 }
 
 // SeedFreezings inserts list in order, through the same checks as

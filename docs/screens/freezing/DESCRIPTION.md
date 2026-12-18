@@ -71,9 +71,9 @@ Success: `Zamrzavanje je sačuvano.`; the freezing stays in the form, so pallets
 ## Data & Rules
 
 * Tables `freezings` (one row per freezing) and `pallets` (`freezing_id` = the freezing a pallet is on; empty = formed, not frozen). A pallet is on at most one freezing.
-* **Temporary:** `pallets` belongs to the future `Formiranje paleta` screen, which will create pallets; until then only `wails dev` fills it with sample pallets.
+* `pallets` is owned by `Formiranje paleta` (`docs/screens/pallet-forming/`), which creates the pallets and fills them with receipt-note items; `Bruto` and `Gajbica` are computed from those items (net + packaging + the pallet's weight; received crates). A pallet on a freezing can't be changed or deleted there.
 * Deleting a freezing releases its pallets.
-* Sample data (`wails dev`): ~24 pallets (`SJ1`…, `MA1`…, `KU1`… — invented numbers) of several fruits over 2025–2026, with different gross weights and crate counts; 6 freezings in tunnels `1`, `2` and `3` over 2025–2026, some with pallets, one without, one with no switch-off yet, one with negative temperatures and thawing filled in; about 8 pallets not on any freezing.
+* Sample data (`wails dev`): ~24 pallets (`SJ1`…, `MA1`…, `KU1`… — invented numbers) of several fruits over 2025–2026, filled with items from the sample receipt notes, with different pallet weights; 6 freezings in tunnels `1`, `2` and `3` over 2025–2026, some with pallets, one without, one with no switch-off yet, one with negative temperatures and thawing filled in; about 8 pallets not on any freezing.
 
 ## Overrides of COMMON
 

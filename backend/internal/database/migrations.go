@@ -216,6 +216,24 @@ var migrations = []string{
 	) STRICT;
 	CREATE INDEX pallets_fruit_id ON pallets (fruit_id);
 	CREATE INDEX pallets_freezing_id ON pallets (freezing_id)`,
+
+	// 13: the Formiranje paleta screen owns pallets. A pallet gets the empty
+	// pallet's weight; its gross mass and crates are computed from its items
+	// (pallet_items), so the stored gross and crates of migration 12 are
+	// dropped (their CHECKs belong to the columns themselves, so DROP COLUMN
+	// works). A receipt note item is on at most one pallet (UNIQUE) and can't
+	// be deleted while it is on one (RESTRICT); deleting a pallet releases its
+	// items (CASCADE).
+	`ALTER TABLE pallets ADD COLUMN pallet_weight REAL NOT NULL DEFAULT 0 CHECK (pallet_weight >= 0);
+	ALTER TABLE pallets DROP COLUMN gross;
+	ALTER TABLE pallets DROP COLUMN crates;
+	CREATE TABLE pallet_items (
+		id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+		pallet_id            INTEGER NOT NULL REFERENCES pallets (id) ON DELETE CASCADE,
+		receipt_note_item_id INTEGER NOT NULL UNIQUE REFERENCES receipt_note_items (id) ON DELETE RESTRICT,
+		created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	CREATE INDEX pallet_items_pallet_id ON pallet_items (pallet_id)`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

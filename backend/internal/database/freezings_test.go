@@ -28,9 +28,9 @@ func newFreezingFixture(t *testing.T) freezingFixture {
 		t.Fatal(err)
 	}
 	if _, err := db.SeedPallets(ctx, []Pallet{
-		{Number: "MA2", Date: "2026-06-16", FruitID: fruit.ID, Gross: 450.255, Crates: 60},
+		{Number: "MA2", Date: "2026-06-16", FruitID: fruit.ID, PalletWeight: 25.255},
 		{Number: " MA10 ", Date: "2026-06-15", FruitID: fruit.ID, Gross: 300, Crates: 40, FreezingID: 99},
-		{Number: "KU1", Date: "2026-06-15", FruitID: berry.ID, Gross: 180.5, Crates: 24},
+		{Number: "KU1", Date: "2026-06-15", FruitID: berry.ID},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -169,15 +169,16 @@ func TestFreezingPallets(t *testing.T) {
 	fx := newFreezingFixture(t)
 	db := fx.db
 
-	// Formed pallets by date, then id; numbers trimmed, gross rounded, never frozen when seeded.
+	// Formed pallets by date, then id; numbers trimmed, weight rounded, stored
+	// gross and crates ignored (computed from items), never frozen when seeded.
 	formed, err := db.ListFormedPallets(ctx)
 	if err != nil || len(formed) != 3 || formed[0].Number != "MA10" || formed[1].Number != "KU1" || formed[2].Number != "MA2" {
 		t.Fatalf("ListFormedPallets = %+v, %v; want MA10, KU1, MA2", formed, err)
 	}
 	ma2 := fx.pallets["MA2"]
 	want := Pallet{ID: ma2.ID, Number: "MA2", Date: "2026-06-16", FruitID: fx.fruit.ID,
-		FruitName: "Sveza malina Vilamet", Gross: 450.26, Crates: 60}
-	if ma2 != want || fx.pallets["MA10"].FreezingID != 0 {
+		FruitName: "Sveza malina Vilamet", PalletWeight: 25.26, Gross: 25.26}
+	if ma2 != want || fx.pallets["MA10"].FreezingID != 0 || fx.pallets["MA10"].Gross != 0 {
 		t.Errorf("seeded pallet = %+v, want %+v", ma2, want)
 	}
 
@@ -196,7 +197,7 @@ func TestFreezingPallets(t *testing.T) {
 	}
 	for _, n := range []string{"MA2", "KU1"} {
 		p, err := db.AddFreezingPallet(ctx, first.ID, fx.pallets[n].ID)
-		if err != nil || p.FreezingID != first.ID || p.Number != n {
+		if err != nil || p.FreezingID != first.ID || p.FreezingNumber != first.Number || p.Number != n {
 			t.Fatalf("AddFreezingPallet(%s) = %+v, %v", n, p, err)
 		}
 	}
@@ -272,8 +273,7 @@ func TestSeedPalletsAndFreezings(t *testing.T) {
 		{"empty number", Pallet{Number: " ", Date: "2026-01-01", FruitID: fx.fruit.ID}},
 		{"bad date", Pallet{Number: "X", Date: "1.1.2026", FruitID: fx.fruit.ID}},
 		{"unknown fruit", Pallet{Number: "X", Date: "2026-01-01", FruitID: 999}},
-		{"negative gross", Pallet{Number: "X", Date: "2026-01-01", FruitID: fx.fruit.ID, Gross: -1}},
-		{"negative crates", Pallet{Number: "X", Date: "2026-01-01", FruitID: fx.fruit.ID, Crates: -1}},
+		{"negative pallet weight", Pallet{Number: "X", Date: "2026-01-01", FruitID: fx.fruit.ID, PalletWeight: -1}},
 	}
 	for _, tt := range bad {
 		t.Run(tt.name, func(t *testing.T) {

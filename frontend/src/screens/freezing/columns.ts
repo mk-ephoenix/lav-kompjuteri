@@ -3,6 +3,7 @@ import type { PrintColumn } from '../../components/ScreenChrome'
 import type { Freezing, Pallet } from '../../types/freezing'
 import { formatPrintDate } from '../../utils/formatDate'
 import { formatDecimal } from '../../utils/formatNumber'
+import { printColumns } from '../../utils/printColumns'
 
 // Grid and grid-printout columns of the Zamrzavanje screen
 // (docs/screens/freezing/DESCRIPTION.md). Dates are dd.mm.gggg.
@@ -107,10 +108,7 @@ export const FREEZING_COLUMNS: GridColumn<Freezing>[] = [
   { id: 'thawEnd', label: 'Otapanje završetak', width: 80, align: 'right', value: (f) => f.thawEnd },
 ]
 
-/** A grid's "Print..." uses its own columns. */
-export function printColumns<T>(columns: GridColumn<T>[]): PrintColumn<T>[] {
-  return columns.map((c) => ({ label: c.label, value: c.value, numeric: c.align === 'right' }))
-}
+export { printColumns }
 
 /**
  * The printed "Zamrzavanja" list. Its two "Temp." columns get distinct
