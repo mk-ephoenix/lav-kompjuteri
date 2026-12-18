@@ -1,0 +1,229 @@
+/* Ambalaža - pregled (UI preview): the five tabs' layouts. Header, buttons,
+   grids and footer are in components/ScreenChrome.css, the fields in
+   components/FormFields.css. */
+
+/* Small windows: the page scrolls both ways; only the grids give up height. */
+.packaging-balance__main {
+  padding-top: 10px;
+  overflow: auto;
+}
+
+.packaging-balance select {
+  height: 24px;
+  border: 1px solid #b8b8b8;
+  background: #fff;
+  font: 13px Arial, Helvetica, sans-serif;
+}
+
+/* ---- Pregled ambalaže / Početno stanje ---- */
+
+.packaging-balance__split-tab {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.packaging-balance__head {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+
+  & > :first-child {
+    grid-column: 2;
+  }
+
+  & .screen__status {
+    margin: 0 0 0 16px;
+  }
+}
+
+.packaging-balance__heading {
+  margin: 0 0 8px;
+  color: #b00000;
+  font: italic 700 28px/1.2 Arial, Helvetica, sans-serif;
+  text-shadow: 1px 1px 0 #5c0000;
+}
+
+.packaging-balance__split {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.packaging-balance__suppliers {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 430px;
+}
+
+.packaging-balance__arrow {
+  flex: none;
+  align-self: center;
+  color: #2aa82a;
+  font-size: 56px;
+  line-height: 1;
+  text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.35);
+}
+
+.packaging-balance__detail {
+  display: flex;
+  flex: 1 0 520px;
+  flex-direction: column;
+}
+
+/* Početno stanje: the buttons under its grid. */
+.packaging-balance__opening-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+
+/* ---- Ambalaza zbirno stanje ---- */
+
+.packaging-balance__summary {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.packaging-balance__filters {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 10px 40px;
+
+  & .screen__status {
+    margin-left: 16px;
+  }
+
+  & select {
+    width: 300px;
+  }
+}
+
+.packaging-balance__filter-gap {
+  margin-left: 40px;
+}
+
+/* ---- Izdavanje ambalaže / Prijem ambalaže ---- */
+
+.packaging-balance__movement {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.packaging-balance__document {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  width: 290px;
+  padding: 14px 14px 18px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+}
+
+.packaging-balance__document-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 14px 8px;
+  align-items: center;
+
+  & label {
+    text-align: left !important;
+  }
+}
+
+.packaging-balance-field--short .form-field__input,
+.packaging-balance-field--code .form-field__input {
+  width: 130px;
+}
+
+.packaging-balance-field--code input {
+  flex: none !important;
+  width: 70px !important;
+}
+
+/* The picked supplier, in a green framed box as in the old app. */
+.packaging-balance__supplier-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 90px;
+  padding: 8px 10px;
+  border: 1px solid #3a9a3a;
+  border-radius: 8px;
+}
+
+.packaging-balance__not-found {
+  color: #b00000;
+  font-style: italic;
+}
+
+.packaging-balance__lines {
+  display: flex;
+  flex: 1 0 460px;
+  flex-direction: column;
+  align-items: center;
+  max-width: 780px;
+}
+
+.packaging-balance__line-fields {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+
+  & select {
+    width: 200px;
+  }
+
+  & .form-field label {
+    margin-left: 40px;
+  }
+}
+
+.packaging-balance-field--quantity .form-field__input {
+  width: 90px;
+}
+
+.packaging-balance__line-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 26px;
+  margin: 14px 0;
+}
+
+.packaging-balance__document-grid {
+  align-self: stretch;
+}
+
+@media (max-width: 900px) {
+  .packaging-balance__movement,
+  .packaging-balance__split {
+    flex-direction: column;
+  }
+
+  .packaging-balance__suppliers {
+    width: auto;
+    min-height: 260px;
+  }
+
+  .packaging-balance__arrow {
+    transform: rotate(90deg);
+  }
+}

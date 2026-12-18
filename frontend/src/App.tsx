@@ -8,6 +8,7 @@ import { ColdStorageLogScreen } from './screens/ColdStorageLogScreen'
 import { FreezingScreen } from './screens/FreezingScreen'
 import { FruitScreen } from './screens/FruitScreen'
 import { HomeScreen } from './screens/HomeScreen'
+import { PackagingBalanceScreen } from './screens/PackagingBalanceScreen'
 import { PackagingScreen } from './screens/PackagingScreen'
 import { PalletFormingScreen } from './screens/PalletFormingScreen'
 import { PayoutsScreen } from './screens/PayoutsScreen'
@@ -23,7 +24,7 @@ import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 import { VehicleLeaseContractScreen } from './screens/VehicleLeaseContractScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes', 'packaging-balance'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -62,6 +63,7 @@ function App() {
   if (route === 'vehicle-lease-contract') return <VehicleLeaseContractScreen onBack={() => navigate('')} />
   if (route === 'purchase-contract') return <PurchaseContractScreen onBack={() => navigate('')} />
   if (route === 'taxes') return <TaxesScreen onBack={() => navigate('')} />
+  if (route === 'packaging-balance') return <PackagingBalanceScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
