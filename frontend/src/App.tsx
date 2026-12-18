@@ -13,12 +13,13 @@ import { PalletFormingScreen } from './screens/PalletFormingScreen'
 import { PayoutsScreen } from './screens/PayoutsScreen'
 import { PurchasePointScreen } from './screens/PurchasePointScreen'
 import { ReceiptNoteScreen } from './screens/ReceiptNoteScreen'
+import { ReindexDatabaseScreen } from './screens/ReindexDatabaseScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { SuppliersScreen } from './screens/SuppliersScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -52,6 +53,7 @@ function App() {
   if (route === 'accounting-export') return <AccountingExportScreen onBack={() => navigate('')} />
   if (route === 'about') return <AboutScreen onBack={() => navigate('')} />
   if (route === 'audit') return <AuditScreen onBack={() => navigate('')} />
+  if (route === 'reindex-database') return <ReindexDatabaseScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />

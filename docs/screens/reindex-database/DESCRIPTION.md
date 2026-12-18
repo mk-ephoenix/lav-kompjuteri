@@ -1,60 +1,38 @@
 # Reindex Database Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/ReindexDatabaseScreen.tsx`, with the gauge from `screens/audit/Gauge.tsx`. Screenshots: the old window `Otkup_servis_Reindeks` (`…184745`) and the message after a run (`…184819`, `OPTIMIZACIJA ZAVRŠENA !`). The video next to them was not reviewed (TODO).
+
 ## Identity
 
-* Id / route: `reindex-database` / `#/reindex-database`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Reindeks baza`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `reindex-database` / `#/reindex-database`. Opened by the menu item `Ostalo` → `Reindeks baza`.
+* Header icon: 🛠️. Title: `Reindeksiranje baze`.
+* Toolbar: `Nazad`.
 
-## Form Panel
+## Content
 
-* `TODO` – type, max length, required or not.
+One centered column, 560 px:
 
-## Action Buttons
-
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
-
-## Grid
-
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
-
-## Generated Documents & Printouts
-
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* Left: a round gauge `0` – `100` (overall progress). Right: `Reindeksiraj bazu` (♻️) – reindexes the database. When done the old app shows `OPTIMIZACIJA ZAVRŠENA !` (OK).
+* `Tabela` with a progress bar (green) for the table being processed.
+* The status line, centered.
+* Below a rule:
+  * `TRS fajl` – text field with the grey italic hint `Putanja do baze podataka gde se nalazi oštećeni (*.TRS) fajl`, max 260, and a 🔍 button to choose the file.
+  * `Prekini transakciju` and `Oslobodi slogove transakciju` (🔄), centered.
+* Preview: `Reindeksiraj bazu` runs the gauge and the `Tabela` bar together from 0 to 100 (about 2.5 s; straight to 100 when Windows has animations turned off; the button is disabled meanwhile; clicking again starts from 0), then shows `Još nije urađeno.`; the path can be typed; the other buttons, 🔍 included, show `Još nije urađeno.` at once.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* The `TRS fajl` part stays (the user's decision): its 🔍 opens the Windows file dialog to choose the file (a Go binding with Wails' open-file dialog, like `OpenImportFile`). TODO: what `Prekini transakciju` and `Oslobodi slogove transakciju` do is unknown; the new app uses SQLite (WAL), where "reindex" would be `REINDEX` + `VACUUM` / `PRAGMA integrity_check`. Find out before implementing.
+* TODO: whether the app must be otherwise idle while it runs (other screens closed).
 
 ## Overrides of COMMON
 
-None.
+* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): service buttons only.
 
 ## Differences from the Old App
 
-* TODO
+* The old window has a blue title strip with only the title and a back arrow; the new screen uses the common header with the company label and `Nazad`.
