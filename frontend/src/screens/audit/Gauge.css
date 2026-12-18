@@ -1,0 +1,32 @@
+.gauge {
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+}
+
+.gauge__tick {
+  stroke: #e8eef6;
+  stroke-width: 0.8;
+}
+
+.gauge__tick--major {
+  stroke-width: 1.6;
+}
+
+.gauge__number {
+  fill: #f2f6fb;
+  font: 9px 'Segoe UI', system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.gauge__needle {
+  stroke: #d42020;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.gauge__hub {
+  fill: #e6e6e6;
+  stroke: #b0b0b0;
+}

@@ -1,0 +1,44 @@
+/* Revizija: the gauge and one button, centered. Header and footer are in
+   components/ScreenChrome.css. */
+
+.audit__main {
+  align-items: center;
+  gap: 40px;
+  padding-top: 40px;
+  overflow: auto;
+
+  & > * {
+    flex: none;
+  }
+
+  & .screen__status {
+    min-height: 20px;
+    margin-top: -24px;
+  }
+}
+
+/* A plain raised button, as in the old window. */
+.audit__run {
+  min-width: 160px;
+  padding: 6px 24px;
+  border: 1px solid #6a6a6a;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #fff, #dedede);
+  font: 700 15px 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: linear-gradient(to bottom, #fff, #eaeaea);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+
+  /* While the progress runs. */
+  &:disabled {
+    background: linear-gradient(to bottom, #fff, #dedede);
+    color: #8a8a8a;
+    cursor: default;
+  }
+}

@@ -3,6 +3,7 @@ import { navigate, useHashRoute } from './hooks/useHashRoute'
 import { useReportPrintPreview } from './hooks/useReportPrintPreview'
 import { AboutScreen } from './screens/AboutScreen'
 import { AccountingExportScreen } from './screens/AccountingExportScreen'
+import { AuditScreen } from './screens/AuditScreen'
 import { ColdStorageLogScreen } from './screens/ColdStorageLogScreen'
 import { FreezingScreen } from './screens/FreezingScreen'
 import { FruitScreen } from './screens/FruitScreen'
@@ -17,7 +18,7 @@ import { SuppliersScreen } from './screens/SuppliersScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -50,6 +51,7 @@ function App() {
   if (route === 'cold-storage-log') return <ColdStorageLogScreen onBack={() => navigate('')} />
   if (route === 'accounting-export') return <AccountingExportScreen onBack={() => navigate('')} />
   if (route === 'about') return <AboutScreen onBack={() => navigate('')} />
+  if (route === 'audit') return <AuditScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
