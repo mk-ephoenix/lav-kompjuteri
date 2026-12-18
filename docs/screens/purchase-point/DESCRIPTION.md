@@ -2,7 +2,7 @@
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
-This file describes the screen **as it is built now** (`frontend/src/pages/PurchasePointScreen.tsx`). The screenshots next to it show the old app; differences are listed at the end.
+This file describes the screen **as it is built now** (`frontend/src/screens/PurchasePointScreen.tsx`). The screenshots next to it show the old app; differences are listed at the end.
 
 ## Identity
 

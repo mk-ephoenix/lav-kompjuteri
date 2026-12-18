@@ -1,0 +1,266 @@
+/* Isplate: tabs, the Unos form panel, the bars above the list grids and the
+   printed reports. Header, buttons, grids, footer and printing are in
+   components/ScreenChrome.css, the fields in components/FormFields.css. */
+
+/* Small windows: the page scrolls; only the grid gives up height. */
+.payouts__main {
+  padding-top: 12px;
+  overflow: auto;
+
+  & > :not(.screen__grid) {
+    flex: none;
+  }
+}
+
+/* ---- Unos: fields left, Tip isplate in the middle, the supplier box right ---- */
+
+.payouts__panel {
+  display: grid;
+  grid-template-columns: auto 230px auto 240px;
+  grid-template-rows: repeat(6, auto);
+  gap: 6px 8px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px 30px 16px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & .form-field label {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  & .form-field__input {
+    grid-column: 2;
+  }
+
+}
+
+.payouts-field--code input {
+  flex: none !important;
+  width: 70px !important;
+}
+
+.payouts-field--amount input {
+  flex: none !important;
+  width: 110px !important;
+}
+
+.payouts-field--receipt input {
+  flex: none !important;
+  width: 170px !important;
+}
+
+/* Napomena reaches under Tip isplate. */
+.payouts-field--note .form-field__input {
+  grid-column: 2 / span 2;
+}
+
+.payouts__kind {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  grid-column: 3;
+  grid-row: 1 / span 5;
+  align-self: start;
+  margin: 0 8px;
+  padding: 2px 16px 8px 10px;
+  border: 1px solid #9a9a9a;
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  & input {
+    margin: 0;
+  }
+}
+
+/* The picked supplier, framed in green as in the old app. */
+.payouts__supplier {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  grid-column: 4;
+  grid-row: 1 / span 6;
+  align-self: stretch;
+  min-height: 140px;
+  padding: 8px 12px;
+  border: 1px solid #4f9a33;
+  border-radius: 6px;
+  text-align: center;
+
+  & p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.payouts__supplier-name {
+  color: #1a3fb0;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* COMMON, "Lookup": an unknown code (or a load error) is red italic. */
+.payouts__note {
+  color: #b00020;
+  font-style: italic;
+}
+
+.payouts__retry {
+  font: inherit;
+  font-style: normal;
+  cursor: pointer;
+}
+
+/* Novi / Snimi / Briši / Uvoz isplata centered, the message on the right. */
+.payouts .screen__actions {
+  grid-template-columns: 1fr repeat(4, auto) 1fr;
+}
+
+/* ---- Bars above the list grids ---- */
+
+.payouts__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 28px;
+  margin-bottom: 8px;
+
+  & input {
+    height: 24px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+
+  & .screen__status {
+    margin-left: 6px;
+  }
+}
+
+.payouts__bar-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.payouts__code {
+  width: 70px;
+  text-align: right;
+}
+
+
+.payouts__bar-name {
+  margin-left: 24px;
+  color: #1a3fb0;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 700;
+
+  & .payouts__note {
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+
+/* Briši at the right end, above the grid. */
+.payouts__bar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+
+  & .screen__action {
+    width: auto;
+    padding: 2px 10px;
+    flex-direction: row;
+  }
+
+  & .screen__action-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 900px) {
+  .payouts__panel {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: none;
+    width: 100%;
+    padding: 10px 12px 14px;
+  }
+
+  .payouts-field--note .form-field__input {
+    grid-column: 2;
+  }
+
+  .payouts__kind,
+  .payouts__supplier {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin: 0;
+  }
+
+  .payouts__supplier {
+    min-height: 90px;
+  }
+}
+
+/* ---- Printed reports (screens/payouts/reports.tsx) ---- */
+
+.payout-report__supplier {
+  min-width: 240px;
+  padding: 6px 14px;
+  border: 1px solid #000;
+  border-radius: 10px;
+  font-size: 11px;
+
+  & p {
+    margin: 0 0 2px;
+  }
+}
+
+.payout-report__supplier-name {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.payout-report__sums {
+  width: 88%;
+  margin: 24px auto 0;
+
+  & div {
+    display: grid;
+    grid-template-columns: 200px 120px;
+    margin-bottom: 6px;
+  }
+
+  & dt {
+    font-style: italic;
+  }
+
+  & dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+}

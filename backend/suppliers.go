@@ -21,7 +21,7 @@ func supplierError(err error, s database.Supplier, code, failed string) error {
 	case errors.Is(err, database.ErrNotFound):
 		return fmt.Errorf("Dobavljač sa šifrom %s ne postoji.", code)
 	case errors.Is(err, database.ErrInUse):
-		return errors.New("Dobavljač ima prijemne listove i ne može se obrisati.")
+		return errors.New("Dobavljač ima prijemne listove ili isplate i ne može se obrisati.")
 	case errors.Is(err, database.ErrCodeEmpty):
 		return errors.New("Unesite šifru dobavljača.")
 	case errors.Is(err, database.ErrCodeNotDigits):

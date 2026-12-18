@@ -166,7 +166,7 @@ func TestReceiptNoteErrorMessages(t *testing.T) {
 		{"balance no supplier", func() error { _, err := a.GetSupplierBalance(" "); return err }, "Izaberite dobavljača."},
 		{"balance unknown supplier", func() error { _, err := a.GetSupplierBalance("999"); return err }, "Dobavljač sa šifrom 999 ne postoji."},
 
-		{"supplier in use", func() error { return a.DeleteSupplier("100") }, "Dobavljač ima prijemne listove i ne može se obrisati."},
+		{"supplier in use", func() error { return a.DeleteSupplier("100") }, "Dobavljač ima prijemne listove ili isplate i ne može se obrisati."},
 		{"packaging in use", func() error { return a.DeletePackaging(item.PackagingID) }, "Ambalaža se koristi na prijemnim listovima i ne može se obrisati."},
 		{"purchase point in use", func() error { return a.DeletePurchasePoint(note.PurchasePointID) }, "Otkupno mesto ima prijemne listove i ne može se obrisati."},
 	}

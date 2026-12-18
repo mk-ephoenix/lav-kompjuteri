@@ -10,6 +10,10 @@ export function CreatePackaging(arg1) {
   return window['go']['backend']['App']['CreatePackaging'](arg1);
 }
 
+export function CreatePayment(arg1) {
+  return window['go']['backend']['App']['CreatePayment'](arg1);
+}
+
 export function CreatePurchasePoint(arg1) {
   return window['go']['backend']['App']['CreatePurchasePoint'](arg1);
 }
@@ -36,6 +40,10 @@ export function DeleteFruit(arg1) {
 
 export function DeletePackaging(arg1) {
   return window['go']['backend']['App']['DeletePackaging'](arg1);
+}
+
+export function DeletePayment(arg1) {
+  return window['go']['backend']['App']['DeletePayment'](arg1);
 }
 
 export function DeletePurchasePoint(arg1) {
@@ -66,12 +74,28 @@ export function GetSupplierBalance(arg1) {
   return window['go']['backend']['App']['GetSupplierBalance'](arg1);
 }
 
+export function ImportPayments(arg1) {
+  return window['go']['backend']['App']['ImportPayments'](arg1);
+}
+
 export function ListFruits() {
   return window['go']['backend']['App']['ListFruits']();
 }
 
 export function ListPackaging() {
   return window['go']['backend']['App']['ListPackaging']();
+}
+
+export function ListPayments() {
+  return window['go']['backend']['App']['ListPayments']();
+}
+
+export function ListPaymentsByDate(arg1) {
+  return window['go']['backend']['App']['ListPaymentsByDate'](arg1);
+}
+
+export function ListPaymentsBySupplier(arg1) {
+  return window['go']['backend']['App']['ListPaymentsBySupplier'](arg1);
 }
 
 export function ListPurchasePoints() {
@@ -94,8 +118,20 @@ export function ListSuppliers() {
   return window['go']['backend']['App']['ListSuppliers']();
 }
 
+export function NextPaymentReceiptNumber() {
+  return window['go']['backend']['App']['NextPaymentReceiptNumber']();
+}
+
 export function NextReceiptNoteNumber() {
   return window['go']['backend']['App']['NextReceiptNoteNumber']();
+}
+
+export function OpenImportFile() {
+  return window['go']['backend']['App']['OpenImportFile']();
+}
+
+export function ParseImportText(arg1) {
+  return window['go']['backend']['App']['ParseImportText'](arg1);
 }
 
 export function SetPrintPreviewOpen(arg1) {
@@ -116,6 +152,10 @@ export function UpdateFruit(arg1) {
 
 export function UpdatePackaging(arg1) {
   return window['go']['backend']['App']['UpdatePackaging'](arg1);
+}
+
+export function UpdatePayment(arg1) {
+  return window['go']['backend']['App']['UpdatePayment'](arg1);
 }
 
 export function UpdatePurchasePoint(arg1) {

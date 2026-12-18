@@ -47,7 +47,7 @@ func seedSampleData(ctx context.Context, db *database.DB) error {
 	if _, err := db.SeedReceiptNotes(ctx, notes); err != nil {
 		return err
 	}
-	_, err = db.SeedSupplierPayments(ctx, sampleSupplierPayments)
+	_, err = db.SeedPayments(ctx, samplePayments)
 	return err
 }
 
@@ -221,12 +221,48 @@ var sampleReceiptNotes = []sampleNote{
 	}},
 }
 
-// sampleSupplierPayments stands in for the Isplate screen (TEMPORARY).
-var sampleSupplierPayments = []database.SupplierPayment{
-	{SupplierCode: "300084", Date: "2021-06-20", Kind: database.PaymentFinancial, Amount: 50000},
-	{SupplierCode: "300084", Date: "2021-06-25", Kind: database.PaymentGoods, Amount: 3500},
-	{SupplierCode: "300083", Date: "2021-06-22", Kind: database.PaymentFinancial, Amount: 40000},
-	{SupplierCode: "30099", Date: "2021-06-25", Kind: database.PaymentFinancial, Amount: 150000},
+// samplePayments are invented payouts (Isplate) to suppliers that have
+// receipt notes, in the order they were entered, with receipt numbers 1, 2,
+// ...: all four kinds, a few in 2024 and 2025 for the year filter, several on
+// the same day (2026-12-18 has six) so the daily list has something to show.
+var samplePayments = []database.Payment{
+	{Date: "2024-06-14", SupplierCode: "300084", Kind: database.PaymentKindTransfer, Amount: 80000, ReceiptNumber: "1", BankAccount: "160-0000000111111-01"},
+	{Date: "2024-07-02", SupplierCode: "30099", Kind: database.PaymentKindCash, Amount: 25000, ReceiptNumber: "2"},
+	{Date: "2024-07-19", SupplierCode: "300083", Kind: database.PaymentKindGoods, Amount: 6000, ReceiptNumber: "3", Note: "đubrivo"},
+	{Date: "2024-09-10", SupplierCode: "300074", Kind: database.PaymentKindTransfer, Amount: 110000, ReceiptNumber: "4", BankAccount: "160-0000000123456-11"},
+	{Date: "2024-11-25", SupplierCode: "8005", Kind: database.PaymentKindPriceDifference, Amount: 1800, ReceiptNumber: "5", Note: "razlika u ceni, višnja"},
+	{Date: "2025-05-30", SupplierCode: "300082", Kind: database.PaymentKindCash, Amount: 15000, ReceiptNumber: "6", Note: "avans"},
+	{Date: "2025-06-20", SupplierCode: "300084", Kind: database.PaymentKindTransfer, Amount: 130000, ReceiptNumber: "7", BankAccount: "160-0000000111111-01"},
+	{Date: "2025-07-08", SupplierCode: "300080", Kind: database.PaymentKindGoods, Amount: 9200, ReceiptNumber: "8", Note: "ambalaža"},
+	{Date: "2025-07-08", SupplierCode: "30099", Kind: database.PaymentKindTransfer, Amount: 75000, ReceiptNumber: "9", BankAccount: "170-0000000234567-22"},
+	{Date: "2025-08-14", SupplierCode: "300076", Kind: database.PaymentKindCash, Amount: 20000, ReceiptNumber: "10"},
+	{Date: "2025-10-03", SupplierCode: "300081", Kind: database.PaymentKindPriceDifference, Amount: 3100, ReceiptNumber: "11"},
+	{Date: "2025-12-22", SupplierCode: "300083", Kind: database.PaymentKindTransfer, Amount: 55000, ReceiptNumber: "12"},
+	{Date: "2026-11-05", SupplierCode: "300084", Kind: database.PaymentKindTransfer, Amount: 150000, ReceiptNumber: "13", BankAccount: "160-0000000111111-01"},
+	{Date: "2026-11-05", SupplierCode: "30099", Kind: database.PaymentKindTransfer, Amount: 120000, ReceiptNumber: "14", BankAccount: "170-0000000234567-22"},
+	{Date: "2026-11-12", SupplierCode: "300083", Kind: database.PaymentKindCash, Amount: 20000, ReceiptNumber: "15"},
+	{Date: "2026-11-12", SupplierCode: "300082", Kind: database.PaymentKindGoods, Amount: 8500, ReceiptNumber: "16", Note: "đubrivo"},
+	{Date: "2026-11-20", SupplierCode: "8005", Kind: database.PaymentKindTransfer, Amount: 30000, ReceiptNumber: "17", BankAccount: "200-0000000345678-33"},
+	{Date: "2026-11-20", SupplierCode: "300074", Kind: database.PaymentKindTransfer, Amount: 90000, ReceiptNumber: "18", BankAccount: "160-0000000123456-11"},
+	{Date: "2026-11-27", SupplierCode: "300081", Kind: database.PaymentKindCash, Amount: 10000, ReceiptNumber: "19", Note: "avans"},
+	{Date: "2026-12-01", SupplierCode: "300084", Kind: database.PaymentKindGoods, Amount: 3500, ReceiptNumber: "20", Note: "ambalaža"},
+	{Date: "2026-12-01", SupplierCode: "300080", Kind: database.PaymentKindTransfer, Amount: 40000, ReceiptNumber: "21"},
+	{Date: "2026-12-04", SupplierCode: "300083", Kind: database.PaymentKindTransfer, Amount: 45000, ReceiptNumber: "22"},
+	{Date: "2026-12-04", SupplierCode: "300076", Kind: database.PaymentKindCash, Amount: 12000, ReceiptNumber: "23"},
+	{Date: "2026-12-08", SupplierCode: "300084", Kind: database.PaymentKindPriceDifference, Amount: 2400.5, ReceiptNumber: "24", Note: "korekcija cene maline"},
+	{Date: "2026-12-08", SupplierCode: "30099", Kind: database.PaymentKindGoods, Amount: 15000, ReceiptNumber: "25", Note: "folija"},
+	{Date: "2026-12-11", SupplierCode: "300082", Kind: database.PaymentKindTransfer, Amount: 30000, ReceiptNumber: "26"},
+	{Date: "2026-12-11", SupplierCode: "300074", Kind: database.PaymentKindPriceDifference, Amount: 5600, ReceiptNumber: "27", Note: "razlika u ceni, kupina"},
+	{Date: "2026-12-15", SupplierCode: "300080", Kind: database.PaymentKindCash, Amount: 15000, ReceiptNumber: "28"},
+	{Date: "2026-12-15", SupplierCode: "300084", Kind: database.PaymentKindTransfer, Amount: 100000, ReceiptNumber: "29", BankAccount: "160-0000000111111-01"},
+	{Date: "2026-12-17", SupplierCode: "8005", Kind: database.PaymentKindCash, Amount: 8000, ReceiptNumber: "30"},
+	{Date: "2026-12-17", SupplierCode: "300081", Kind: database.PaymentKindGoods, Amount: 4200, ReceiptNumber: "31", Note: "sadnice"},
+	{Date: "2026-12-18", SupplierCode: "300084", Kind: database.PaymentKindCash, Amount: 50000, ReceiptNumber: "32"},
+	{Date: "2026-12-18", SupplierCode: "300083", Kind: database.PaymentKindGoods, Amount: 6300.75, ReceiptNumber: "33", Note: "zaštitna sredstva"},
+	{Date: "2026-12-18", SupplierCode: "30099", Kind: database.PaymentKindTransfer, Amount: 60000, ReceiptNumber: "34", BankAccount: "170-0000000234567-22", Note: "druga rata"},
+	{Date: "2026-12-18", SupplierCode: "300076", Kind: database.PaymentKindPriceDifference, Amount: 1250, ReceiptNumber: "35"},
+	{Date: "2026-12-18", SupplierCode: "300082", Kind: database.PaymentKindCash, Amount: 9000, ReceiptNumber: "36"},
+	{Date: "2026-12-18", SupplierCode: "300074", Kind: database.PaymentKindTransfer, Amount: 50000, ReceiptNumber: "37", BankAccount: "160-0000000123456-11"},
 }
 
 // sampleReceiptNoteSeeds turns sampleReceiptNotes into seeds, looking up the

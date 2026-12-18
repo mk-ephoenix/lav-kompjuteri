@@ -43,6 +43,10 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * Bottom-left: `Copyright R-Soft`. Bottom-right: `Version 2.3.94.1`.
 * The version is one fixed value shared by all screens (`utils/appInfo.ts`). TODO: take it from the running app's version.
 
+## Tabs
+
+* A screen with several parts has tabs under the header, as in the old app: grey tabs, the active one green; the first one opens with the screen. Each tab keeps its own status message. Built with `components/ScreenTabs`. A description lists its tabs and which opens first.
+
 ## Form Panel
 
 * A rounded light panel with the record's fields: label left of each input.
@@ -50,13 +54,14 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * Every text input has a maximum length (given per field in the description) and no browser autocomplete.
 * Spaces at the start and end of text fields are removed when saving.
 * Below 900 px window width the panel stacks into one column.
+* **Dates:** every date field in the app is `components/DateField.tsx` (never a bare `<input type="date">`). It works like the browser's date field, in three parts `dd.mm.gggg`, plus a `📅` button (tooltip `Kalendar`) for the calendar. Clicking selects the part under the pointer (focus starts on the day); digits overwrite the selected part and jump on when it is full (two digits, or a day 4–9 / month 2–9 after one), so `17122026` fills `17.12.2026`; the year takes four digits. `.` `/` `-` or → go to the next part, ← back; ↑ / ↓ change the part; Backspace / Delete empty it (Backspace on an empty part goes back). A pasted `17.12.2026`, `17122026` or `2026-12-17` fills all parts. The browser's own date input is only used for the calendar, because in WebView2 typing into it lost digits (the year's first digit overwrote the month).
 * A checkbox sits in a thin framed box. Fields come from `components/FormFields.tsx` (`TextField`, `CheckField`, `LookupButton`); numbers are right-aligned.
 * **Compact:** the panel is as wide as its fields need (long text fields such as `Naziv` get a sensible fixed width, not the whole window) and centered above the grid; the action buttons are centered under it.
 * **Centered column** (when the description asks for it, e.g. `Layout: centered column, 740 px`): the action buttons, the filter bar and the grid sit in one centered column of that width (narrower in a narrower window), with the compact form panel centered above, for screens with a small table. The grid's fill column stretches to the column's width.
 
 ## Filter Bar
 
-* Some screens have radio buttons in a framed bar between the action buttons and the grid, as wide as its options (about 32 px between them) and centered above the grid (e.g. `Sve` / `Gajbe` / `Ambalaža zamrznute robe`). The first option shows everything and is selected at start; the others show the rows matching a yes/no field. The description lists the options and their rules.
+* Some screens have radio buttons in a framed bar above the grid (below the action buttons, if the screen has them), as wide as its options (about 32 px between them) and centered above the grid (e.g. `Sve` / `Gajbe` / `Ambalaža zamrznute robe`). The first option shows everything and is selected at start; the others show the rows matching a yes/no field, or a value picked in a control next to the option (e.g. a year dropdown after `Isplate u godini:`; picking a value selects that option). The description lists the options and their rules.
 * They decide which rows the grid shows and what `Štampaj` prints (see Printing). Column searches combine with them.
 * Code: `FilterBar` (`components/FilterBar.tsx`).
 
@@ -83,6 +88,7 @@ Every table on a module screen is a `DataGrid` (`components/DataGrid.tsx`), neve
 Look: thin frame, green gradient header row, white / light yellow striped rows, the selected row in grey-pink.
 
 * **Main and detail grids:** a grid whose rows belong to a record chosen first somewhere else on the screen (the items of the note selected in another grid, or of the open record) is a *detail* grid: its header row is **red** instead of green (`DataGrid` prop `detail`), as in the old app, so the main table stands out. Everything else is the same. A description names its detail grids.
+* **Totals row:** a grid can have a fixed row under its rows (`DataGrid` prop `totals`), e.g. `UKUPNO` in the first columns and the sum of `Iznos` under that column, as in the old app. It sums the rows shown after the column searches, keeps the column widths, follows sideways scrolling and doesn't scroll with the rows. A description names its totals.
 
 * **Columns** have fixed widths, given per column in the description. A column described as "fills" has no fixed width and takes the leftover width, so there is no empty space after the last column.
 * **Header labels** are centered and wrap onto a second line at spaces when they don't fit (a third line would be cut off).

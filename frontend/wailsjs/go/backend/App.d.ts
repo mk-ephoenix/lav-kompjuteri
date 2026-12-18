@@ -7,6 +7,8 @@ export function CreateFruit(arg1:database.Fruit):Promise<database.Fruit>;
 
 export function CreatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 
+export function CreatePayment(arg1:database.Payment):Promise<database.Payment>;
+
 export function CreatePurchasePoint(arg1:database.PurchasePoint):Promise<database.PurchasePoint>;
 
 export function CreateReceiptNote(arg1:database.ReceiptNote):Promise<database.ReceiptNote>;
@@ -20,6 +22,8 @@ export function DailyReceiptReport(arg1:string):Promise<Array<database.DailyRece
 export function DeleteFruit(arg1:number):Promise<void>;
 
 export function DeletePackaging(arg1:number):Promise<void>;
+
+export function DeletePayment(arg1:number):Promise<void>;
 
 export function DeletePurchasePoint(arg1:number):Promise<void>;
 
@@ -35,9 +39,17 @@ export function GetSetting(arg1:string):Promise<database.Setting>;
 
 export function GetSupplierBalance(arg1:string):Promise<database.SupplierBalance>;
 
+export function ImportPayments(arg1:Array<database.Payment>):Promise<number>;
+
 export function ListFruits():Promise<Array<database.Fruit>>;
 
 export function ListPackaging():Promise<Array<database.Packaging>>;
+
+export function ListPayments():Promise<Array<database.Payment>>;
+
+export function ListPaymentsByDate(arg1:string):Promise<Array<database.Payment>>;
+
+export function ListPaymentsBySupplier(arg1:string):Promise<Array<database.Payment>>;
 
 export function ListPurchasePoints():Promise<Array<database.PurchasePoint>>;
 
@@ -49,7 +61,13 @@ export function ListSettings():Promise<Array<database.Setting>>;
 
 export function ListSuppliers():Promise<Array<database.Supplier>>;
 
+export function NextPaymentReceiptNumber():Promise<string>;
+
 export function NextReceiptNoteNumber():Promise<string>;
+
+export function OpenImportFile():Promise<backend.ImportTable>;
+
+export function ParseImportText(arg1:string):Promise<Array<any>>;
 
 export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
 
@@ -60,6 +78,8 @@ export function Status():Promise<backend.Status>;
 export function UpdateFruit(arg1:database.Fruit):Promise<database.Fruit>;
 
 export function UpdatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
+
+export function UpdatePayment(arg1:database.Payment):Promise<database.Payment>;
 
 export function UpdatePurchasePoint(arg1:database.PurchasePoint):Promise<database.PurchasePoint>;
 

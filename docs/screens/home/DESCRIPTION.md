@@ -2,7 +2,7 @@
 
 Not a module screen: of [COMMON.md](../COMMON.md) only *Navigation* applies; everything else is described here.
 
-This file describes the screen **as it is built now** (`frontend/src/pages/HomeScreen.tsx`), detailed enough to build it again from scratch. The screenshots next to it show the old app; every place where the new screen differs from them is listed under [Differences from the Old App](#differences-from-the-old-app). Open questions are marked `TODO`.
+This file describes the screen **as it is built now** (`frontend/src/screens/HomeScreen.tsx`), detailed enough to build it again from scratch. The screenshots next to it show the old app; every place where the new screen differs from them is listed under [Differences from the Old App](#differences-from-the-old-app). Open questions are marked `TODO`.
 
 ## Navigation
 

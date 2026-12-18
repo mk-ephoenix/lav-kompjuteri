@@ -11,7 +11,7 @@ Screen specs live in `docs/screens/<name>/DESCRIPTION.md` (see `suppliers/` and 
 
 - Take the screen name from the request. It may be Serbian (the menu/tile label, e.g. `Voće`, `Prijemni list`).
 - Folder name: **English**, lowercase, words joined with `-` (e.g. `Voće` → `fruit`, `Porezi` → `taxes`, `Prijemni list` → `receipt-note`, `Ambalaža` → `packaging`).
-- Reuse the English id the home screen already uses for that tile/menu item when there is one: look it up in `MENUS`, `LEFT_ACTIONS` and `RIGHT_ACTIONS` in `frontend/src/pages/HomeScreen.tsx`. That keeps folder, route and menu id the same.
+- Reuse the English id the home screen already uses for that tile/menu item when there is one: look it up in `MENUS`, `LEFT_ACTIONS` and `RIGHT_ACTIONS` in `frontend/src/screens/HomeScreen.tsx`. That keeps folder, route and menu id the same.
 - If `docs/screens/<name>/` already exists, stop and tell the user. Never overwrite a spec.
 
 ## 2. Create DESCRIPTION.md
