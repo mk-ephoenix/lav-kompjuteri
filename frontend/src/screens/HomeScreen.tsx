@@ -102,7 +102,7 @@ const RIGHT_ACTIONS: HomeAction[] = [
   { id: 'dispatch-note', label: 'Otpremnica (Lista utovara)', icon: <ForkliftIcon /> },
   { id: 'cold-storage-log', label: 'Dnevna evidencija rada hladnjače', icon: '📄' },
   { id: 'traceability', label: 'Sledljivost', icon: <ArrowBallIcon /> },
-  { id: 'accounting-export', label: 'Prenos u knjigov.', icon: '📚' },
+  { id: 'accounting-export', label: 'Prenos u knjigovodstvo', icon: '📚' },
 ]
 
 const SHOWCASE_PICTURES = ['📋', '🍓', '🍎', '🍒', '🫐']

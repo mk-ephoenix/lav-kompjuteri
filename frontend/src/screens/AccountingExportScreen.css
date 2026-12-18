@@ -1,0 +1,56 @@
+/* Prenos u knjigovodstvo: one bar (dates, filter, Prikaži / Prenesi) above
+   a full-width grid. Header, grid, footer are in components/ScreenChrome.css. */
+
+.accounting-export__main {
+  overflow: auto;
+
+  & > :not(.screen__grid) {
+    flex: none;
+  }
+}
+
+.accounting-export__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 36px;
+}
+
+.accounting-export__dates {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  gap: 6px 8px;
+  align-items: center;
+
+  & label:nth-of-type(2) {
+    margin-left: 40px;
+  }
+}
+
+/* In the bar the filter is not centered on its own row. */
+.accounting-export__filter.filter-bar {
+  margin: 0;
+}
+
+.accounting-export__buttons {
+  display: flex;
+  gap: 24px;
+}
+
+.accounting-export__status {
+  display: flex;
+  justify-content: center;
+  min-height: 22px;
+  margin: 4px 0;
+}
+
+@media (max-width: 900px) {
+  .accounting-export__dates {
+    grid-template-columns: auto auto;
+
+    & label:nth-of-type(2) {
+      margin-left: 0;
+    }
+  }
+}
