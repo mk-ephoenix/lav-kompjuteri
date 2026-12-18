@@ -1,0 +1,204 @@
+/* Radni nalog (UI preview): the order panel, the item tabs with their panels
+   and grids, and the list tab. Header, buttons, grids, footer and fields are in
+   components/ScreenChrome.css, ScreenTabs.css, DataGrid.css and FormFields.css. */
+
+/* Small windows: the page scrolls both ways; only the grids give up height. */
+.work-order__main {
+  padding-top: 10px;
+  overflow: auto;
+}
+
+/* ---- Unos radnog naloga ---- */
+
+.work-order__entry {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.work-order__panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 390px;
+  box-sizing: border-box;
+  padding: 24px 20px 16px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & > * {
+    flex: none;
+  }
+
+  & .screen__status {
+    min-height: 1.3em;
+    margin: 0;
+    text-align: center;
+  }
+}
+
+.work-order__fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 14px;
+  align-items: center;
+
+  & .form-field label {
+    text-align: left;
+  }
+
+  & select,
+  & textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+  }
+
+  & select {
+    height: 24px;
+  }
+
+  & textarea {
+    height: 76px;
+    resize: vertical;
+  }
+}
+
+.work-order__number {
+  & label {
+    font-weight: 700;
+  }
+
+  & input {
+    flex: none !important;
+    width: 120px !important;
+  }
+}
+
+.work-order__gap label,
+.work-order__gap .form-field__input {
+  margin-top: 30px;
+}
+
+.work-order__description label {
+  align-self: start;
+}
+
+/* Kreiraj radni nalog: a large green checkmark with its label under it, at the bottom. */
+.work-order__create {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 40px;
+
+  & .screen__action {
+    width: auto;
+    padding: 10px 14px 8px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  & .screen__action-icon {
+    width: 84px;
+    height: 84px;
+    font-size: 54px;
+  }
+}
+
+/* The item tabs (Ambalaza / Rad / Ucinci) and what is under them. */
+.work-order__items {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 560px;
+
+  & > .screen-tabs {
+    flex: none;
+    background: none;
+  }
+}
+
+.work-order__items-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 16px;
+  border: 1px solid #ecc56a;
+  border-top: 0;
+
+  & > :not(.work-order__grid) {
+    flex: none;
+  }
+}
+
+.work-order__item-panel {
+  display: grid;
+  grid-template-columns: max-content 220px;
+  gap: 10px 30px;
+  align-content: center;
+  min-height: 170px;
+  box-sizing: border-box;
+  padding: 16px 30px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & .form-field label {
+    text-align: left;
+  }
+
+  & select {
+    width: 100%;
+    height: 24px;
+    border: 1px solid #b8b8b8;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+  }
+}
+
+.work-order__item-panel--labor {
+  grid-template-columns: max-content 82px;
+}
+
+.work-order__quantity input {
+  flex: none !important;
+  width: 100px !important;
+}
+
+.work-order__actions {
+  margin: 18px 0;
+}
+
+.work-order__grid {
+  min-height: 180px;
+}
+
+/* ---- Listanje radnih naloga ---- */
+
+.work-order__list {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.work-order__list-left {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 400px;
+
+  & .screen__status {
+    flex: none;
+    min-height: 1.3em;
+    margin: 6px 0 0;
+  }
+}

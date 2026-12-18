@@ -24,9 +24,10 @@ import { SuppliersScreen } from './screens/SuppliersScreen'
 import { TaxesScreen } from './screens/TaxesScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 import { VehicleLeaseContractScreen } from './screens/VehicleLeaseContractScreen'
+import { WorkOrderScreen } from './screens/WorkOrderScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes', 'packaging-balance', 'invoice-delivery-note', 'dispatch-note'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes', 'packaging-balance', 'invoice-delivery-note', 'dispatch-note', 'work-order'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -68,6 +69,7 @@ function App() {
   if (route === 'packaging-balance') return <PackagingBalanceScreen onBack={() => navigate('')} />
   if (route === 'invoice-delivery-note') return <InvoiceDeliveryNoteScreen onBack={() => navigate('')} />
   if (route === 'dispatch-note') return <DispatchNoteScreen onBack={() => navigate('')} />
+  if (route === 'work-order') return <WorkOrderScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
