@@ -1,60 +1,40 @@
 # Vehicle Lease Contract Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/VehicleLeaseContractScreen.tsx` (+ `.css`; sample fill-ins in `screens/vehicle-lease-contract/sampleData.ts`), on the shared contract frame and page from `screens/service-contract/` (see the [service contract](../service-contract/DESCRIPTION.md#layout-all-three-contracts) for the layout of all contract screens). The screenshot shows the old report preview `RPT_Ugovor_vozilo`.
+
 ## Identity
 
-* Id / route: `vehicle-lease-contract` / `#/vehicle-lease-contract`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Ugovor o zakupu vozila`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `vehicle-lease-contract` / `#/vehicle-lease-contract`. Opened by the menu item `Ugovori` → `Ugovor o zakupu vozila`.
+* Header icon: 📝. Title: `Ugovor o zakupu vozila`.
+* Toolbar: `Štampaj` (prints the pages as typed, like the [service contract](../service-contract/DESCRIPTION.md)), `Nazad`.
 
-## Form Panel
+## Document
 
-* `TODO` – type, max length, required or not.
+Title `UGOVOR` / `O ZAKUPU VOZILA`, one page. Blanks in **bold brackets**.
 
-## Action Buttons
-
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
-
-## Grid
-
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
-
-## Generated Documents & Printouts
-
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `zaključen između:` `1.` **[lessor: name, address, ID]** `(dalje: zakupodavac) i` `2.` `Z.A. FRUIT d.o.o., Branka Miljkovica 8/A` `(dalje: zakupac).`
+* `Član 1.` the lessor leases the following vehicle: `vrsta:` **[ ]**, `marka:` **[ ]**, `tip:` **[ ]**, `broj šasije:` **[ ]**, `broj motora:` **[ ]**, `god.proizvodnje:` **[ ]**, `snaga motora` **[ ]**, `zapremnine cm3:` **[ ]**, `oblik karoserije:` **[ ]**, `boja:` **[ ]**, `reg.oznake:` **[ ]**, `prema saobraćajnoj dozvoli` **[ ]**.
+* `Član 2.` no rent; the lessee maintains the vehicle and pays fuel, parts, insurance, registration and repairs.
+* `Član 3.` the lease starts **[date]** `godine`, for **[n]** `godina`, and ends **[date]** `godina`.
+* `Član 4.` care of the vehicle, return in the state received; `Član 5.` four copies, two for each party.
+* `U Loznici,` **[date]** `godine.`
+* Signatures: left `Zakupodavac` with **[name]** and a line; right `Za Zakupca` / `Z.A. FRUIT d.o.o.` and a line.
+* Preview: the blanks start filled with an invented lessor and vehicle.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: pick the lessor from Dobavljači (🔍)? Keep a list of vehicles?
+* TODO: `Loznici` is fixed text (the old document); the service contract says `Subotici`.
+* Contracts are not stored; TODO: confirm.
 
 ## Overrides of COMMON
 
-None.
+* Same as the [service contract](../service-contract/DESCRIPTION.md#overrides-of-common): no form panel, grid or action buttons; the printout is a document without `*** Kraj izveštaja ***`.
 
 ## Differences from the Old App
 
-* TODO
+* Shown in the app window instead of a separate report-preview window.

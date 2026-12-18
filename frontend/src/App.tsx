@@ -18,9 +18,10 @@ import { ReportsScreen } from './screens/ReportsScreen'
 import { ServiceContractScreen } from './screens/ServiceContractScreen'
 import { SuppliersScreen } from './screens/SuppliersScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
+import { VehicleLeaseContractScreen } from './screens/VehicleLeaseContractScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -56,6 +57,7 @@ function App() {
   if (route === 'audit') return <AuditScreen onBack={() => navigate('')} />
   if (route === 'reindex-database') return <ReindexDatabaseScreen onBack={() => navigate('')} />
   if (route === 'service-contract') return <ServiceContractScreen onBack={() => navigate('')} />
+  if (route === 'vehicle-lease-contract') return <VehicleLeaseContractScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
