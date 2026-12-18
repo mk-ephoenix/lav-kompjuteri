@@ -55,6 +55,7 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * Spaces at the start and end of text fields are removed when saving.
 * Below 900 px window width the panel stacks into one column.
 * **Dates:** every date field in the app is `components/DateField.tsx` (never a bare `<input type="date">`). It works like the browser's date field, in three parts `dd.mm.gggg`, plus a `📅` button (tooltip `Kalendar`) for the calendar. Clicking selects the part under the pointer (focus starts on the day); digits overwrite the selected part and jump on when it is full (two digits, or a day 4–9 / month 2–9 after one), so `17122026` fills `17.12.2026`; the year takes four digits. `.` `/` `-` or → go to the next part, ← back; ↑ / ↓ change the part; Backspace / Delete empty it (Backspace on an empty part goes back). A pasted `17.12.2026`, `17122026` or `2026-12-17` fills all parts. The browser's own date input is only used for the calendar, because in WebView2 typing into it lost digits (the year's first digit overwrote the month).
+* **Date range** (`Od datuma` / `Do datuma`, e.g. a printout's or a report's period): starts at 1 January of the current year and today. When `Od` is after `Do`, the button that uses the period (`Štampaj`, `Prikaži`, `Stampa`) shows `Datum od ne može biti posle datuma do.` and does nothing else.
 * **Money:** every money field (prices, amounts, `Zaduzenje` / `Razduzenje`) has two decimals and starts at `0.00` in a new record. It is right-aligned. Entering it (click or Tab) selects its whole text, so typing replaces `0.00`. When the cursor leaves it, or on Enter, the typed value is rewritten with two decimals and no thousands separator (`22` → `22.00`, `1200,5` → `1200.50`, empty → `0.00`); text that isn't a number stays as typed so `Snimi` can report it. Built with `TextField`'s `amount` prop (spread `amountInputHandlers` from `utils/amountInput.ts` on a plain input). Grids and printouts show money as `1,200.00`.
 * A checkbox sits in a thin framed box. Fields come from `components/FormFields.tsx` (`TextField`, `CheckField`, `LookupButton`); numbers are right-aligned.
 * **Compact:** the panel is as wide as its fields need (long text fields such as `Naziv` get a sensible fixed width, not the whole window) and centered above the grid; the action buttons are centered under it.
@@ -122,6 +123,14 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 * **Width:** the list is as wide as its grid's columns (at least 460 px, at most the window), so there is no wide half-empty column. A lookup's columns all have fixed widths; none fills.
 * Code: `LookupDialog` (`components/LookupDialog.tsx`); the grid's `onActivate` handles double-click / Enter.
 
+## Moving Rows Between Two Grids (`Dodaj` / `Skini`)
+
+* When a screen puts rows of one grid onto the record in its form (e.g. pallets onto a freezing, receipt-note items onto a pallet sheet), two arrow buttons sit between the grids: **`Dodaj`** (→) moves the selected row of the left / source grid onto the record, **`Skini`** (←) moves the selected row of the record's grid back.
+* Each move **saves at once** (`<Thing> je dodat/a.` / `<Thing> je skinut/a.`); there is no `Snimi` for it. The row leaves one grid and appears in the other; both grids keep their sorting, searches and scroll position.
+* A button is disabled until the record is saved, and until a row is selected on its side; its tooltip says why (given in the description, e.g. `Najpre snimite <thing>.`) and also shows while it is disabled. The description lists any further reason (e.g. a locked record).
+* Double-click / Enter on a row does the same as the button on its side.
+* Code: `components/MoveButton.tsx`; `useLoadedList`'s `update` changes the rows in place.
+
 ## Printing
 
 * Printed with the system print dialog; only the document is printed, not the screen. A4 portrait, 12 mm margins.
@@ -137,6 +146,7 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 ## UI Previews
 
 * A screen whose description says **Status: UI preview** is built for looks only (branch `feature/ui-previews`): the real layout with the shared components and sample rows kept in the screen's own folder (`src/screens/<id>/sampleData.ts`, never in `src/api`), and no data from Go. Under the header it shows `Prikaz – bez funkcija` (`components/PreviewNotice`); every button that would load, save, delete or print shows `Još nije urađeno.` in the status line instead. Tabs, selecting rows, grid sorting / search / right-click menu, dialogs opening and closing, and typing into fields work, so the screen can be looked at as it will be.
+* **Progress gauges** (a run that shows its progress, e.g. a round gauge or a bar): in a preview the button runs them from 0 to 100 in about 2.5 s (straight to 100 when Windows has animations turned off), the button is disabled meanwhile, then the status line shows `Još nije urađeno.`; clicking again starts from 0. Code: `hooks/useProgressAnimation.ts`.
 * Implementing a preview screen later replaces the sample rows with bindings and removes the notice and the `Status` line.
 
 ## Differences from the Old App (all module screens)

@@ -17,7 +17,7 @@ Built as `frontend/src/screens/AuditScreen.tsx`; the gauge is `screens/audit/Gau
 Centered column:
 
 * A round gauge, scale `0` – `100` (blue dial, red needle), showing the audit's progress in percent. Preview: at 0 until `Uradi reviziju` is clicked.
-* `Uradi reviziju` – a plain raised button; runs the audit. When it is done the old app shows the message `REVIZIJA ZAVRŠENA` (OK). Preview: the needle sweeps smoothly from 0 to 100 (about 2.5 s; jumps straight to 100 when Windows has animations turned off), the button is disabled meanwhile, then `Još nije urađeno.` in the status line under the button. Clicking again starts from 0.
+* `Uradi reviziju` – a plain raised button; runs the audit. When it is done the old app shows the message `REVIZIJA ZAVRŠENA` (OK). Preview: the needle runs like a progress gauge (COMMON, UI Previews); the status line is under the button.
 
 ## Data & Rules
 

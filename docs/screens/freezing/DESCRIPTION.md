@@ -34,7 +34,7 @@ Heading `Zamrzavanje`, then:
 ### Pallets
 
 * **`Formirane palete`** (green grid, title above it): every pallet that is not on any freezing, by `Datum`, then in the order the pallets were made. Columns: `Broj paletnog lista` (125 px), `Datum` (80 px, `dd.mm.gggg`), `Artikli` (fills; the fruit), `Bruto` (85 px, `1,200.00`).
-* **`Dodaj`** (→) moves the selected formed pallet onto the freezing in the form; **`Skini`** (←) moves the selected pallet of the freezing back. Both save at once (`Paleta je dodata.` / `Paleta je skinuta.`) and are disabled until the freezing is saved (`Najpre snimite zamrzavanje.` as their tooltip) and until a row is selected in their grid. Double-click / Enter on a row does the same as the button on its side.
+* **`Dodaj`** (→) moves the selected formed pallet onto the freezing in the form; **`Skini`** (←) moves the selected pallet of the freezing back (COMMON, Moving Rows Between Two Grids): `Paleta je dodata.` / `Paleta je skinuta.`, tooltip `Najpre snimite zamrzavanje.`
 * **`Palete za zamrzavanje`** (red detail grid): the pallets on the freezing in the form. Columns `Broj paletnog lista` (125 px), `Bruto` (100 px), `Gajbica` (85 px); totals row `Ukupno` with the sums of `Bruto` and `Gajbica`.
 * **`Novo zamrzavanje`** (under the arrow buttons) clears the form for a new freezing (next number, today, temperatures `0.00`), empties `Palete za zamrzavanje` and puts the cursor in `Broj tunela`. When the screen opens the form is already new.
 
@@ -66,7 +66,6 @@ Success: `Zamrzavanje je sačuvano.`; the freezing stays in the form, so pallets
   * `Isključenje`: the same with `Datum isključenja`, `Vreme isključenja`, `Isključio`, plus `Temp. robe [ C°]` with the three goods temperatures in boxes.
   * `Otapanje` (full width under them): `Početak`, `Završetak`, `Temperatura` on the left; `Uključio` and `Isključio` on lines with the names in brackets on the right.
   * An empty date prints as `__.__.____`, an empty time as `__:__`.
-* No `*** Kraj izveštaja ***` (it's a record, not a list).
 
 ## Data & Rules
 

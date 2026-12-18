@@ -81,7 +81,7 @@ Written from the old app's screenshots in this folder; not built yet. `TODO`s ar
 
 ## Summary reports
 
-Each opens a sub-screen in the same window, with the usual header (title = the button's label), `Štampaj` and `Nazad` (back to `Izveštaji`). TODO: confirm sub-screens (routes such as `#/reports/quantities`) rather than dialogs.
+Each opens a sub-screen in the same window, with the usual header (title = the button's label), `Štampaj` and `Nazad` (back to `Izveštaji`; to the home screen when the sub-screen was opened from the top menu, see Identity). TODO: confirm sub-screens (routes such as `#/reports/quantities`) rather than dialogs.
 
 ### `Otkupljene količine po proizvodjačima i vrstama voća`
 
@@ -126,8 +126,7 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 
 * Everything comes from data other screens own: receipt notes and their items (`Prijemni list`), suppliers (`Dobavljači`), fruits (`Voće`), packaging (`Ambalaža`), purchase points (`Otkupno mesto`), payouts (`Isplate`). Nothing is saved here.
 * Amounts are computed per item the way `Prijemni list` and `GetSupplierBalance` do: `base = round(net × price, 2)`, `vat = round(base × rate / 100, 2)`, `total = base + vat`.
-* `Od` must not be after `do`: `Štampaj` / `Prikaži` then show `Datum od ne može biti posle datuma do.` (the old app silently did nothing).
-* Default period: 1 January of the current year to today (the dates in the old screenshots were typed in to get data; this default is our choice).
+* Periods (`Od` / `do`) follow COMMON, Date range: `Štampaj` / `Prikaži` check them (the old app silently did nothing; the dates in the old screenshots were typed in to get data).
 * New Go bindings (one per report), computed in SQL; TODO when implementing.
 
 ## UI preview notes
@@ -142,7 +141,7 @@ Layout choices the preview made where this description is silent (confirm or cha
 * `Otkupljene količine u periodu`: the grid is empty until `Prikaži`, has a dark header as in the old app and no totals row (the sums are on the printout only).
 * An unreadable date in `Prikaži` shows `Unesite ispravan datum.`
 * The three summary printouts are printed from the sample rows, so their look can be checked: the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, and the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one). Every other `Štampaj` / `Štampa` and the grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
-* The two pivot printouts print A4 landscape (ten columns with the sample fruits), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).
+* The two pivot printouts print A4 landscape with every column on one page width (twelve columns with all purchase points: `Ime i prezime`, the ten sample fruits, `Ukupno`; checked, they fit), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).
 
 ## Overrides of COMMON
 

@@ -22,7 +22,7 @@ One centered column, 560 px:
 * Below a rule:
   * `TRS fajl` – text field with the grey italic hint `Putanja do baze podataka gde se nalazi oštećeni (*.TRS) fajl`, max 260, and a 🔍 button to choose the file.
   * `Prekini transakciju` and `Oslobodi slogove transakciju` (🔄), centered.
-* Preview: `Reindeksiraj bazu` runs the gauge and the `Tabela` bar together from 0 to 100 (about 2.5 s; straight to 100 when Windows has animations turned off; the button is disabled meanwhile; clicking again starts from 0), then shows `Još nije urađeno.`; the path can be typed; the other buttons, 🔍 included, show `Još nije urađeno.` at once.
+* Preview: `Reindeksiraj bazu` runs the gauge and the `Tabela` bar together as progress gauges (COMMON, UI Previews); the path can be typed; the other buttons, 🔍 included, show `Još nije urađeno.` at once.
 
 ## Data & Rules
 

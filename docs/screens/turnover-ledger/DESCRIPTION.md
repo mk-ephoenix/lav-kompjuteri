@@ -51,7 +51,7 @@ Left column, top to bottom: `Otkupno mesto`, `Opis knjizenja`, `Zaduzenje`, `Raz
 
 ## Generated Documents & Printouts
 
-* **`Štampaj`** opens the dialog `Selekcija parametara za štampanje KEPU knjige` over the screen: `Od datuma` and `Do datuma` (`DateField`s; default 1 January of the current year and today), buttons `Stampa` and `Nazad` (Escape = `Nazad`). `Od datuma` after `Do datuma` → `Datum od ne može biti posle datuma do.` in the dialog. `Stampa` closes the dialog and prints.
+* **`Štampaj`** opens the dialog `Selekcija parametara za štampanje KEPU knjige` over the screen: `Od datuma` and `Do datuma` (COMMON, Date range; the message shows in the dialog), buttons `Stampa` and `Nazad` (Escape = `Nazad`). `Stampa` closes the dialog and prints.
 * **KEP printout** (the selected purchase point, entries from `Od datuma` to `Do datuma`, in the grid's default order):
   * Title, left, large bold capitals: `KNJIGA EVIDENCIJE PROMETA ZA <year> GODINU`; `<year>` is the year of the period (`2026`), or `<year of Od datuma>-<year of Do datuma>` when the period spans several years (`2015-2026`), over a rule.
   * Left: `Odgovorno lice:` with an empty line to sign on; `Prodajni objekat:` and the purchase point's name. Right: `Z.A. FRUIT d.o.o.`, `14000 Valjevo`, `Branka Miljkovica 8/A`, `PIB: 100076813` (from `utils/appInfo.ts`).
