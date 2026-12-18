@@ -1,13 +1,16 @@
 import { Quit } from '../wailsjs/runtime/runtime'
 import { navigate, useHashRoute } from './hooks/useHashRoute'
 import { useReportPrintPreview } from './hooks/useReportPrintPreview'
-import { HomeScreen } from './pages/HomeScreen'
-import { PackagingScreen } from './pages/PackagingScreen'
-import { PurchasePointScreen } from './pages/PurchasePointScreen'
-import { SuppliersScreen } from './pages/SuppliersScreen'
+import { FruitScreen } from './screens/FruitScreen'
+import { HomeScreen } from './screens/HomeScreen'
+import { PackagingScreen } from './screens/PackagingScreen'
+import { PayoutsScreen } from './screens/PayoutsScreen'
+import { PurchasePointScreen } from './screens/PurchasePointScreen'
+import { ReceiptNoteScreen } from './screens/ReceiptNoteScreen'
+import { SuppliersScreen } from './screens/SuppliersScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'purchase-point'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts'])
 
 function App() {
   const route = useHashRoute()
@@ -15,7 +18,10 @@ function App() {
 
   if (route === 'suppliers') return <SuppliersScreen onBack={() => navigate('')} />
   if (route === 'packaging') return <PackagingScreen onBack={() => navigate('')} />
+  if (route === 'fruit') return <FruitScreen onBack={() => navigate('')} />
   if (route === 'purchase-point') return <PurchasePointScreen onBack={() => navigate('')} />
+  if (route === 'receipt-note') return <ReceiptNoteScreen onBack={() => navigate('')} />
+  if (route === 'payouts') return <PayoutsScreen onBack={() => navigate('')} />
 
   return (
     <HomeScreen

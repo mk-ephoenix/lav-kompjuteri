@@ -1,0 +1,169 @@
+/* "Štampaj prijemni list": receipt on top, packaging revers below (printed only). */
+
+.receipt-print {
+  font: 10px/1.3 Arial, Helvetica, sans-serif;
+  color: #000;
+
+  & p,
+  & h2 {
+    margin: 0;
+  }
+
+  & dl {
+    margin: 0;
+  }
+}
+
+.receipt-print__half {
+  min-height: 132mm;
+  break-inside: avoid;
+}
+
+.receipt-print__half--revers {
+  min-height: 0;
+  padding-top: 6mm;
+  border-top: 1px solid #000;
+}
+
+.receipt-print__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #000;
+}
+
+.receipt-print__place {
+  font-size: 13px;
+  font-style: italic;
+}
+
+.receipt-print__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0;
+
+  & h2 {
+    font-size: 17px;
+  }
+}
+
+.receipt-print__supplier {
+  min-width: 62mm;
+  padding: 6px 16px;
+  border: 1px solid #000;
+  border-radius: 8px;
+}
+
+.receipt-print__supplier-name {
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.receipt-print__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  & th,
+  & td {
+    padding: 3px;
+    border: 1px solid #000;
+    text-align: right;
+  }
+
+  & th {
+    background: #e6e6e6;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  & td:first-child {
+    text-align: left;
+  }
+
+  & td.is-empty {
+    border: 0;
+  }
+}
+
+.receipt-print__name {
+  width: 26%;
+}
+
+.receipt-print__summary {
+  display: flex;
+  justify-content: space-between;
+  margin: 28px 2% 0;
+}
+
+.receipt-print__gap {
+  margin-top: 14px !important;
+}
+
+.receipt-print__balance {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 24px;
+  font-size: 9px;
+  font-style: italic;
+  align-content: start;
+
+  & dd {
+    margin: 0;
+    font-style: normal;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+.receipt-print__of-which {
+  text-decoration: underline;
+}
+
+.receipt-print__signatures {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 26px 2% 0;
+
+  & > span:not(.receipt-print__stamp) {
+    width: 42mm;
+    padding-top: 2px;
+    border-top: 1px solid #000;
+    font-size: 7px;
+    text-align: center;
+  }
+}
+
+.receipt-print__stamp {
+  margin-top: -14px;
+}
+
+.receipt-print__quality {
+  margin-top: 18px !important;
+  font-style: italic;
+}
+
+.receipt-print__revers-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 4px 3% 6px 6%;
+
+  & h2 {
+    font-size: 18px;
+  }
+}
+
+.receipt-print__revers {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+
+  & .receipt-print__packaging {
+    width: 60%;
+  }
+}

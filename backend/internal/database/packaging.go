@@ -104,10 +104,30 @@ func (db *DB) UpdatePackaging(ctx context.Context, p Packaging) (Packaging, erro
 	return p, nil
 }
 
-// DeletePackaging removes the packaging with id, or returns ErrNotFound.
+// ErrPackagingHasFruits is returned when packaging can't be deleted because
+// a fruit has it as its default packaging. It wraps ErrInUse.
+var ErrPackagingHasFruits = fmt.Errorf("%w: default packaging of a fruit", ErrInUse)
+
+// DeletePackaging removes the packaging with id. It returns ErrNotFound,
+// ErrPackagingHasFruits if a fruit has it as its default packaging, or
+// ErrInUse if receipt note items use the packaging.
 func (db *DB) DeletePackaging(ctx context.Context, id int64) error {
-	res, err := db.sql.ExecContext(ctx, "DELETE FROM packaging WHERE id = ?", id)
+	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
+		return fmt.Errorf("deleting packaging %d: %w", id, err)
+	}
+	defer tx.Rollback()
+
+	if used, err := exists(ctx, tx, "SELECT 1 FROM fruits WHERE packaging_id = ?", id); err != nil {
+		return fmt.Errorf("checking fruits of packaging %d: %w", id, err)
+	} else if used {
+		return fmt.Errorf("packaging %d: %w", id, ErrPackagingHasFruits)
+	}
+	res, err := tx.ExecContext(ctx, "DELETE FROM packaging WHERE id = ?", id)
+	if err != nil {
+		if isForeignKeyViolation(err) {
+			return fmt.Errorf("packaging %d: %w", id, ErrInUse)
+		}
 		return fmt.Errorf("deleting packaging %d: %w", id, err)
 	}
 	n, err := res.RowsAffected()
@@ -116,6 +136,9 @@ func (db *DB) DeletePackaging(ctx context.Context, id int64) error {
 	}
 	if n == 0 {
 		return fmt.Errorf("packaging %d: %w", id, ErrNotFound)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("deleting packaging %d: %w", id, err)
 	}
 	return nil
 }

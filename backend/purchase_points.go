@@ -16,6 +16,8 @@ func purchasePointError(err error, id int64, failed string) error {
 		return nil
 	case errors.Is(err, database.ErrNotFound):
 		return fmt.Errorf("Otkupno mesto sa šifrom %d ne postoji.", id)
+	case errors.Is(err, database.ErrInUse):
+		return errors.New("Otkupno mesto ima prijemne listove i ne može se obrisati.")
 	case errors.Is(err, database.ErrPurchasePointName):
 		return errors.New("Unesite naziv otkupnog mesta.")
 	}

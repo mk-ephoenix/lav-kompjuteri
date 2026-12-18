@@ -5,9 +5,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
@@ -41,6 +43,11 @@ interface DataGridProps<T> {
   getRowKey: (row: T) => string
   selectedKey: string | null
   onSelect: (row: T) => void
+  /**
+   * Double-click or Enter on a row: "use this one" (e.g. pick it in a lookup
+   * dialog). Leave it out on screens where a click already loads the row.
+   */
+  onActivate?: (row: T) => void
   /** Base name of exported files, without extension. */
   exportName: string
   /** Element names for the XML export, e.g. { root: 'suppliers', row: 'supplier' }. */
@@ -57,6 +64,23 @@ interface DataGridProps<T> {
    */
   checkedKeys?: ReadonlySet<string>
   onCheckedChange?: (keys: ReadonlySet<string>) => void
+  /**
+   * Rows that belong to a record chosen elsewhere first (e.g. the items of the
+   * note selected in another grid): red header instead of green, as in the old app.
+   */
+  detail?: boolean
+  /**
+   * A fixed row under the scrolling rows, e.g. `UKUPNO` with the sum of a
+   * column, as in the old app. `values` gets the rows shown after the column
+   * searches and returns what to show under each column (by column id). The
+   * label takes the cells left of the first column with a value.
+   */
+  totals?: GridTotals<T>
+}
+
+export interface GridTotals<T> {
+  label: string
+  values: (shownRows: T[]) => Partial<Record<string, ReactNode>>
 }
 
 type MenuPosition = { x: number; y: number }
@@ -85,9 +109,13 @@ export function DataGrid<T>({
   onShownRowsChange,
   checkedKeys,
   onCheckedChange,
+  onActivate,
+  detail = false,
+  totals,
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLDivElement>(null)
+  const footRef = useRef<HTMLDivElement>(null)
   const bodyTableRef = useRef<HTMLTableElement>(null)
   // Width of the rows' vertical scrollbar; 0 while every row fits.
   const [scrollbarWidth, setScrollbarWidth] = useState(0)
@@ -192,6 +220,11 @@ export function DataGrid<T>({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget || shownRows.length === 0) return
+    if (e.key === 'Enter' && onActivate && selectedRow) {
+      e.preventDefault()
+      onActivate(selectedRow)
+      return
+    }
     if (e.key === ' ' && checkable && selectedKey !== null && selectedRow) {
       e.preventDefault()
       setChecked([selectedKey], !checkedKeys.has(selectedKey))
@@ -301,9 +334,11 @@ export function DataGrid<T>({
   const colCount = visibleColumns.length + (checkable ? 1 : 0)
 
   // Header and rows are two tables so the scrollbar starts below the header;
-  // the header follows the rows' sideways scrolling.
+  // the header (and the totals row) follow the rows' sideways scrolling.
   const syncHeader = () => {
-    if (headRef.current && scrollRef.current) headRef.current.scrollLeft = scrollRef.current.scrollLeft
+    if (!scrollRef.current) return
+    if (headRef.current) headRef.current.scrollLeft = scrollRef.current.scrollLeft
+    if (footRef.current) footRef.current.scrollLeft = scrollRef.current.scrollLeft
   }
 
   useLayoutEffect(() => {
@@ -332,7 +367,7 @@ export function DataGrid<T>({
 
   return (
     <div
-      className="data-grid"
+      className={detail ? 'data-grid data-grid--detail' : 'data-grid'}
       style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
       onContextMenu={onContextMenu}
     >
@@ -482,6 +517,7 @@ export function DataGrid<T>({
                   className={key === selectedKey ? 'is-selected' : undefined}
                   aria-current={key === selectedKey ? 'true' : undefined}
                   onClick={() => onSelect(row)}
+                  onDoubleClick={onActivate && (() => onActivate(row))}
                 >
                   {checkable && (
                     <td className="data-grid__check">
@@ -513,6 +549,23 @@ export function DataGrid<T>({
           </tbody>
         </table>
       </div>
+      {totals && (
+        <TotalsRow
+          footRef={footRef}
+          label={label}
+          totals={totals}
+          values={totals.values(shownRows)}
+          columns={visibleColumns}
+          checkable={checkable}
+          colgroup={
+            <colgroup>
+              {cols(0)}
+              <col style={{ width: toolWidth }} />
+            </colgroup>
+          }
+          style={tableStyle(columnsWidth + toolWidth)}
+        />
+      )}
       {/* Announces the row chosen with ↑/↓ (focus stays on the scroll area). */}
       <p className="visually-hidden" aria-live="polite">
         {selectedRow ? `Izabran red: ${visibleColumns.slice(0, 2).map((c) => c.value(selectedRow)).join(' ')}` : ''}
@@ -520,6 +573,51 @@ export function DataGrid<T>({
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} label="Meni tabele" items={menuItems} onClose={closeMenu} />
       )}
+    </div>
+  )
+}
+
+interface TotalsRowProps<T> {
+  footRef: RefObject<HTMLDivElement | null>
+  label: string
+  totals: GridTotals<T>
+  values: Partial<Record<string, ReactNode>>
+  columns: GridColumn<T>[]
+  checkable: boolean
+  /** The same column widths as the header table. */
+  colgroup: ReactNode
+  style: CSSProperties
+}
+
+/** The fixed `UKUPNO` row under the rows, laid out like the header table. */
+function TotalsRow<T>({ footRef, label, totals, values, columns, checkable, colgroup, style }: TotalsRowProps<T>) {
+  // The label spans the cells before the first column with a value.
+  const firstValue = columns.findIndex((c) => values[c.id] !== undefined)
+  // When the first column shown has a value (others hidden with ⧉), the label
+  // only names the row for screen readers, so no total is hidden under it.
+  const labelColumns = firstValue < 0 ? columns.length : firstValue
+  const labelSpan = labelColumns + (checkable ? 1 : 0)
+  const rest = columns.slice(labelColumns)
+  return (
+    <div ref={footRef} className="data-grid__foot">
+      <table className="data-grid__table data-grid__totals" style={style} aria-label={`${label}: ${totals.label}`}>
+        {colgroup}
+        <tbody>
+          <tr>
+            {labelSpan > 0 ? (
+              <th scope="row" colSpan={labelSpan}>
+                {totals.label}
+              </th>
+            ) : null}
+            {rest.map((c) => (
+              <td key={c.id} className={c.align && `data-grid__cell--${c.align}`}>
+                {values[c.id]}
+              </td>
+            ))}
+            <td className="data-grid__tool-cell" />
+          </tr>
+        </tbody>
+      </table>
     </div>
   )
 }

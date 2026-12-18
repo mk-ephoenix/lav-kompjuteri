@@ -1,0 +1,334 @@
+/* Prijemni list: the note header on the left, items on the right,
+   and the two-grid listing. Header, buttons, grids, footer and printing are
+   in components/ScreenChrome.css. */
+
+.receipt-note__main {
+  padding-top: 12px;
+}
+
+/* ---- "Unos podataka": header left, items right ---- */
+
+.receipt-note__entry {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+
+.receipt-note__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: linear-gradient(to bottom, #fff3cc, #fde7a3);
+
+  /* Keep every part at its own height; a short window scrolls the panel
+     instead of squeezing the supplier box and Napomena. */
+  & > * {
+    flex: none;
+  }
+
+  & input,
+  & select,
+  & textarea {
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+
+  & textarea {
+    height: 80px;
+    resize: vertical;
+  }
+}
+
+.receipt-note__new-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-end;
+  padding: 2px 10px 2px 6px;
+  border: 1px solid #b8a060;
+  border-radius: 4px;
+  background: #fff8e0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* The same icon as the Novi button under the item form. */
+.receipt-note__new-note-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.receipt-note__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  & label {
+    flex: none;
+    width: 112px;
+  }
+
+  & select,
+  & input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.receipt-note__row--number label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.receipt-note__code,
+.receipt-note__days {
+  max-width: 80px;
+  text-align: right;
+}
+
+.receipt-note__supplier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  padding: 6px 8px;
+  border: 1px solid #6aa84f;
+  border-radius: 6px;
+  background: #fffbe6;
+  font-size: 12px;
+}
+
+.receipt-note__unknown {
+  /* COMMON, "Lookup": an unknown code is red italic. */
+  color: #b00020;
+  font-style: italic;
+}
+
+.receipt-note__payment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: fit-content;
+  margin: 0;
+  padding: 2px 16px 6px 10px;
+  border: 1px solid #9a9a9a;
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  & input {
+    height: auto;
+    margin: 0;
+  }
+}
+
+.receipt-note__note-label {
+  margin-bottom: -4px;
+}
+
+.receipt-note__create {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+  padding: 4px;
+  border: 0;
+  background: none;
+  font: 700 17px/1.2 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  & > span:first-child {
+    display: grid;
+    width: 66px;
+    height: 66px;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8fe07a, #1f8a1f 70%);
+    color: #fff;
+    font-size: 38px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+/* ---- Items ---- */
+
+.receipt-note__items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.receipt-note__item-form > fieldset {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1.4fr) auto minmax(120px, 1.4fr) auto auto;
+  gap: 8px 8px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & label {
+    text-align: right;
+  }
+
+  & input,
+  & select {
+    min-width: 0;
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+
+  &:disabled {
+    color: #8f8f8f;
+
+    & input,
+    & select {
+      background: #f1f1f1;
+    }
+  }
+}
+
+.receipt-note__unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  & input {
+    width: 90px;
+  }
+}
+
+.receipt-note__num {
+  text-align: right;
+}
+
+.receipt-note__highlight:not(:disabled) {
+  border-color: #f08a00 !important;
+}
+
+/* Cena/Bruto/Neto in the first two columns, crate counters to the right. */
+.receipt-note__item-form > fieldset > .receipt-note__crates {
+  display: grid;
+  grid-column: 3 / -1;
+  grid-row: 2 / span 3;
+  grid-template-columns: auto 60px auto 60px;
+  gap: 6px 8px;
+  align-items: center;
+  justify-content: end;
+}
+
+.receipt-note__crates-title {
+  font-style: italic;
+  font-weight: 700;
+  text-align: right;
+  text-decoration: underline;
+
+  &:first-child {
+    grid-column: 1 / span 2;
+  }
+
+  &:nth-child(2) {
+    grid-column: 3 / span 2;
+  }
+}
+
+.receipt-note__hint {
+  margin: 6px 0 0;
+  color: #b00020;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ---- "Listanje prijemnih listova": notes left, their items right ---- */
+
+.receipt-note__list {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.receipt-note__list-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+
+  & .receipt-note__row select {
+    max-width: 220px;
+    height: 22px;
+  }
+
+  & .screen__grid {
+    flex: 1;
+  }
+}
+
+.receipt-note__list-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.receipt-note__list-items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 1100px) {
+  .receipt-note__entry,
+  .receipt-note__list {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .receipt-note__item-form > fieldset {
+    grid-template-columns: auto 1fr;
+
+    & > .receipt-note__crates {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-content: start;
+    }
+  }
+}

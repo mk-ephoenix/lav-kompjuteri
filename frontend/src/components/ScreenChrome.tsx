@@ -52,10 +52,16 @@ interface ToolbarButtonProps {
 }
 
 export function ToolbarButton({ icon, label, onClick, disabled, expanded }: ToolbarButtonProps) {
+  // Two lines, as in the old app: the first word, then the rest
+  // ("Štampaj" / "prijemni list"), so the toolbar fits next to the title.
+  const space = label.indexOf(' ')
+  const lines = space < 0 ? [label] : [label.slice(0, space), label.slice(space + 1)]
   return (
     <button
       type="button"
       className="screen__tool"
+      // The label is split into two lines below; keep its name in one piece.
+      aria-label={label}
       onClick={onClick}
       disabled={disabled}
       aria-expanded={expanded}
@@ -67,7 +73,11 @@ export function ToolbarButton({ icon, label, onClick, disabled, expanded }: Tool
       <span className="screen__tool-icon" aria-hidden="true">
         {icon}
       </span>
-      {label}
+      <span className="screen__tool-label">
+        {lines.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
     </button>
   )
 }
