@@ -19,3 +19,8 @@ export function saveSetting(key: string, value: string): Promise<Setting> {
 export function deleteSetting(key: string): Promise<void> {
   return call(App.DeleteSetting(key))
 }
+
+/** Tells Go whether the print preview is open, for the close question (backend/close.go). */
+export function setPrintPreviewOpen(open: boolean): Promise<void> {
+  return call(App.SetPrintPreviewOpen(open))
+}

@@ -1,113 +1,67 @@
 # Home Screen
 
-## Window Chrome & Header
+Not a module screen: of [COMMON.md](../COMMON.md) only *Navigation* applies; everything else is described here.
 
-* **Title Bar:** Displays the application name (`Otkup`) and standard window controls (minimize, maximize, close).
+This file describes the screen **as it is built now** (`frontend/src/pages/HomeScreen.tsx`), detailed enough to build it again from scratch. The screenshots next to it show the old app; every place where the new screen differs from them is listed under [Differences from the Old App](#differences-from-the-old-app). Open questions are marked `TODO`.
 
-* **Banner Heading:** Displays the module title (`Otkup voća i povrća`).
+## Navigation
 
-* **Date & Clock Display:** Dynamically renders the current day, date, and time (e.g., `utorak 15 Decembar 2026` with a live analog clock icon) rather than a static label.
+* The app starts on this screen (route `''`, i.e. no `#/…` in the address).
+* Every tile and menu item has an English id (listed below). Clicking it opens the screen with that route if the screen exists: today `suppliers` (`#/suppliers`) and `packaging` (`#/packaging`). All other tiles and items do nothing yet.
+* `KRAJ` (the center tile and `Ostalo` → `KRAJ`, id `exit`) closes the desktop app.
 
-## Footer & Organization Metadata
+## Window Chrome
 
-* **Organization Branding (Hardcoded):** Displays the company name and location (`Z.A. FRUIT d.o.o.`, `14000 Valjevo`) as fixed/hardcoded text on the home screen.
-
-* **Vendor Attribution:** Displays the software vendor credit (`Copyright Lav Kompjuteri`) in the bottom-left corner.
-
-* **Build / Version Indicator:** Dynamically reflects the running application version (shown as `Verzija:2.3.94.1` in the screenshot) rather than a hardcoded string.
+* **Title Bar:** the desktop window's own title bar (title `Lav Kompjuteri`, standard minimize / maximize / close).
 
 ## Top Menu
 
-* `Šifarnik`
+A desktop-style menu bar across the top. Click a menu to open its dropdown; while one is open, hovering another menu switches to it. Items with a submenu show `▸` and open it on hover or click. Escape closes everything and returns focus to the menu; a click outside closes it.
 
-  * `Ambalaza`
+| Menu | Items (label → id) |
+|---|---|
+| `Šifarnik` | `Ambalaza` → `packaging`, `Voće` → `fruit`, `Dobavljači` → `suppliers`, `Porezi` → `taxes` |
+| `Obrada` | `Prijemni list` → `receipt-note`, `Isplate` → `payouts`, `Račun - otpremnica` → `invoice-delivery-note` |
+| `Izveštaji` | `Robni izveštaj` → `goods-report`, `Finansijski izveštaj` → `financial-report`, `Kartica dobavljača` → `supplier-ledger`, `Stanje dobavljača` → `supplier-balance`, `Pregled zaduženja ambalaže` → `packaging-balance`, `Sumarni izveštaj` ▸ (submenu: `Količina otkupljenog voća` → `purchased-quantity`, `Vrednost otkupljenog voća` → `purchased-value`, `Isplaćeno do sada` → `paid-to-date`), `Količine po cenama` → `quantities-by-price` |
+| `Ugovori` | `Ugovor o pružanju usluga` → `service-contract`, `Ugovor o zakupu vozila` → `vehicle-lease-contract`, `Ugovor o otkupu` → `purchase-contract` |
+| `Ostalo` | `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
 
-  * `Voće`
+`Ambalaza` in the menu is written without `ž`, as in the old app; the tile says `Ambalaža`.
 
-  * `Dobavljači`
+## Banner
 
-  * `Porezi`
+* Dark red gradient strip under the menu.
+* Left: title `Otkup voća i povrća` (large, white, with a soft shadow).
+* Right: today's date as `<day> <date> <Month> <year>`, e.g. `utorak 15 Decembar 2026` (Serbian day names in lower case, month names capitalized), and a live analog clock that ticks every second.
 
-* `Obrada`
+## Main Area
 
-  * `Prijemni list`
+Three columns: left tiles, center, right tiles. The page fills the window height and the tiles spread evenly over it; if the window is too short, the page scrolls.
 
-  * `Isplate`
+All tiles are the same size (224 px wide; height and font scale with the window height, enough for a two-line label): orange gradient buttons with an icon on the left and the label.
 
-  * `Račun - otpremnica`
+* **Left tiles** (label → id): `Prijemni list` → `receipt-note`, `Izveštaji` → `reports`, `Isplate` → `payouts`, `Dobavljači` → `suppliers`, `Voće` → `fruit`, `Ambalaža` → `packaging`, `Otkupno mesto` → `purchase-point`, `KEP` → `kep`.
+* **Right tiles**: `Formiranje paleta` → `pallet-forming`, `Zamrzavanje` → `freezing`, `Radni nalog` → `work-order`, `Paletni list (Presipanje)` → `pallet-sheet`, `Otpremnica (Lista utovara)` → `dispatch-note`, `Dnevna evidencija rada hladnjače` → `cold-storage-log`, `Sledljivost` → `traceability`, `Prenos u knjigov.` → `accounting-export`.
+* **Icons:** emoji or small drawn icons (gear, chart, safe, people, apple, crate, map, book; pallet, snowflake, clipboard, barcode, forklift, document, arrow ball, books).
+* **Center:** a large picture that cross-fades to the next one every 5 seconds (`📋`, `🍓`, `🍎`, `🍒`, `🫐`). While the mouse is over a tile (or a tile has keyboard focus), the center shows that tile's icon large instead, with a short pop-in, and the rotation pauses. Animations are turned off when Windows asks for reduced motion.
+* **`KRAJ`** tile below the picture, same size as the other tiles, no icon; closes the app.
 
-* `Izveštaji`
+## Company & Footer
 
-  * `Robni izveštaj`
+* Below the tiles: `Z.A. FRUIT d.o.o.` (large, red, italic) and `14000 Valjevo` under it. Hardcoded for now (shared company details in `utils/appInfo.ts`).
+* Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:2.3.94.1` bottom-right. The version is currently a fixed value shared by all screens; TODO: take it from the running app's version.
 
-  * `Finansijski izveštaj`
+## Narrow Windows
 
-  * `Kartica dobavljača`
+* Up to 860 px wide: the picture goes on top, the tiles form two columns below it (left tiles, then right tiles), `KRAJ` comes last.
+* Up to 520 px: one column of tiles.
 
-  * `Stanje dobavljača`
+## Differences from the Old App
 
-  * `Pregled zaduženja ambalaže`
-
-  * `Sumarni izveštaj` (has submenu)
-
-  * `Količine po cenama`
-
-* `Ugovori`
-
-  * `Ugovor o pružanju usluga`
-
-  * `Ugovor o zakupu vozila`
-
-  * `Ugovor o otkupu`
-
-* `Ostalo`
-
-  * `O programu`
-
-  * `Revizija`
-
-  * `Reindeks baza`
-
-  * `KRAJ`
-
-## Left Action Buttons
-
-* `Prijemni list`
-
-* `Izveštaji`
-
-* `Isplate`
-
-* `Dobavljači`
-
-* `Voće`
-
-* `Ambalaža`
-
-* `Otkupno mesto`
-
-* `KEP`
-
-## Center Area
-
-* Strawberry image
-
-* `KRAJ` button
-
-## Right Action Buttons
-
-* `Formiranje paleta`
-
-* `Zamrzavanje`
-
-* `Radni nalog`
-
-* `Paletni list (Presipanje)`
-
-* `Otpremnica(Lista utovara)`
-
-* `Dnevna evidencija rada hladnjače`
-
-* `Sledljivost`
-
-* `Prenos u knjigov.`
+* **Window title:** the old window was titled `Otkup` with its own icon; the new desktop window is titled `Lav Kompjuteri`.
+* **Background:** the old app used a beach photo; the new one uses a warm orange gradient (no images, the app must work offline and the photo isn't ours).
+* **Icons and center picture:** emoji and simple drawings instead of the old bitmaps; the center rotates through several pictures and shows the hovered tile's icon (the old app showed a clipboard or a strawberry).
+* **`Sumarni izveštaj` submenu items** (`Količina otkupljenog voća`, `Vrednost otkupljenog voća`, `Isplaćeno do sada`) are not in the screenshots. TODO: confirm them against the old app.
+* **Tile labels** `Paletni list (Presipanje)` and `Otpremnica (Lista utovara)` have a space before the bracket (the old app: `Otpremnica(Lista utovara)`).
+* **Company name and address** are fixed text for now; TODO: take them from settings.
+* **Version** is fixed text for now instead of the running app's version.

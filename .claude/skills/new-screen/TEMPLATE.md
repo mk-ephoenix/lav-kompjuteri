@@ -2,57 +2,59 @@
 
 <!--
 How to fill this in (delete this comment when done):
+- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
+  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
+  is specific to this screen.
+- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
 - Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
 - Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
 - Delete sections the screen does not have; add sections it has that are missing here.
-- Say which values are hardcoded and which are dynamic (e.g. version, date).
-- Note how this screen is opened (home tile, menu item) and what it links to.
 -->
 
-## Window Chrome & Header
+Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
-* **Title Bar:** Displays the application icon and standard window controls (minimize, maximize, close).
+## Identity
 
-* **Header Banner:** Displays hardcoded organization branding (`Z.A. FRUIT`), screen title (`{{SerbianTitle}}`), and top-right action buttons:
-
-  * `TODO`
-
-  * `Nazad`
-
-## Footer & Metadata
-
-* **Vendor Attribution:** Displays the vendor copyright credit in the bottom-left corner.
-
-* **Build / Version Indicator:** Dynamically reflects the running application version rather than a hardcoded string.
+* Id / route: `{{id}}` / `#/{{id}}`. Opened by: TODO (home tile, menu item).
+* Header icon: TODO. Title: `{{SerbianTitle}}`.
+* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
+* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
 
 ## Form Panel
 
-* `TODO` input field
+* `TODO` – type, max length, required or not.
 
 ## Action Buttons
 
-* `TODO`
+* `Novi`: TODO (what the empty form looks like, where the cursor goes).
+* `Snimi` checks, in this order: TODO (each check with its exact message).
+* Not found: TODO (message).
 
 ## Grid
 
+* Default order: TODO.
 * Columns:
 
-  * `TODO`
+  | Label | Field | Width | Align / format |
+  |---|---|---|---|
+  | `TODO` | TODO | TODO | TODO |
 
-* Sorting & Interaction:
-
-  * TODO: sorting, row selection, what a click / double-click does.
-
-* **Context Menu (Right-Click on Grid):**
-
-  * `TODO`
+* Export file name: TODO.
+* Load error: TODO (message).
 
 ## Generated Documents & Printouts
 
-* TODO: printouts or exports this screen produces, with their fields.
+* TODO: printouts or exports besides the list printout from COMMON, with their fields.
 
 ## Data & Rules
 
 * TODO: which fields are required, unique, digits only, max length, defaults.
-
 * TODO: links to other data (e.g. a dropdown filled from another screen's list).
+
+## Overrides of COMMON
+
+None.
+
+## Differences from the Old App
+
+* TODO

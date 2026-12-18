@@ -1,16 +1,19 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from 'react'
-import { flushSync } from 'react-dom'
+import { useId, useRef, useState, type Ref } from 'react'
 import { createPackaging, deletePackaging, listPackaging, updatePackaging } from '../api/packaging'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
 import {
   ActionButton,
   ScreenFooter,
+  ScreenGrid,
+  PrintedList,
   ScreenHeader,
   StatusLine,
+  type PrintColumn,
   ToolbarButton,
-  type Status,
 } from '../components/ScreenChrome'
 import { BackArrowIcon, CrateIcon } from '../components/TileIcons'
+import { usePrintJob } from '../hooks/usePrintJob'
+import { SAVE_FAILED, useRecordList } from '../hooks/useRecordList'
 import type { Packaging } from '../types/packaging'
 import { formatDecimal, parseDecimal } from '../utils/formatNumber'
 import './PackagingScreen.css'
@@ -52,6 +55,8 @@ type Flag = 'frozenGoods' | 'oldPackaging'
 
 /** Saves one yes/no field of one row, straight from its grid checkbox. */
 type ToggleFlag = (p: Packaging, flag: Flag, value: boolean) => void
+
+const SAVED = 'Ambalaža je sačuvana.'
 
 const flagCell = (p: Packaging, flag: Flag, label: string, toggle: ToggleFlag, disabled: boolean) => (
   <input
@@ -97,158 +102,73 @@ const buildColumns = (toggle: ToggleFlag, disabled: boolean): GridColumn<Packagi
 
 const rowKey = (p: Packaging) => String(p.id)
 
+// The "Ambalaža" report; the two flags are not printed (as in the old app).
+const PRINT_COLUMNS: PrintColumn<Packaging>[] = [
+  { label: 'ID', value: (p) => String(p.id) },
+  { label: 'Naziv', value: (p) => p.name },
+  { label: 'Tezina', value: (p) => formatDecimal(p.weight), numeric: true },
+]
+
 interface PackagingScreenProps {
   onBack: () => void
 }
 
 export function PackagingScreen({ onBack }: PackagingScreenProps) {
-  const [items, setItems] = useState<Packaging[]>([])
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [loadAttempt, setLoadAttempt] = useState(0)
+  const list = useRecordList<Packaging, Draft>({
+    load: listPackaging,
+    getKey: rowKey,
+    emptyDraft: EMPTY_DRAFT,
+    toDraft: draftFrom,
+    fromDraft: (draft, editing) => {
+      const name = draft.name.trim()
+      const weight = parseDecimal(draft.weight)
+      // Same rules and texts as the Go side (backend/packaging.go), checked here first.
+      if (name === '') return 'Unesite naziv ambalaže.'
+      if (weight === null || weight < 0) return 'Težina mora biti broj veći ili jednak nuli.'
+      return {
+        id: editing?.id ?? 0,
+        name,
+        weight,
+        frozenGoods: draft.frozenGoods,
+        oldPackaging: draft.oldPackaging,
+      }
+    },
+    create: createPackaging,
+    update: updatePackaging,
+    remove: (p) => deletePackaging(p.id),
+    messages: {
+      saved: SAVED,
+      deleted: 'Ambalaža je obrisana.',
+      selectFirst: 'Izaberite ambalažu u tabeli.',
+      confirmDelete: (p) => `Obrisati ambalažu ${p.id} ${p.name}?`,
+    },
+  })
   const [filter, setFilter] = useState<Filter>('all')
-  // Row loaded into the form (click, ↑/↓, like Dobavljači); null while entering a new one.
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
-  const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState<Status | null>(null)
-  const [printRows, setPrintRows] = useState<Packaging[] | null>(null)
+  const [printRows, print] = usePrintJob<Packaging[]>()
   const nameRef = useRef<HTMLInputElement>(null)
   const filterName = useId()
+  const { ready, busy, draft, setDraft } = list
 
-  useEffect(() => {
-    let cancelled = false
-    listPackaging().then(
-      (list) => {
-        if (cancelled) return
-        setItems(list)
-        setLoadState('ready')
-      },
-      () => {
-        if (!cancelled) setLoadState('error')
-      },
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [loadAttempt])
-
-  // After printing, forget the rows so Ctrl+P prints the screen again.
-  useEffect(() => {
-    const clear = () => setPrintRows(null)
-    window.addEventListener('afterprint', clear)
-    return () => window.removeEventListener('afterprint', clear)
-  }, [])
-
-  const ready = loadState === 'ready'
   const matches = FILTERS.find((f) => f.id === filter)?.matches ?? (() => true)
-  const filtered = items.filter(matches)
-
-  const retryLoad = () => {
-    setLoadState('loading')
-    setLoadAttempt((n) => n + 1)
-  }
-
-  const selectRow = (p: Packaging) => {
-    // A save/delete in flight sets the form itself when it finishes.
-    if (busy) return
-    setEditingId(p.id)
-    setDraft(draftFrom(p))
-    setStatus(null)
-  }
+  const filtered = list.items.filter(matches)
 
   const handleNew = () => {
-    flushSync(() => {
-      setEditingId(null)
-      setDraft(EMPTY_DRAFT)
-      setStatus(null)
-    })
+    list.startNew()
     nameRef.current?.focus()
-  }
-
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault()
-    if (busy || !ready) return
-    const name = draft.name.trim()
-    const weight = parseDecimal(draft.weight)
-    // Same rules and texts as the Go side (backend/packaging.go), checked here first.
-    if (name === '') {
-      setStatus({ kind: 'error', text: 'Unesite naziv ambalaže.' })
-      return
-    }
-    if (weight === null || weight < 0) {
-      setStatus({ kind: 'error', text: 'Težina mora biti broj veći ili jednak nuli.' })
-      return
-    }
-    const packaging: Packaging = {
-      id: editingId ?? 0,
-      name,
-      weight,
-      frozenGoods: draft.frozenGoods,
-      oldPackaging: draft.oldPackaging,
-    }
-    setBusy(true)
-    try {
-      const saved = editingId === null ? await createPackaging(packaging) : await updatePackaging(packaging)
-      setItems((list) =>
-        editingId === null ? [...list, saved] : list.map((p) => (p.id === saved.id ? saved : p)),
-      )
-      setEditingId(saved.id)
-      setDraft(draftFrom(saved))
-      setStatus({ kind: 'info', text: 'Ambalaža je sačuvana.' })
-    } catch (err) {
-      setStatus({ kind: 'error', text: err instanceof Error && err.message ? err.message : 'Čuvanje nije uspelo.' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleDelete = async () => {
-    if (busy) return
-    // Like Dobavljači: Briši deletes the packaging loaded into the form.
-    const target = items.find((p) => p.id === editingId)
-    if (!target) {
-      setStatus({ kind: 'error', text: 'Izaberite ambalažu u tabeli.' })
-      return
-    }
-    if (!window.confirm(`Obrisati ambalažu ${target.id} ${target.name}?`)) return
-    setBusy(true)
-    try {
-      await deletePackaging(target.id)
-      setItems((list) => list.filter((p) => p.id !== target.id))
-      setEditingId(null)
-      setDraft(EMPTY_DRAFT)
-      setStatus({ kind: 'info', text: 'Ambalaža je obrisana.' })
-    } catch (err) {
-      setStatus({ kind: 'error', text: err instanceof Error && err.message ? err.message : 'Brisanje nije uspelo.' })
-    } finally {
-      setBusy(false)
-    }
   }
 
   // A grid checkbox saves right away, so many rows can be marked (e.g. as old
   // packaging) without loading each one into the form.
-  const toggleFlag: ToggleFlag = async (p, flag, value) => {
-    if (busy) return
-    setBusy(true)
-    try {
+  const toggleFlag: ToggleFlag = (p, flag, value) =>
+    list.run(async () => {
       const saved = await updatePackaging({ ...p, [flag]: value })
-      setItems((list) => list.map((x) => (x.id === saved.id ? saved : x)))
+      list.replaceItem(saved)
       // Keep the form in step, without touching other unsaved edits there.
-      if (editingId === saved.id) setDraft((d) => ({ ...d, [flag]: saved[flag] }))
-      setStatus({ kind: 'info', text: 'Ambalaža je sačuvana.' })
-    } catch (err) {
-      setStatus({ kind: 'error', text: err instanceof Error && err.message ? err.message : 'Čuvanje nije uspelo.' })
-    } finally {
-      setBusy(false)
-    }
-  }
+      if (list.editingKey === rowKey(saved)) setDraft((d) => ({ ...d, [flag]: saved[flag] }))
+      return SAVED
+    }, SAVE_FAILED)
 
   const columns = buildColumns(toggleFlag, busy)
-
-  const print = (rows: Packaging[]) => {
-    flushSync(() => setPrintRows(rows))
-    window.print()
-  }
 
   return (
     <div className="screen packaging">
@@ -262,7 +182,7 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
       </ScreenHeader>
 
       <main className="screen__main">
-        <form className="packaging__form" aria-label="Ambalaža" onSubmit={handleSave}>
+        <form className="packaging__form" aria-label="Ambalaža" onSubmit={list.save}>
           <div className="packaging__panel">
             <TextField
               label="Naziv"
@@ -295,8 +215,8 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
           <div className="screen__actions">
             <ActionButton icon="📄" label="Novi" onClick={handleNew} disabled={busy || !ready} />
             <ActionButton icon="✔" label="Snimi" type="submit" primary disabled={busy || !ready} />
-            <ActionButton icon="✖" label="Briši" onClick={handleDelete} danger disabled={busy || !ready} />
-            <StatusLine status={status} />
+            <ActionButton icon="✖" label="Briši" onClick={list.remove} danger disabled={busy || !ready} />
+            <StatusLine status={list.status} />
           </div>
         </form>
 
@@ -316,69 +236,28 @@ export function PackagingScreen({ onBack }: PackagingScreenProps) {
           ))}
         </fieldset>
 
-        <div className="screen__grid">
-          {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
-          {loadState === 'error' && (
-            <div className="screen__grid-state" role="alert">
-              <p>Ambalaža nije učitana.</p>
-              <button type="button" onClick={retryLoad}>
-                Pokušaj ponovo
-              </button>
-            </div>
-          )}
-          {ready && (
-            <DataGrid
-              label="Ambalaža"
-              columns={columns}
-              rows={filtered}
-              getRowKey={rowKey}
-              selectedKey={editingId === null ? null : String(editingId)}
-              onSelect={selectRow}
-              exportName="ambalaza"
-              xmlNames={{ root: 'packaging', row: 'item' }}
-              onPrint={print}
-              onMessage={(kind, text) => setStatus({ kind, text })}
-            />
-          )}
-        </div>
+        <ScreenGrid loadState={list.loadState} errorText="Ambalaža nije učitana." onRetry={list.retryLoad}>
+          <DataGrid
+            label="Ambalaža"
+            columns={columns}
+            rows={filtered}
+            getRowKey={rowKey}
+            selectedKey={list.editingKey}
+            onSelect={list.selectRecord}
+            exportName="ambalaza"
+            xmlNames={{ root: 'packaging', row: 'item' }}
+            onPrint={print}
+            onMessage={(kind, text) => list.setStatus({ kind, text })}
+          />
+        </ScreenGrid>
       </main>
 
       <ScreenFooter />
 
       {/* Printed instead of the screen (see @media print in ScreenChrome.css). */}
-      <section className="screen__print">{printRows && <PackagingPrintout rows={printRows} />}</section>
-    </div>
-  )
-}
-
-/** The "Ambalaža" report: ID, Naziv, Tezina, then "*** Kraj izveštaja ***". */
-function PackagingPrintout({ rows }: { rows: Packaging[] }) {
-  return (
-    <div className="packaging__print">
-      <h2 className="screen__print-title">Ambalaža</h2>
-      <table className="screen__print-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Naziv</th>
-            <th>Tezina</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.id}>
-              <td>{p.id}</td>
-              <td>{p.name}</td>
-              <td className="screen__num">{formatDecimal(p.weight)}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className="screen__print-end">
-            <td colSpan={3}>*** Kraj izveštaja ***</td>
-          </tr>
-        </tfoot>
-      </table>
+      <section className="screen__print">{printRows && (
+          <PrintedList title="Ambalaža" columns={PRINT_COLUMNS} rows={printRows} getKey={rowKey} />
+        )}</section>
     </div>
   )
 }
