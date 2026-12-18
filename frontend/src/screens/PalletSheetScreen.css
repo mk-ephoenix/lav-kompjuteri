@@ -1,0 +1,165 @@
+/* Paletni list (Presipanje) (UI preview): the form column and the sheets
+   grid. Header, buttons, grid, footer and fields are in
+   components/ScreenChrome.css, DataGrid.css and FormFields.css. */
+
+/* Small windows: the page scrolls both ways; only the grid gives up height. */
+.pallet-sheet__main {
+  padding-top: 6px;
+  overflow: auto;
+}
+
+.pallet-sheet__row {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.pallet-sheet__form {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 400px;
+
+  & > * {
+    flex: none;
+  }
+}
+
+.pallet-sheet__kicker {
+  margin: 0;
+  color: #8a8a8a;
+  font: 700 26px/1.2 'Times New Roman', Georgia, serif;
+}
+
+.pallet-sheet__heading {
+  margin: 0 0 10px;
+  font: 700 26px/1.2 'Times New Roman', Georgia, serif;
+  text-align: center;
+}
+
+.pallet-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px 18px;
+  border: 1px solid #1a2a9a;
+
+  & select,
+  & textarea,
+  & .pallet-sheet__packaging input {
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+
+  & textarea {
+    height: 40px;
+    resize: vertical;
+  }
+}
+
+.pallet-sheet__fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 4px;
+  align-items: center;
+
+  & .form-field label {
+    text-align: left;
+  }
+}
+
+.pallet-sheet__number label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pallet-sheet__above {
+  margin-bottom: -8px;
+}
+
+.pallet-sheet__fruit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  & select {
+    width: 140px;
+  }
+}
+
+/* Kvalitet: radio buttons in two columns (4 + 3), as in the old app. */
+.pallet-sheet__quality {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  gap: 4px 20px;
+  margin: 0;
+  padding: 2px 14px 8px;
+  border: 1px solid #c9b27a;
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}
+
+.pallet-sheet__weights {
+  grid-template-columns: 1fr 140px;
+  margin-top: 6px;
+}
+
+/* Kutije / Kese: dropdown, N count, P count. */
+.pallet-sheet__packaging {
+  display: grid;
+  grid-template-columns: 38px 172px auto 34px auto 34px;
+  gap: 6px;
+  align-items: center;
+
+  & input {
+    min-width: 0;
+    text-align: right;
+  }
+}
+
+.pallet-sheet__actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+
+  & > :first-child {
+    grid-column: 2;
+  }
+
+  & .screen__status {
+    margin: 0 0 0 12px;
+  }
+}
+
+.pallet-sheet__grid {
+  flex: 1 1 0;
+  min-width: 480px;
+  min-height: 300px;
+}
+
+.pallet-sheet__delete-icon {
+  color: #e01010;
+  font-weight: 700;
+}
