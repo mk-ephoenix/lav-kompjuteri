@@ -349,9 +349,17 @@ func (db *DB) ListReceiptNoteItems(ctx context.Context, noteID int64) ([]Receipt
 // largest leading number of all existing numbers + 1 ("9536/2" counts as
 // 9536, "99" as 99), e.g. "9537". The user adds "/<purchase point>" by hand.
 func (db *DB) NextReceiptNoteNumber(ctx context.Context) (string, error) {
-	rows, err := db.sql.QueryContext(ctx, "SELECT number FROM receipt_notes")
+	return nextLeadingNumber(ctx, db.sql, "SELECT number FROM receipt_notes", "receipt note numbers")
+}
+
+// nextLeadingNumber returns the largest leading number of the text values
+// query returns, + 1 ("9536/2" counts as 9536, "99" as 99; "1" if none).
+// Values without leading digits, or too long for int64, are ignored. what
+// names the values in errors.
+func nextLeadingNumber(ctx context.Context, q querier, query, what string) (string, error) {
+	rows, err := q.QueryContext(ctx, query)
 	if err != nil {
-		return "", fmt.Errorf("reading receipt note numbers: %w", err)
+		return "", fmt.Errorf("reading %s: %w", what, err)
 	}
 	defer rows.Close()
 
@@ -359,19 +367,18 @@ func (db *DB) NextReceiptNoteNumber(ctx context.Context) (string, error) {
 	for rows.Next() {
 		var number string
 		if err := rows.Scan(&number); err != nil {
-			return "", fmt.Errorf("scanning receipt note number: %w", err)
+			return "", fmt.Errorf("scanning %s: %w", what, err)
 		}
 		end := 0
 		for end < len(number) && number[end] >= '0' && number[end] <= '9' {
 			end++
 		}
-		// Numbers without leading digits, or too long for int64, are ignored.
 		if n, err := strconv.ParseInt(number[:end], 10, 64); err == nil && n > highest {
 			highest = n
 		}
 	}
 	if err := rows.Err(); err != nil {
-		return "", fmt.Errorf("reading receipt note numbers: %w", err)
+		return "", fmt.Errorf("reading %s: %w", what, err)
 	}
 	return strconv.FormatInt(highest+1, 10), nil
 }
@@ -621,7 +628,8 @@ func (db *DB) DailyReceiptReport(ctx context.Context, date string) ([]DailyRecei
 }
 
 // SupplierBalance sums all receipt notes and payments of the supplier with
-// code. It returns ErrNoteSupplierEmpty or ErrUnknownSupplier (wrapped).
+// code. Žiralno and Gotovina payments count as financial, Robno and Razlika
+// u ceni as paid in goods. It returns ErrNoteSupplierEmpty or ErrUnknownSupplier (wrapped).
 func (db *DB) SupplierBalance(ctx context.Context, code string) (SupplierBalance, error) {
 	// One transaction, so the sums are consistent with each other.
 	tx, err := db.sql.BeginTx(ctx, nil)
@@ -663,8 +671,8 @@ func (db *DB) SupplierBalance(ctx context.Context, code string) (SupplierBalance
 	}
 
 	err = tx.QueryRowContext(ctx, `
-		SELECT total(CASE WHEN kind = 'financial' THEN amount END),
-		       total(CASE WHEN kind = 'goods' THEN amount END)
+		SELECT total(CASE WHEN kind IN ('transfer', 'cash') THEN amount END),
+		       total(CASE WHEN kind IN ('goods', 'price_difference') THEN amount END)
 		FROM supplier_payments WHERE supplier_id = ?`, id).Scan(&b.FinancialPaid, &b.GoodsPaid)
 	if err != nil {
 		return SupplierBalance{}, fmt.Errorf("reading supplier %q payments: %w", code, err)

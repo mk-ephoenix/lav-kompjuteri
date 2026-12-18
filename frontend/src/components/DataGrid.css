@@ -215,3 +215,37 @@
     border-color: #d2654f;
   }
 }
+
+/* The fixed totals row under the rows ("UKUPNO"), as in the old app: the
+   cells' own background, a line above, the header table's column widths. */
+.data-grid__foot {
+  flex: none;
+  overflow: hidden;
+  border-top: 1px solid #b6a26a;
+}
+
+.data-grid__table.data-grid__totals {
+  & th,
+  & td {
+    height: 24px;
+    padding: 2px 3px;
+    border-right: 1px solid #ddd8c4;
+    border-bottom: 0;
+    background: #fffbd8;
+    font: 400 13px/1.2 Arial, Helvetica, sans-serif;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  & td.data-grid__cell--right {
+    text-align: right;
+  }
+
+  & td.data-grid__cell--center {
+    text-align: center;
+  }
+
+  & .data-grid__tool-cell {
+    border-right: 0;
+  }
+}

@@ -1,7 +1,7 @@
 # frontend – React 19 + TypeScript + Vite (Wails UI)
 
-- Entry: `src/main.tsx` → `src/App.tsx` → `src/pages/`.
-- Structure: `src/pages/` (screens, `<Name>Screen.tsx`), `src/components/`, `src/api/` (typed wrappers around Wails bindings), `src/types/`, `src/hooks/`, `src/utils/`.
+- Entry: `src/main.tsx` → `src/App.tsx` → `src/screens/`.
+- Structure: `src/screens/` (`<Name>Screen.tsx`), `src/components/`, `src/api/` (typed wrappers around Wails bindings), `src/types/`, `src/hooks/`, `src/utils/`.
 - Navigation: hash routes (`#/suppliers`) via `src/hooks/useHashRoute.ts`; `App.tsx` maps a route to a screen. `''` is the home screen, which is where the app starts.
 - UI text is Serbian (Latin script), exactly as in `docs/screens/<screen>/DESCRIPTION.md`; code is English.
 - `wailsjs/` is **generated** by Wails from the Go `backend.App` methods (`wails dev`, `wails build` or `wails generate module`). Never edit it by hand; commit the regenerated files with the Go change.

@@ -11,8 +11,8 @@ A description must let someone rebuild the screen exactly from COMMON.md + DESCR
 
 ## 1. Find the screen
 
-- Match the name to a folder in `docs/screens/` like `/implement-screen` does (case-insensitive; spaces, `-`, `_` equal; Serbian names via the home screen ids in `frontend/src/pages/HomeScreen.tsx`, e.g. `Ambalaža` → `packaging`). Ask if it's unclear.
-- Read COMMON.md, the screen's DESCRIPTION.md and screenshots, and its code: `frontend/src/pages/<Name>Screen.tsx` (+ `.css`), the `src/api/` and `src/types/` files it uses, the Go methods behind them (`backend/<feature>.go`, `backend/internal/database/<table>.go`) and its sample data in `backend/devseed_dev.go`.
+- Match the name to a folder in `docs/screens/` like `/implement-screen` does (case-insensitive; spaces, `-`, `_` equal; Serbian names via the home screen ids in `frontend/src/screens/HomeScreen.tsx`, e.g. `Ambalaža` → `packaging`). Ask if it's unclear.
+- Read COMMON.md, the screen's DESCRIPTION.md and screenshots, and its code: `frontend/src/screens/<Name>Screen.tsx` (+ `.css`), the `src/api/` and `src/types/` files it uses, the Go methods behind them (`backend/<feature>.go`, `backend/internal/database/<table>.go`) and its sample data in `backend/devseed_dev.go`.
 
 ## 2. Classify what the user asked for
 

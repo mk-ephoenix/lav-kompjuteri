@@ -2,7 +2,7 @@
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, lookups, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
-This file describes the screen **as it is built now** (`frontend/src/pages/ReceiptNoteScreen.tsx`). The screenshots next to it show the old app; differences are listed at the end.
+This file describes the screen **as it is built now** (`frontend/src/screens/ReceiptNoteScreen.tsx`). The screenshots next to it show the old app; differences are listed at the end.
 
 ## Identity
 
@@ -14,7 +14,7 @@ This file describes the screen **as it is built now** (`frontend/src/pages/Recei
 
 ## Tabs
 
-Two tabs under the header, the active one green: `Unos podataka` (opens first) and `Listanje prijemnih listova`.
+Two tabs (COMMON): `Unos podataka` (opens first) and `Listanje prijemnih listova`.
 
 ## Tab `Unos podataka`
 
@@ -28,7 +28,7 @@ Left: the note's header (300 px panel; in a short window it scrolls, as COMMON "
   * For a new note it is proposed as the next number only, without a slash: 1 + the highest number before the slash of all notes (`9536/2` → `9537`, `99` → `100`). The user adds `/<Otkupno mesto>` by hand. Changing `Otkupno mesto` doesn't change it; it can be overwritten and must be unique. If it can't be proposed: `Broj dokumenta nije predložen.`
   * 🔍 opens the lookup `Prijemni listovi` (columns as in the listing tab, but `Dobavljac` 240 px) with the notes of the supplier in `Sifra dobavljaca` (all notes when that is empty). Picking one opens it.
   * Enter opens the note with the typed number; if there is none while another note is open: `Prijemni list sa brojem <broj> ne postoji.`
-* `Datum` – date field with the calendar picker; today for a new note.
+* `Datum` – date (COMMON date field); today for a new note.
 * `Sifra dobavljaca` – text, max 10, then 🔍 (lookup `Dobavljači`: `Šifra` 70 px, `Ime i prezime` 220 px, `Adresa` 160 px, `Mesto` 120 px). The green framed box under it shows the supplier's name (bold), address, city and `Matični broj: …`, each on its own line (a line is left out when empty; COMMON, "Lookup"; unknown: `Nema dobavljača sa tom šifrom.`)
 * `Rok isplate u danima` – whole number, max 4 characters.
 * `Tip isplate` – framed radio group `Žiralno` / `Robno` / `Gotovina`.
@@ -88,7 +88,7 @@ Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 
 ## Data & Rules
 
 * Tables `receipt_notes` (number unique, purchase point, date, supplier by internal id, payment days and type, note) and `receipt_note_items` (fruit, packaging and its weight, price, gross, net, VAT rate, four counters). Deleting a note deletes its items.
-* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove i ne može se obrisati.`).
+* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove i ne može se obrisati.`).
 * Fruits come from the `Voće` screen. **Temporary:** supplier payments (`supplier_payments`) have no screen yet; `wails dev` fills them with sample data (four payments). The Isplate screen will own them.
 * Sample data (`wails dev`): 30 notes dated 10.–24.6.2021 at `Subotica`, `Caric` and `KOTRAZA`, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), every one with 1–3 items; supplier `300084` has eleven, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
 * TODO: in the old listing some dates are red; what that means is unknown, so all dates are black.

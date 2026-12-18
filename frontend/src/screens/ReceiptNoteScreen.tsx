@@ -33,6 +33,8 @@ import {
   type PrintColumn,
   type Status,
 } from '../components/ScreenChrome'
+import { DateField } from '../components/DateField'
+import { ScreenTabs, type ScreenTab } from '../components/ScreenTabs'
 import { BackArrowIcon } from '../components/TileIcons'
 import { usePrintJob } from '../hooks/usePrintJob'
 import { errorMessage, useRecordList } from '../hooks/useRecordList'
@@ -51,6 +53,10 @@ import './ReceiptNoteScreen.css'
 // right) and "Listanje prijemnih listova" (notes and their items).
 
 type Tab = 'entry' | 'list'
+const TABS: readonly ScreenTab<Tab>[] = [
+  { id: 'entry', label: 'Unos podataka' },
+  { id: 'list', label: 'Listanje prijemnih listova' },
+]
 
 /** The note header form (left panel of "Unos podataka"). */
 interface HeaderDraft {
@@ -617,22 +623,16 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
         </nav>
       </ScreenHeader>
 
-      <div className="receipt-note__tabs" role="tablist" aria-label="Prijemni list">
-        <button type="button" role="tab" aria-selected={tab === 'entry'} onClick={() => setTab('entry')}>
-          Unos podataka
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'list'}
-          onClick={() => {
-            setTab('list')
-            setItemsVersion((v) => v + 1)
-          }}
-        >
-          Listanje prijemnih listova
-        </button>
-      </div>
+      <ScreenTabs
+        label="Prijemni list"
+        tabs={TABS}
+        value={tab}
+        onChange={(t) => {
+          setTab(t)
+          // Opening the listing reloads the items changed in "Unos podataka".
+          if (t === 'list') setItemsVersion((v) => v + 1)
+        }}
+      />
 
       <main className="screen__main receipt-note__main">
         {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
@@ -691,12 +691,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
               </div>
               <div className="receipt-note__row">
                 <label htmlFor={ids.date}>Datum</label>
-                <input
-                  id={ids.date}
-                  type="date"
-                  value={header.date}
-                  onChange={(e) => setHeader((h) => ({ ...h, date: e.target.value }))}
-                />
+                <DateField id={ids.date} value={header.date} onChange={(date) => setHeader((h) => ({ ...h, date }))} />
               </div>
               <div className="receipt-note__row">
                 <label htmlFor={ids.supplier}>Sifra dobavljaca</label>

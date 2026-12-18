@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import './FilterBar.css'
 
 // Radio buttons in a framed bar above a grid that decide which rows it shows
@@ -14,9 +14,11 @@ interface FilterBarProps<F extends string> {
   value: F
   onChange: (value: F) => void
   className?: string
+  /** Extra controls after the options, e.g. the year next to "Isplate u godini:". */
+  children?: ReactNode
 }
 
-export function FilterBar<F extends string>({ options, value, onChange, className }: FilterBarProps<F>) {
+export function FilterBar<F extends string>({ options, value, onChange, className, children }: FilterBarProps<F>) {
   const name = useId()
   return (
     <fieldset className={`filter-bar${className ? ` ${className}` : ''}`}>
@@ -27,6 +29,7 @@ export function FilterBar<F extends string>({ options, value, onChange, classNam
           {o.label}
         </label>
       ))}
+      {children}
     </fieldset>
   )
 }

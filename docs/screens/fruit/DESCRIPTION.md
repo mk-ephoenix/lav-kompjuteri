@@ -2,7 +2,7 @@
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, lookups, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
-This file describes the screen **as it is built now** (`frontend/src/pages/FruitScreen.tsx`). The screenshots next to it show the old app (where the screen was called `Artikli`); differences are listed at the end. Open questions are marked `TODO`.
+This file describes the screen **as it is built now** (`frontend/src/screens/FruitScreen.tsx`). The screenshots next to it show the old app (where the screen was called `Artikli`); differences are listed at the end. Open questions are marked `TODO`.
 
 ## Identity
 

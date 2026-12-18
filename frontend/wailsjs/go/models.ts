@@ -1,5 +1,9 @@
 export namespace backend {
 	
+	export interface ImportTable {
+	    fileName: string;
+	    rows: string[][];
+	}
 	export interface Status {
 	    ok: boolean;
 	    error?: string;
@@ -42,6 +46,17 @@ export namespace database {
 	    weight: number;
 	    frozenGoods: boolean;
 	    oldPackaging: boolean;
+	}
+	export interface Payment {
+	    id: number;
+	    date: string;
+	    supplierCode: string;
+	    supplierName: string;
+	    amount: number;
+	    kind: string;
+	    receiptNumber: string;
+	    bankAccount: string;
+	    note: string;
 	}
 	export interface PurchasePoint {
 	    id: number;

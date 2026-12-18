@@ -2,7 +2,7 @@
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
-This file describes the screen **as it is built now** (`frontend/src/pages/SuppliersScreen.tsx`). The screenshots next to it show the old app: the screen with its right-click menu, the ID cards, the purchase contract (screenshots 161344–161359, the source of the contract text) and the printed list. Differences are listed at the end. Open questions are marked `TODO`.
+This file describes the screen **as it is built now** (`frontend/src/screens/SuppliersScreen.tsx`). The screenshots next to it show the old app: the screen with its right-click menu, the ID cards, the purchase contract (screenshots 161344–161359, the source of the contract text) and the printed list. Differences are listed at the end. Open questions are marked `TODO`.
 
 ## Identity
 
@@ -95,7 +95,7 @@ At the left of the screen, as wide as its fields.
 * `Ime` is required. All other fields are optional free text, limited only by the form's lengths. TODO: confirm whether `Matični broj` (13 or 8 digits), `PIB` (9) and `BPG` (12) should be checked.
 * Sample data: 26 invented suppliers.
 * TODO: `Sabirno mesto` should probably be chosen from the collection points (`Otkupno mesto` screen) once that exists.
-* A supplier with receipt notes can't be deleted: `Dobavljač ima prijemne listove i ne može se obrisati.`
+* A supplier with receipt notes or payouts can't be deleted: `Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`
 
 ## Overrides of COMMON
 
