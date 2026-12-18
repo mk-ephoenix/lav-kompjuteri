@@ -132,6 +132,11 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 * Records are stored in the local SQLite database through Go bindings; messages from Go that the user sees are Serbian.
 * **Sample data:** `wails dev` fills an empty table with sample records (`backend/devseed_dev.go`); the installed app starts empty. Sample data never contains real people's data.
 
+## UI Previews
+
+* A screen whose description says **Status: UI preview** is built for looks only (branch `feature/ui-previews`): the real layout with the shared components and sample rows kept in the screen's own folder (`src/screens/<id>/sampleData.ts`, never in `src/api`), and no data from Go. Under the header it shows `Prikaz – bez funkcija` (`components/PreviewNotice`); every button that would load, save, delete or print shows `Još nije urađeno.` in the status line instead. Tabs, selecting rows, grid sorting / search / right-click menu, dialogs opening and closing, and typing into fields work, so the screen can be looked at as it will be.
+* Implementing a preview screen later replaces the sample rows with bindings and removes the notice and the `Status` line.
+
 ## Differences from the Old App (all module screens)
 
 * One desktop window titled `Lav Kompjuteri` instead of a window with its own icon per screen.
