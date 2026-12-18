@@ -46,8 +46,10 @@ func main() {
 		},
 		BackgroundColour: &options.RGBA{R: 255, G: 255, B: 255, A: 1},
 		OnStartup:        func(ctx context.Context) { backend.Startup(app, ctx) },
-		OnShutdown:       func(ctx context.Context) { backend.Shutdown(app, ctx) },
-		Bind:             []any{app},
+		// Closing the window asks "Zatvoriti program?" first (backend/close.go).
+		OnBeforeClose: func(ctx context.Context) bool { return backend.BeforeClose(app, ctx) },
+		OnShutdown:    func(ctx context.Context) { backend.Shutdown(app, ctx) },
+		Bind:          []any{app},
 	})
 	if err != nil {
 		log.Fatal(err)

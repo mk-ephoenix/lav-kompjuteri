@@ -7,6 +7,21 @@
   background: #f0f0f0;
 }
 
+.data-grid__head {
+  flex: none;
+  overflow: hidden;
+}
+
+/* The rows table's own header row: zero height, so it stays a real table
+   header for screen readers without showing (the visible one is above). */
+.data-grid__table .data-grid__sr-head th {
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  line-height: 0;
+}
+
 .data-grid__scroll {
   flex: 1;
   min-height: 0;
@@ -27,9 +42,6 @@
   color: #000;
 
   & th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     height: 40px;
     padding: 2px 4px;
     border-right: 1px solid #8cc46c;
@@ -66,11 +78,16 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  white-space: nowrap;
 
 }
 
 .data-grid__sort {
+  /* A long label ("Stara ambalaza") wraps at spaces onto a second line;
+     only a third line would be cut off. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   min-width: 0;
   padding: 0 2px;
   overflow: hidden;
@@ -79,8 +96,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
 
   &:hover {
@@ -134,17 +150,21 @@
   font-style: italic;
 }
 
+.data-grid__table .data-grid__tool-cell {
+  padding: 0;
+  border-right: 0;
+  text-align: center;
+}
+
+/* Table options (⧉): the header row's last cell, above the rows' scrollbar
+   and as wide as it. */
 .data-grid__tool {
-  /* Just above the grid's top-right corner, so it never covers a column header. */
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  margin-bottom: 3px;
-  z-index: 2;
-  padding: 0 4px;
+  width: 100%;
+  max-width: 17px;
+  padding: 0;
   border: 1px solid #9a9a9a;
   background: #fff;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
   cursor: pointer;
 
@@ -161,5 +181,18 @@
     margin: 0;
     vertical-align: middle;
     cursor: pointer;
+  }
+}
+
+.data-grid__cell--right {
+  text-align: right;
+}
+
+.data-grid__cell--center {
+  text-align: center;
+
+  & input {
+    margin: 0;
+    vertical-align: middle;
   }
 }

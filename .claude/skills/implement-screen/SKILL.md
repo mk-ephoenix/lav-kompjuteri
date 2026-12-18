@@ -5,7 +5,7 @@ description: Implement a UI screen from its spec in docs/screens/<screen-name>/.
 
 # Implement a screen
 
-Screen specs live in `docs/screens/<screen-name>/`. Each folder has a `DESCRIPTION.md` (the spec) and may have images (mockups such as `home.png`) and other files.
+Screen specs live in `docs/screens/<screen-name>/`. Each folder has a `DESCRIPTION.md` (the spec) and may have images (mockups such as `home.png`) and other files. Rules shared by all module screens are in `docs/screens/COMMON.md` (a file, not a screen folder).
 
 ## 1. Find the screen folder
 
@@ -15,6 +15,9 @@ Screen specs live in `docs/screens/<screen-name>/`. Each folder has a `DESCRIPTI
 
 ## 2. Read the whole spec
 
+- Read `docs/screens/COMMON.md` first: it describes the header, footer, action buttons, selecting, grid, context menu, printing and message patterns every module screen has, and how COMMON and a description work together. A module screen follows COMMON for everything its description doesn't say, except what its `## Overrides of COMMON` section lists. Build those parts with the shared components and hooks it names (`components/ScreenChrome`, `components/DataGrid`, `hooks/useRecordList`, `hooks/usePrintJob`), not new copies. Every table is a `DataGrid`, so it keeps the right-click menu.
+- If the description contradicts COMMON without listing it as an override, ask the user which is right before building.
+- If you would build something differently from what the description or COMMON says (you think another layout, behavior or rule is better), don't silently follow the spec or silently deviate: ask, with the spec's version and your recommendation side by side.
 - Read `DESCRIPTION.md` in full (match the file name case-insensitively: `DESCRIPTION.md`, `description.md`).
 - Open every image in the folder with the Read tool; mockups show layout, spacing and colors the text may leave out. When text and image disagree, the text wins. Mention the conflict to the user.
 - Read any other files in the folder too (sample data, notes).
@@ -24,7 +27,8 @@ Screen specs live in `docs/screens/<screen-name>/`. Each folder has a `DESCRIPTI
 
 - List what the screen contains: sections, components, interactions, and data.
 - If the screen needs data, write down the binding contract first: the Go method on `backend.App`, its parameters, and the JSON shape it returns (see "Frontend ↔ Go" in `docs/ARCHITECTURE.md`). There is no HTTP API. Data lives in the local SQLite database (`%AppData%\LavKompjuteri\app.db`); a new table is a new migration. The `/add-binding` skill has the step-by-step.
-- Ask the user only about real gaps that change the result. For small details, pick a sensible default and say so at the end.
+- Ask the user about contradictions, recommendations against the spec, and real gaps that change the result, all together before writing code, as COMMON.md ("How to ask") describes: one question per decision, recommended option first with its reason. For small details, pick a sensible default and say so at the end.
+- Write every answer into the description (or COMMON.md) so the question isn't asked again.
 
 ## 4. Implement
 
@@ -48,8 +52,11 @@ Follow the root `CLAUDE.md`, `frontend/CLAUDE.md` and `backend/CLAUDE.md`:
 - Go (if touched, repo root): `gofmt -l main.go backend && go vet ./... && go test ./...`.
 - Run the `code-reviewer` subagent on the change and fix what it finds.
 - New bindings go in the bindings table, new tables in the schema table of `docs/ARCHITECTURE.md`. New decisions go in its decisions log.
+- Update the screen's `DESCRIPTION.md` to match what was built, following the `/update-description` skill (step 3 there): defaults you chose and answers the user gave go in; parts that COMMON already covers come out; the user's exceptions go under `## Overrides of COMMON`.
+- Check for shared features, following the `/sync-common` skill for this screen: list features this screen now shares with other descriptions and offer to move them to COMMON.md (and, where the code is duplicated, into a shared component). Don't move anything without the user's OK.
 - Report back with:
   - which spec folder was used
   - what was built (files)
   - any spec items you skipped, or defaults you chose
+  - what changed in DESCRIPTION.md, and the shared-feature proposals waiting for an answer
   - check results

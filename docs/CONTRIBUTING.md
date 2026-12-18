@@ -39,6 +39,7 @@ Go (repo root, after the frontend build so `frontend/dist` exists):
 gofmt -l main.go backend   # must print nothing
 go vet ./...
 go test ./...
+go test -tags dev ./backend/...   # also runs the tests for wails-dev-only code (sample data)
 ```
 
 Desktop:

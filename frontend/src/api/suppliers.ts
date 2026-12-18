@@ -1,43 +1,26 @@
+// Typed wrappers around the supplier methods on backend.App
+// (backend/suppliers.go). Data is stored in the local SQLite database.
+// Rejections carry a Serbian message meant for the user
+// (e.g. "Dobavljač sa šifrom 12 već postoji.").
+import * as App from '../../wailsjs/go/backend/App'
 import type { Supplier } from '../types/supplier'
-import { SAMPLE_SUPPLIERS } from './sampleSuppliers'
-
-// TEMPORARY in-memory mock: the backend has no /api/suppliers yet.
-// The functions already have the shape of real fetch wrappers (async, throw an
-// Error with a message for the user), so the screen does not change when they
-// are replaced by calls to GET/POST/PUT/DELETE /api/suppliers.
-// Changes live only until the page is reloaded.
-
-let store: Supplier[] = SAMPLE_SUPPLIERS.map((s) => ({ ...s }))
+import { call } from './errors'
 
 /** All suppliers, newest first. */
-export async function listSuppliers(): Promise<Supplier[]> {
-  return store.map((s) => ({ ...s }))
+export function listSuppliers(): Promise<Supplier[]> {
+  return call(App.ListSuppliers())
 }
 
-/** Adds a supplier. Throws if the code is already taken. */
-export async function createSupplier(supplier: Supplier): Promise<Supplier> {
-  if (store.some((s) => s.code === supplier.code)) {
-    throw new Error(`Dobavljač sa šifrom ${supplier.code} već postoji.`)
-  }
-  store = [{ ...supplier }, ...store]
-  return { ...supplier }
+/** Adds a supplier. Rejects if the code is already taken. */
+export function createSupplier(supplier: Supplier): Promise<Supplier> {
+  return call(App.CreateSupplier(supplier))
 }
 
 /** Replaces the supplier that has `code` (the code itself may change). */
-export async function updateSupplier(code: string, supplier: Supplier): Promise<Supplier> {
-  if (!store.some((s) => s.code === code)) {
-    throw new Error(`Dobavljač sa šifrom ${code} ne postoji.`)
-  }
-  if (supplier.code !== code && store.some((s) => s.code === supplier.code)) {
-    throw new Error(`Dobavljač sa šifrom ${supplier.code} već postoji.`)
-  }
-  store = store.map((s) => (s.code === code ? { ...supplier } : s))
-  return { ...supplier }
+export function updateSupplier(code: string, supplier: Supplier): Promise<Supplier> {
+  return call(App.UpdateSupplier(code, supplier))
 }
 
-export async function deleteSupplier(code: string): Promise<void> {
-  if (!store.some((s) => s.code === code)) {
-    throw new Error(`Dobavljač sa šifrom ${code} ne postoji.`)
-  }
-  store = store.filter((s) => s.code !== code)
+export function deleteSupplier(code: string): Promise<void> {
+  return call(App.DeleteSupplier(code))
 }

@@ -15,6 +15,47 @@ var migrations = []string{
 		value      TEXT NOT NULL,
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
+
+	// 2: suppliers (dobavljači). id is internal; code is the user-facing,
+	// unique and editable supplier code (digits only, kept as text so leading
+	// zeroes survive).
+	`CREATE TABLE suppliers (
+		id                  INTEGER PRIMARY KEY,
+		code                TEXT NOT NULL UNIQUE,
+		name                TEXT NOT NULL,
+		address             TEXT NOT NULL DEFAULT '',
+		city                TEXT NOT NULL DEFAULT '',
+		phone               TEXT NOT NULL DEFAULT '',
+		registration_number TEXT NOT NULL DEFAULT '',
+		decision_number     TEXT NOT NULL DEFAULT '',
+		bank_account        TEXT NOT NULL DEFAULT '',
+		tax_id              TEXT NOT NULL DEFAULT '',
+		farm_id             TEXT NOT NULL DEFAULT '',
+		collection_point    INTEGER NOT NULL DEFAULT 0,
+		created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
+
+	// 3: packaging (ambalaža): crates and boxes. The id is shown to the user,
+	// so AUTOINCREMENT keeps a deleted id from being reused.
+	`CREATE TABLE packaging (
+		id            INTEGER PRIMARY KEY AUTOINCREMENT,
+		name          TEXT NOT NULL CHECK (name <> ''),
+		weight        REAL NOT NULL DEFAULT 0 CHECK (weight >= 0),
+		frozen_goods  INTEGER NOT NULL DEFAULT 0 CHECK (frozen_goods IN (0, 1)),
+		old_packaging INTEGER NOT NULL DEFAULT 0 CHECK (old_packaging IN (0, 1)),
+		created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
+
+	// 4: purchase points (otkupna mesta). The id is the "Sifra" the user sees,
+	// so AUTOINCREMENT keeps a deleted one from being reused.
+	`CREATE TABLE purchase_points (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		name       TEXT NOT NULL CHECK (name <> ''),
+		created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction
