@@ -136,6 +136,12 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
     }
   }
 
+  /**
+   * Takes a record deleted elsewhere on the screen out of the list (the form
+   * is left alone; call startNew if it showed that record).
+   */
+  const removeItem = (key: string) => setItems((list) => list.filter((r) => getKey(r) !== key))
+
   /** Grid click / ↑↓: loads the record into the form. */
   const selectRecord = (record: T) => {
     // A save/delete in flight sets the form itself when it finishes.
@@ -222,6 +228,10 @@ export function useRecordList<T, D>(options: RecordListOptions<T, D>) {
     save,
     remove,
     replaceItem,
+    removeItem,
     run,
   }
 }
+
+/** What useRecordList returns, for screens that pass it to a sub-component. */
+export type RecordList<T, D> = ReturnType<typeof useRecordList<T, D>>

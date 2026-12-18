@@ -2,7 +2,12 @@
 
 package backend
 
-import "testing"
+import (
+	"strconv"
+	"testing"
+
+	"github.com/mk-ephoenix/lav-kompjuteri/backend/internal/database"
+)
 
 // Run with: go test -tags dev ./backend/
 func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
@@ -36,7 +41,14 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 	}
 	fruits, err := a.ListFruits()
 	if err != nil || len(fruits) != len(sampleFruits) {
-		t.Errorf("ListFruits = %+v, %v; want %d fruits", fruits, err, len(sampleFruits))
+		t.Fatalf("ListFruits = %+v, %v; want %d fruits", fruits, err, len(sampleFruits))
+	}
+	for i, f := range fruits { // in order, with packaging resolved by name
+		want := sampleFruits[i]
+		if f.Name != want.Name || f.Price != want.Price || f.PackagingName != want.PackagingName ||
+			(want.PackagingName != "" && f.PackagingID == 0) || f.FrozenGoods != want.FrozenGoods || f.VATRate != 10 {
+			t.Errorf("fruit %d = %+v, want %+v", i, f, want)
+		}
 	}
 	notes, err := a.ListReceiptNotes()
 	if err != nil || len(notes) != len(sampleReceiptNotes) {
@@ -49,9 +61,30 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 			t.Errorf("note %+v with %d items (%v), want %q with %d items", n, len(items), err, want.number, len(want.items))
 		}
 	}
-	balance, err := a.GetSupplierBalance(sampleSupplierPayments[0].SupplierCode)
-	if err != nil || balance.GoodsValue == 0 || balance.FinancialPaid != 50000 || balance.GoodsPaid != 3500 {
-		t.Errorf("GetSupplierBalance = %+v, %v; want goods and both sample payments", balance, err)
+	payments, err := a.ListPayments()
+	if err != nil || len(payments) != len(samplePayments) {
+		t.Fatalf("ListPayments = %d rows, %v; want %d", len(payments), err, len(samplePayments))
+	}
+	if next, err := a.NextPaymentReceiptNumber(); err != nil || next != strconv.Itoa(len(samplePayments)+1) {
+		t.Errorf("NextPaymentReceiptNumber = %q, %v; want the one after the sample receipts", next, err)
+	}
+	// Every sample supplier's balance counts its sample payments by kind.
+	paid := map[string][2]float64{} // financial, goods
+	for _, p := range samplePayments {
+		sums := paid[p.SupplierCode]
+		switch p.Kind {
+		case database.PaymentKindTransfer, database.PaymentKindCash:
+			sums[0] += p.Amount
+		default:
+			sums[1] += p.Amount
+		}
+		paid[p.SupplierCode] = sums
+	}
+	for code, sums := range paid {
+		balance, err := a.GetSupplierBalance(code)
+		if err != nil || balance.GoodsValue == 0 || balance.FinancialPaid != sums[0] || balance.GoodsPaid != sums[1] {
+			t.Errorf("GetSupplierBalance(%s) = %+v, %v; want goods and paid %v", code, balance, err, sums)
+		}
 	}
 }
 

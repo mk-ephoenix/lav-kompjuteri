@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { listFruits } from '../api/fruits'
 import { listPackaging } from '../api/packaging'
 import { listPurchasePoints } from '../api/purchasePoints'
 import {
@@ -8,7 +9,6 @@ import {
   deleteReceiptNote,
   deleteReceiptNoteItem,
   getSupplierBalance,
-  listFruits,
   listReceiptNoteItems,
   listReceiptNotes,
   nextReceiptNoteNumber,
@@ -18,6 +18,7 @@ import {
 import { listSuppliers } from '../api/suppliers'
 import { CompanyReport } from '../components/CompanyReport'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
+import { LookupButton } from '../components/FormFields'
 import { LookupDialog } from '../components/LookupDialog'
 import { PalletLabel } from '../components/PalletLabel'
 import { ReceiptNotePrintout } from '../components/ReceiptNotePrintout'
@@ -32,12 +33,15 @@ import {
   type PrintColumn,
   type Status,
 } from '../components/ScreenChrome'
+import { DateField } from '../components/DateField'
+import { ScreenTabs, type ScreenTab } from '../components/ScreenTabs'
 import { BackArrowIcon } from '../components/TileIcons'
 import { usePrintJob } from '../hooks/usePrintJob'
 import { errorMessage, useRecordList } from '../hooks/useRecordList'
 import type { Packaging } from '../types/packaging'
 import type { PurchasePoint } from '../types/purchasePoint'
-import type { Fruit, ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
+import type { Fruit } from '../types/fruit'
+import type { ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
 import type { Supplier } from '../types/supplier'
 import { formatGridDate, formatPrintDate, toIsoDate } from '../utils/formatDate'
 import { formatDecimal, parseDecimal } from '../utils/formatNumber'
@@ -49,6 +53,10 @@ import './ReceiptNoteScreen.css'
 // right) and "Listanje prijemnih listova" (notes and their items).
 
 type Tab = 'entry' | 'list'
+const TABS: readonly ScreenTab<Tab>[] = [
+  { id: 'entry', label: 'Unos podataka' },
+  { id: 'list', label: 'Listanje prijemnih listova' },
+]
 
 /** The note header form (left panel of "Unos podataka"). */
 interface HeaderDraft {
@@ -373,6 +381,24 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
       return next
     })
 
+  // Picking a fruit fills in its defaults from the Voće screen: Cena (when not
+  // 0) and Ambalaža with its Tezina (when the fruit has one). They can still be
+  // changed per item.
+  // The list comes ordered by ID; the dropdown is alphabetical.
+  const fruitOptions = [...lists.fruits].sort((a, b) => a.name.localeCompare(b.name, 'sr-Latn'))
+
+  const selectFruit = (fruitId: number) => {
+    const fruit = lists.fruits.find((f) => f.id === fruitId)
+    const patch: Partial<ItemDraft> = { fruitId }
+    if (fruit && fruit.price > 0) patch.price = fruit.price.toFixed(2)
+    const pack = fruit && fruit.packagingId !== 0 ? lists.packaging.find((p) => p.id === fruit.packagingId) : undefined
+    if (pack) {
+      patch.packagingId = pack.id
+      patch.weight = pack.weight.toFixed(2)
+    }
+    changeItem(patch)
+  }
+
   const selectPackaging = (packagingId: number) => {
     // The crate weight ("Tezina", grams) comes from the packaging; it can be changed per item.
     const weight = lists.packaging.find((p) => p.id === packagingId)?.weight ?? 0
@@ -597,22 +623,16 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
         </nav>
       </ScreenHeader>
 
-      <div className="receipt-note__tabs" role="tablist" aria-label="Prijemni list">
-        <button type="button" role="tab" aria-selected={tab === 'entry'} onClick={() => setTab('entry')}>
-          Unos podataka
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'list'}
-          onClick={() => {
-            setTab('list')
-            setItemsVersion((v) => v + 1)
-          }}
-        >
-          Listanje prijemnih listova
-        </button>
-      </div>
+      <ScreenTabs
+        label="Prijemni list"
+        tabs={TABS}
+        value={tab}
+        onChange={(t) => {
+          setTab(t)
+          // Opening the listing reloads the items changed in "Unos podataka".
+          if (t === 'list') setItemsVersion((v) => v + 1)
+        }}
+      />
 
       <main className="screen__main receipt-note__main">
         {loadState === 'loading' && <p className="screen__grid-state">Učitavanje…</p>}
@@ -667,18 +687,11 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     openByNumber()
                   }}
                 />
-                <button type="button" className="receipt-note__lookup" aria-label="Izaberi prijemni list" onClick={() => setLookup('note')}>
-                  🔍
-                </button>
+                <LookupButton label="Izaberi prijemni list" onClick={() => setLookup('note')} />
               </div>
               <div className="receipt-note__row">
                 <label htmlFor={ids.date}>Datum</label>
-                <input
-                  id={ids.date}
-                  type="date"
-                  value={header.date}
-                  onChange={(e) => setHeader((h) => ({ ...h, date: e.target.value }))}
-                />
+                <DateField id={ids.date} value={header.date} onChange={(date) => setHeader((h) => ({ ...h, date }))} />
               </div>
               <div className="receipt-note__row">
                 <label htmlFor={ids.supplier}>Sifra dobavljaca</label>
@@ -692,9 +705,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                   autoComplete="off"
                   onChange={(e) => setHeader((h) => ({ ...h, supplierCode: e.target.value }))}
                 />
-                <button type="button" className="receipt-note__lookup" aria-label="Izaberi dobavljača" onClick={() => setLookup('supplier')}>
-                  🔍
-                </button>
+                <LookupButton label="Izaberi dobavljača" onClick={() => setLookup('supplier')} />
               </div>
               <div className="receipt-note__supplier" aria-live="polite">
                 {supplier ? (
@@ -766,10 +777,10 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     id={itemIds.fruit}
                     className="receipt-note__fruit"
                     value={item.fruitId}
-                    onChange={(e) => changeItem({ fruitId: Number(e.target.value) })}
+                    onChange={(e) => selectFruit(Number(e.target.value))}
                   >
                     <option value={0} />
-                    {lists.fruits.map((f) => (
+                    {fruitOptions.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.name}
                       </option>

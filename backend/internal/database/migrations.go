@@ -57,8 +57,9 @@ var migrations = []string{
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
 
-	// 5: fruits (vrste voća) with their VAT rate in percent. TEMPORARY: filled
-	// by the dev seed only, until the Voće screen owns this table.
+	// 5: fruits (vrste voća) with their VAT rate in percent. Started as a
+	// temporary table for Prijemni list; the Voće screen owns it since
+	// migration 9 (the SQL below is unchanged, migrations are append-only).
 	`CREATE TABLE fruits (
 		id         INTEGER PRIMARY KEY AUTOINCREMENT,
 		name       TEXT NOT NULL CHECK (name <> ''),
@@ -67,8 +68,9 @@ var migrations = []string{
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
 
-	// 6: payments to suppliers, financial (money) or in goods. TEMPORARY:
-	// filled by the dev seed only, until the Isplate screen owns this table.
+	// 6: payments to suppliers, financial (money) or in goods. Started as a
+	// temporary dev-seed table; the Isplate screen owns it since migration 10
+	// (the SQL below is unchanged, migrations are append-only).
 	`CREATE TABLE supplier_payments (
 		id          INTEGER PRIMARY KEY AUTOINCREMENT,
 		supplier_id INTEGER NOT NULL REFERENCES suppliers (id) ON DELETE RESTRICT,
@@ -119,6 +121,41 @@ var migrations = []string{
 	CREATE INDEX receipt_note_items_receipt_note_id ON receipt_note_items (receipt_note_id);
 	CREATE INDEX receipt_note_items_fruit_id ON receipt_note_items (fruit_id);
 	CREATE INDEX receipt_note_items_packaging_id ON receipt_note_items (packaging_id)`,
+
+	// 9: the Voće screen owns the fruits table: a default price and packaging
+	// (NULL = none) for new receipt note items, and a frozen-goods flag.
+	// vat_rate stays; it is not editable yet.
+	`ALTER TABLE fruits ADD COLUMN price REAL NOT NULL DEFAULT 0 CHECK (price >= 0);
+	ALTER TABLE fruits ADD COLUMN packaging_id INTEGER REFERENCES packaging (id) ON DELETE RESTRICT;
+	ALTER TABLE fruits ADD COLUMN frozen_goods INTEGER NOT NULL DEFAULT 0 CHECK (frozen_goods IN (0, 1));
+	CREATE INDEX fruits_packaging_id ON fruits (packaging_id)`,
+
+	// 10: the Isplate screen owns supplier_payments. Rebuilt (SQLite can't
+	// change a CHECK in place) with four kinds, the receipt number ("Broj
+	// priznanice", not unique), bank account and note; existing rows keep
+	// their ids, "financial" becomes "transfer" (Žiralno). Nothing references
+	// this table, so dropping it is safe with foreign keys on.
+	`CREATE TABLE supplier_payments_new (
+		id             INTEGER PRIMARY KEY AUTOINCREMENT,
+		supplier_id    INTEGER NOT NULL REFERENCES suppliers (id) ON DELETE RESTRICT,
+		date           TEXT NOT NULL,
+		kind           TEXT NOT NULL CHECK (kind IN ('transfer', 'goods', 'cash', 'price_difference')),
+		amount         REAL NOT NULL CHECK (amount >= 0),
+		receipt_number TEXT NOT NULL DEFAULT '',
+		bank_account   TEXT NOT NULL DEFAULT '',
+		note           TEXT NOT NULL DEFAULT '',
+		created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		updated_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	) STRICT;
+	INSERT INTO supplier_payments_new (id, supplier_id, date, kind, amount, created_at, updated_at)
+		SELECT id, supplier_id, date,
+		       CASE kind WHEN 'financial' THEN 'transfer' ELSE 'goods' END,
+		       amount, created_at, created_at
+		FROM supplier_payments;
+	DROP TABLE supplier_payments;
+	ALTER TABLE supplier_payments_new RENAME TO supplier_payments;
+	CREATE INDEX supplier_payments_supplier_id ON supplier_payments (supplier_id);
+	CREATE INDEX supplier_payments_date ON supplier_payments (date)`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

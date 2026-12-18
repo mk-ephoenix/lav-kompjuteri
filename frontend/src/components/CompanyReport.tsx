@@ -37,6 +37,11 @@ interface CompanyReportProps<T> {
   title: string
   /** Under the title, large and underlined (e.g. the report's date). */
   subtitle?: string
+  /**
+   * Shown right of the title, which then moves left (e.g. the supplier box of
+   * "Isplate za dobavljača:").
+   */
+  titleAside?: ReactNode
   columns: ReportColumn<T>[]
   rows: T[]
   getKey: (row: T) => string
@@ -56,6 +61,7 @@ interface CompanyReportProps<T> {
 export function CompanyReport<T>({
   title,
   subtitle,
+  titleAside,
   columns,
   rows,
   getKey,
@@ -69,7 +75,14 @@ export function CompanyReport<T>({
       <header className="company-report__header">
         <CompanyBlock />
       </header>
-      <h2 className="company-report__title">{title}</h2>
+      {titleAside ? (
+        <div className="company-report__title-row">
+          <h2 className="company-report__title">{title}</h2>
+          {titleAside}
+        </div>
+      ) : (
+        <h2 className="company-report__title">{title}</h2>
+      )}
       {subtitle && <p className="company-report__subtitle">{subtitle}</p>}
       <table className="company-report__table">
         <colgroup>

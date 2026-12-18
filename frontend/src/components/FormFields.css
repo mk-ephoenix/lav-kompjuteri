@@ -1,0 +1,73 @@
+/* Form panel fields (FormFields.tsx). Each screen lays them out in its
+   panel's grid; this file only styles them. */
+
+.form-field {
+  display: contents;
+
+  & label {
+    white-space: nowrap;
+    text-align: right;
+  }
+}
+
+.form-field__input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  & input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+}
+
+.form-field--numeric input {
+  text-align: right;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid #ecc56a;
+  white-space: nowrap;
+  cursor: pointer;
+
+  & input {
+    margin: 0;
+  }
+}
+
+.lookup-button {
+  flex: none;
+  width: 28px;
+  height: 26px;
+  border: 1px solid #9a9a9a;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff, #e4e4e4);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}

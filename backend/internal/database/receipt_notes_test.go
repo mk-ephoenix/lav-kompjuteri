@@ -68,8 +68,8 @@ func TestListFruitsAndSeed(t *testing.T) {
 		t.Errorf("second SeedFruits = %v, %v; want false, nil", seeded, err)
 	}
 	list, _ := db.ListFruits(ctx)
-	if len(list) != 2 || list[0].Name != "Malina" || list[0].VATRate != 20 || list[1].Name != "visnja" {
-		t.Errorf("ListFruits = %+v, want by name, case-insensitive", list)
+	if len(list) != 2 || list[0].Name != "visnja" || list[1].Name != "Malina" || list[1].VATRate != 20 {
+		t.Errorf("ListFruits = %+v, want by id, with the seeded VAT rates", list)
 	}
 }
 
@@ -376,11 +376,13 @@ func TestSupplierBalance(t *testing.T) {
 	other.SupplierCode = f.otherCode
 	f.addNote(t, other, ReceiptNoteItem{FruitID: f.cherry.ID, Price: 1000, Net: 1})
 
-	if _, err := f.db.SeedSupplierPayments(ctx, []SupplierPayment{
-		{SupplierCode: f.supplier, Date: "2021-06-20", Kind: PaymentFinancial, Amount: 500},
-		{SupplierCode: f.supplier, Date: "2021-06-21", Kind: PaymentFinancial, Amount: 100.5},
-		{SupplierCode: f.supplier, Date: "2021-06-21", Kind: PaymentGoods, Amount: 19.5},
-		{SupplierCode: f.otherCode, Date: "2021-06-21", Kind: PaymentGoods, Amount: 1},
+	// Žiralno and Gotovina are financial, Robno and Razlika u ceni goods.
+	if _, err := f.db.SeedPayments(ctx, []Payment{
+		{SupplierCode: f.supplier, Date: "2021-06-20", Kind: PaymentKindTransfer, Amount: 500},
+		{SupplierCode: f.supplier, Date: "2021-06-21", Kind: PaymentKindCash, Amount: 100.5},
+		{SupplierCode: f.supplier, Date: "2021-06-21", Kind: PaymentKindGoods, Amount: 12},
+		{SupplierCode: f.supplier, Date: "2021-06-22", Kind: PaymentKindPriceDifference, Amount: 7.5},
+		{SupplierCode: f.otherCode, Date: "2021-06-21", Kind: PaymentKindGoods, Amount: 1},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -406,36 +408,6 @@ func TestSupplierBalance(t *testing.T) {
 	}
 	if _, err := f.db.SupplierBalance(ctx, "999"); !errors.Is(err, ErrUnknownSupplier) {
 		t.Errorf("SupplierBalance unknown code: err = %v", err)
-	}
-}
-
-func TestSeedSupplierPayments(t *testing.T) {
-	ctx := context.Background()
-	f := newReceiptFixture(t)
-
-	tests := []struct {
-		name string
-		p    SupplierPayment
-		want error
-	}{
-		{"bad kind", SupplierPayment{SupplierCode: f.supplier, Date: "2021-06-14", Kind: "cash"}, ErrInvalidSupplierPayment},
-		{"bad date", SupplierPayment{SupplierCode: f.supplier, Date: "x", Kind: PaymentGoods}, ErrInvalidSupplierPayment},
-		{"negative amount", SupplierPayment{SupplierCode: f.supplier, Date: "2021-06-14", Kind: PaymentGoods, Amount: -1}, ErrInvalidSupplierPayment},
-		{"unknown supplier", SupplierPayment{SupplierCode: "999", Date: "2021-06-14", Kind: PaymentGoods}, ErrUnknownSupplier},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if _, err := f.db.SeedSupplierPayments(ctx, []SupplierPayment{tt.p}); !errors.Is(err, tt.want) {
-				t.Errorf("err = %v, want %v", err, tt.want)
-			}
-		})
-	}
-	ok := SupplierPayment{SupplierCode: f.supplier, Date: "2021-06-14", Kind: PaymentGoods, Amount: 1}
-	if seeded, err := f.db.SeedSupplierPayments(ctx, []SupplierPayment{ok}); err != nil || !seeded {
-		t.Fatalf("SeedSupplierPayments = %v, %v", seeded, err)
-	}
-	if seeded, err := f.db.SeedSupplierPayments(ctx, []SupplierPayment{ok}); err != nil || seeded {
-		t.Errorf("second SeedSupplierPayments = %v, %v; want false, nil", seeded, err)
 	}
 }
 

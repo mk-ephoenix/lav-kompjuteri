@@ -1,8 +1,8 @@
 /* Purchase-point-only layout; header, buttons, grid, footer and printing are
    in components/ScreenChrome.css. */
 
-/* Form, buttons and table share one centered column; the grid's Naziv
-   column stretches to fill it. */
+/* The table is a centered column; the form panel is compact and centered
+   above it. */
 .purchase-point {
   --purchase-point-width: 560px;
 }
@@ -11,10 +11,11 @@
 
 .purchase-point__panel {
   display: grid;
-  grid-template-columns: auto 100px 1fr;
+  grid-template-columns: auto 100px 260px;
   gap: 10px 8px;
   align-items: center;
-  width: min(100%, var(--purchase-point-width));
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
   padding: 14px 30px 18px;
   border: 1px solid #ecc56a;

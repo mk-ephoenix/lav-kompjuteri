@@ -7,12 +7,12 @@ description: Audit all screen specs against docs/screens/COMMON.md - find featur
 
 `docs/screens/COMMON.md` holds what module screens share; each `docs/screens/<name>/DESCRIPTION.md` holds only what is specific to that screen, plus its `## Overrides of COMMON`. The home screen is not a module screen (only COMMON's *Navigation* applies to it); skip it except for navigation.
 
-This skill **proposes**; it changes files only after the user agrees to each item.
+This skill **proposes**; it changes files only after the user agrees to each item. (`/update-description` moves a shared feature into COMMON on its own; this skill is the full audit across all screens.)
 
 ## 1. Read
 
 - COMMON.md in full, every DESCRIPTION.md in `docs/screens/*/`.
-- When a finding depends on what the screen really does, check its code (`frontend/src/pages/<Name>Screen.tsx`, shared parts in `components/ScreenChrome.tsx` and `components/DataGrid.tsx`).
+- When a finding depends on what the screen really does, check its code (`frontend/src/screens/<Name>Screen.tsx`, shared parts in `components/ScreenChrome.tsx` and `components/DataGrid.tsx`).
 - If the user named one screen (e.g. right after `/implement-screen`), compare that screen with all others; otherwise compare all with all.
 
 ## 2. Find

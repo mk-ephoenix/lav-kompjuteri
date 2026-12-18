@@ -1,20 +1,14 @@
 // Typed wrappers around the receipt note methods on backend.App
-// (backend/receipt_notes.go, backend/fruits.go). Rejections carry a Serbian
+// (backend/receipt_notes.go). Rejections carry a Serbian
 // message for the user.
 import * as App from '../../wailsjs/go/backend/App'
 import type {
   DailyReceiptRow,
-  Fruit,
   ReceiptNote,
   ReceiptNoteItem,
   SupplierBalance,
 } from '../types/receiptNote'
 import { call } from './errors'
-
-/** Fruit kinds ("Vrsta voća"), by name. Temporary until the Voće screen. */
-export function listFruits(): Promise<Fruit[]> {
-  return call(App.ListFruits())
-}
 
 /** All receipt notes, newest first. */
 export function listReceiptNotes(): Promise<ReceiptNote[]> {
