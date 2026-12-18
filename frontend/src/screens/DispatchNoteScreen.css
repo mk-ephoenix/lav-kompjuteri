@@ -1,0 +1,301 @@
+/* Otpremnica (Lista utovara) (UI preview): the note panel, the items part and
+   the review tab. Header, buttons, grids, footer and fields are in
+   components/ScreenChrome.css, DataGrid.css and FormFields.css. */
+
+/* Small windows: the page scrolls both ways; only the grids give up height. */
+.dispatch-note__main {
+  padding-top: 10px;
+  overflow: auto;
+}
+
+.dispatch-note__delete-icon {
+  color: #e01010;
+  font-weight: 700;
+}
+
+/* ---- Unos otpremnice ---- */
+
+.dispatch-note__entry {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.dispatch-note__panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  width: 380px;
+  box-sizing: border-box;
+  padding: 22px 26px 14px 46px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & > * {
+    flex: none;
+  }
+
+  & .screen__status {
+    min-height: 1.3em;
+    margin: 0;
+    text-align: center;
+  }
+}
+
+/* Label | input; Ime kupca, Adresa and Napomena have the label above. */
+.dispatch-note__fields {
+  display: grid;
+  grid-template-columns: max-content 168px;
+  gap: 6px 10px;
+  align-items: center;
+
+  & .form-field label {
+    text-align: left;
+  }
+}
+
+.dispatch-note__number {
+  & label {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  & input {
+    height: 28px !important;
+    font-size: 18px !important;
+    font-weight: 700;
+  }
+}
+
+.dispatch-note__above {
+  & label,
+  & .form-field__input {
+    grid-column: 1 / -1;
+  }
+
+  & label {
+    margin-top: 6px;
+  }
+}
+
+.dispatch-note__short .form-field__input {
+  width: 134px;
+  justify-self: end;
+}
+
+.dispatch-note__centered label {
+  justify-self: center;
+}
+
+.dispatch-note__gap label,
+.dispatch-note__gap .form-field__input {
+  margin-top: 14px;
+}
+
+.dispatch-note__temperature input {
+  flex: none !important;
+  width: 54px !important;
+  margin-left: auto;
+}
+
+.dispatch-note__unit {
+  flex: none;
+  width: 22px;
+  color: #1a2a9a;
+}
+
+.dispatch-note__note-label {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+}
+
+.dispatch-note__note {
+  grid-column: 1 / -1;
+  height: 62px;
+  padding: 2px 4px;
+  border: 1px solid #b8b8b8;
+  border-top-color: #8a8a8a;
+  background: #fff;
+  font: 13px Arial, Helvetica, sans-serif;
+  resize: vertical;
+
+  &::placeholder {
+    color: #7a7a8a;
+    font-style: italic;
+  }
+}
+
+.dispatch-note__save {
+  display: flex;
+  justify-content: center;
+}
+
+/* Right: the company line, one item and the items grid. */
+.dispatch-note__items {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 620px;
+
+  & > :not(.dispatch-note__grid) {
+    flex: none;
+  }
+}
+
+.dispatch-note__company {
+  margin: 6px 0 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #555;
+  color: #b01010;
+  font: italic 700 24px/1.2 Arial, Helvetica, sans-serif;
+}
+
+.dispatch-note__item-form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 18px 30px 16px;
+  border-bottom: 1px solid #555;
+
+  & .form-field label {
+    text-align: left;
+  }
+}
+
+.dispatch-note__code {
+  & label {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  & input {
+    flex: none !important;
+    width: 110px !important;
+  }
+}
+
+.dispatch-note__article {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 200px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid #c8c8c8;
+  background: #f1f1f1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dispatch-note__article--small {
+  flex: none;
+  width: 60px;
+  min-width: 0;
+}
+
+.dispatch-note__missing {
+  color: #c01818;
+}
+
+.dispatch-note__amount input {
+  flex: none !important;
+  width: 110px !important;
+}
+
+.dispatch-note__actions {
+  margin: 12px 0;
+}
+
+.dispatch-note__grid {
+  min-height: 200px;
+}
+
+/* ---- Pregled otpremnice ---- */
+
+.dispatch-note__review {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 1080px;
+
+  & > .screen__status {
+    flex: none;
+    min-height: 1.3em;
+    margin: 0;
+  }
+}
+
+/* Kupac / BROJ + Datum / Napomena in a thin frame. */
+.dispatch-note__summary {
+  display: flex;
+  flex: none;
+  gap: 24px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 12px 16px 14px;
+  border: 1px solid #333;
+}
+
+.dispatch-note__summary-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dispatch-note__value {
+  display: grid;
+  grid-template-columns: 56px 100px;
+  gap: 6px;
+  align-items: center;
+
+  & output {
+    min-height: 18px;
+    padding: 1px 4px;
+    border: 1px solid #333;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+
+.dispatch-note__value-label {
+  font-weight: 700;
+}
+
+.dispatch-note__value--customer {
+  grid-template-columns: max-content 255px;
+}
+
+.dispatch-note__value--note {
+  grid-template-columns: max-content 384px;
+  align-items: start;
+
+  & output {
+    min-height: 66px;
+    white-space: normal;
+  }
+}
+
+/* The frame and the grids span the window, so there is no blank strip on
+   either side: the notes grid takes the width the items grid leaves. */
+.dispatch-note__review-row {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 24px;
+  min-height: 300px;
+}
+
+.dispatch-note__grid--notes {
+  flex: 1 1 0;
+  min-width: 516px;
+}
+
+.dispatch-note__grid--review-items {
+  flex: none;
+  width: 520px;
+}

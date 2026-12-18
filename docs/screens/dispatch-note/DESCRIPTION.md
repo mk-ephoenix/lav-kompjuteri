@@ -1,60 +1,77 @@
 # Dispatch Note Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+A dispatch note (*otpremnica*, also *lista utovara*) lists the goods loaded onto a truck for a customer: customer, driver, vehicle, loading temperature and place, and one row per article with gross, net and number of boxes. The screenshots next to this file show the old app (entry tab, review tab scrolled sideways twice).
+
 ## Identity
 
-* Id / route: `dispatch-note` / `#/dispatch-note`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Otpremnica (Lista utovara)`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `dispatch-note` / `#/dispatch-note`. Opened by the `Otpremnica (Lista utovara)` home tile.
+* Header icon: the home tile's forklift drawing (`ForkliftIcon`). Title: `Otpremnice`, as in the old app (the home tile says `Otpremnica (Lista utovara)`).
+* Toolbar: `Štampa`, `Nazad`; on `Pregled otpremnice` also `Brisanje` (red X) before them. The old app spells it `Štampa`, not `Štampaj`.
+* Record name in messages: `Otpremnica` / `otpremnicu` (feminine: `je sačuvana`, `je obrisana`); items: `Stavka` / `stavku`.
 
-## Form Panel
+## Tabs
 
-* `TODO` – type, max length, required or not.
+`Unos otpremnice` (opens first) and `Pregled otpremnice` (`ScreenTabs`).
 
-## Action Buttons
+## Tab `Unos otpremnice`
 
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
+Two parts side by side (the page scrolls sideways in a narrow window): the note panel (left) and the items (right).
 
-## Grid
+### Note panel (left)
 
-* Default order: TODO.
-* Columns:
+* `Otpremnica broj:` – large bold label, whole number, right-aligned, max 9. TODO: proposed number for a new note (the old app showed `0`; the preview proposes highest + 1).
+* `Ime kupca` – text, label above the input, max 100. TODO: required? free text or picked from a customer list?
+* `Adresa i mesto kupca` – text, label above, max 150.
+* `PIB` – text, max 13 (short input at the right).
+* `Datum otpremnice` – `DateField`, today for a new note.
+* `Vozac ime` (max 50), `Broj l.k.` (driver's ID card, max 20), `Vozilo registracija` (max 20), `Prikolica` (trailer plates, max 20) – text.
+* `Utovarna temperatura` – temperature like on `Zamrzavanje` (money-style, may be negative, `-18` → `-18.00`), `C°` after it.
+* `Mesto utovara`, `Mesto istovara` – text, max 50.
+* `Napomena` – multi-line text, label above, max 500, grey italic placeholder `Pri izradi otpremnice obavezno navesti brojeve paleta koje su izdate`.
+* `SNIMI` (under the panel) saves the note; status message under it. TODO: checks and messages.
 
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
+### Items (right)
 
-* Export file name: TODO.
-* Load error: TODO (message).
+* Heading `Z.A. FRUIT d.o.o.` (red bold italic, the company name) over a rule.
+* `Šifra` (bold) – the article's code, with 🔍 (`LookupDialog` `Artikli`: `Šifra` 70 px, `Naziv artikla` 260 px); the article's name is shown in the grey box after it (`Nema artikla sa tom šifrom.` when nothing matches). A small grey box follows the name; TODO: what it shows (unit?).
+* `Bruto`, `Neto` – money-style numbers (`0.00`). `Broj kutija` – whole number.
+* In the old app these fields were disabled (grey) until the note was saved with `SNIMI`. TODO: confirm; the preview leaves them enabled.
+* Buttons: `Snimi` (green checkmark) saves the item, `Brisanje` (red `−`) deletes the selected item, `Novi dok.` (`+`) starts a new dispatch note (empty panel, empty items, cursor in `Šifra`). TODO: is there a separate "new item" action? (Clicking an item loads it into the fields.)
+* **Items grid** (red detail grid): the items of the note in the panel, in the order they were added. Columns: `Rb.` (55 px, position 1, 2, …), `Šifra` (80 px, right), `Naziv artikla` (fills), `Bruto`, `Neto` (100 px, `1,200.00`), `Broj kutija` (90 px, whole number). TODO: totals row (not visible in the old app).
+
+## Tab `Pregled otpremnice`
+
+* Top, in a thin frame: the selected note's `Kupac:`, `BROJ:`, `Datum:` and `Napomena:` (read-only boxes).
+* Left: every note (green grid), newest first. Columns: `Broj` (75 px, right), `Datum` (120 px), `Kupac` (290 px), then (scrolled sideways) `Adresa i mesto kupca` (200 px), `PIB` (90 px), `Vozac` (115 px), `Broj l.k.` (125 px), `Vozilo` (125 px), `Prikolica` (125 px), `Utovarna temperatura` (125 px, `-18.00`), `Mesto utovara` (125 px), `Mesto istovara` (125 px), `Napomena` (200 px). The grid takes the width the items grid leaves (the frame above and both grids span the window, no blank strip on either side); where that is narrower than its columns it scrolls sideways, as in the old app.
+* Right: the selected note's items (red detail grid). Columns: `Red. Broj` (70 px), `Naziv artikla` (fills), `Bruto` (85 px), `Neto` (92 px), `Broj kutija` (80 px).
+* Double-click / Enter on a note opens it in `Unos otpremnice` (as on `Zamrzavanje`; new).
+* `Brisanje` deletes the selected note after `Obrisati otpremnicu <broj>?`. Nothing selected: `Izaberite otpremnicu u tabeli.` Success: `Otpremnica je obrisana.`
+* Export names: `otpremnice` (XML root `dispatchNotes`, rows `dispatchNote`), `stavke-otpremnice` (root `dispatchNoteItems`, rows `item`).
+* Load errors: `Otpremnice nisu učitane.` / `Stavke nisu učitane.`
 
 ## Generated Documents & Printouts
 
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `Štampa` prints the dispatch note (on `Unos otpremnice` the note in the panel, on `Pregled otpremnice` the selected one). TODO: the layout (no screenshot of the old printout); probably the company block, customer, driver / vehicle, loading data, the items with totals, and signatures.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: tables `dispatch_notes` and `dispatch_note_items`; the number is unique.
+* Items are articles from `Voće` (`fruits`); TODO: whether a dispatch note is linked to pallet sheets (`Formiranje paleta`, `Paletni list (Presipanje)`) or only names them in `Napomena`, as the placeholder suggests, and whether it reduces the cold-storage stock.
+* TODO: is the customer a record from another list (a future customers screen, or `Račun - otpremnica`)?
+* Preview sample data (`src/screens/dispatch-note/sampleData.ts`): four notes (99, 102–104), one without items, a foreign customer without PIB, temperatures 0 / -18 / -20 / -21.50.
 
 ## Overrides of COMMON
 
-None.
+* **Action buttons** (COMMON: `Novi` / `Snimi` / `Briši` under the form): `SNIMI` under the note panel; `Snimi` / `Brisanje` / `Novi dok.` for the items; deleting a note is the toolbar button `Brisanje` on `Pregled otpremnice`, as in the old app.
+* **Printing** (COMMON: `Štampaj` prints the list): `Štampa` prints one dispatch note. The grids' `Print...` prints a grid as usual.
+* **Toolbar label** (COMMON: `Štampaj`): `Štampa`, as in the old app.
 
 ## Differences from the Old App
 
-* TODO
+* The review grid's raw database headers (`BrojLK`, `MestoUtovara`, `MestoIstovara`) are written like the form's labels (`Broj l.k.`, `Mesto utovara`, `Mesto istovara`); the internal `OtpremnicaID` column is left out.
+* `Neto` had four decimals (`0.0000`) and `Broj kutija` two; here money-style two decimals and a whole number.
+* Double-click on a note in `Pregled otpremnice` opening it in `Unos otpremnice` is new.
