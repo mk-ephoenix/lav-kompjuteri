@@ -1,60 +1,51 @@
 # Purchase Contract Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Built as `frontend/src/screens/PurchaseContractScreen.tsx` (+ `.css`; sample fill-ins in `screens/purchase-contract/sampleData.ts`), on the shared contract frame and page from `screens/service-contract/` (see the [service contract](../service-contract/DESCRIPTION.md#layout-all-three-contracts) for the layout of all contract screens). The screenshot shows the old report preview `RPT_Ugovor_otkup` (two pages).
+
+This is **not** the `Ugovor o kupoprodaji voća` printed from Dobavljači: they are two different kinds of contracts (confirmed by the user). The other one (`components/PurchaseContract.tsx`) has a farmer as seller. This contract is with a company (the *otkupljivač*) that buys up fruit for Z.A. FRUIT.
+
 ## Identity
 
-* Id / route: `purchase-contract` / `#/purchase-contract`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Ugovor o otkupu`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `purchase-contract` / `#/purchase-contract`. Opened by the menu item `Ugovori` → `Ugovor o otkupu`.
+* Header icon: 📝. Title: `Ugovor o otkupu`.
+* Toolbar: `Štampaj` (prints the pages as typed, like the [service contract](../service-contract/DESCRIPTION.md)), `Nazad`.
 
-## Form Panel
+## Document
 
-* `TODO` – type, max length, required or not.
+Two A4 pages, serif font as in the old report. Blanks in **bold brackets**.
 
-## Action Buttons
+Page 1:
 
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
+* Title `Ugovor o otkupu broj:` **[number]**.
+* `Zaključen dana` **[date]** `godine u` **[place]** `između`
+* `1.` `Z.A. FRUIT d.o.o., 14000 Valjevo, Branka Miljkovica 8/A koga zastupa Aleksandar Cupic kao direktor, sa jedne strane i`
+* `2. Preduzeće` **[ ]**, `Mesto` **[ ]**, `Adresa` **[ ]**, `PIB` **[ ]**, `koga zastupa` **[ ]** (labels left of the blanks).
+* `Član 1` – `Predmet ovog Ugovora je otkup sledećih kultura i to:` and a bordered table `Kultura` | `Orijentaciona količina`, 5 rows of blanks.
+* `Član 2` reception in Valjevo by the quality specification; `Član 3` the otkupljivač organizes transport; `Član 4` crates: missing ones are paid 300 dinara (raspberry) / 500 dinara (sour cherry) per crate; `Član 5` price = daily purchase price, final settlement within 30 days.
 
-## Grid
+Page 2:
 
-* Default order: TODO.
-* Columns:
-
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
-
-* Export file name: TODO.
-* Load error: TODO (message).
-
-## Generated Documents & Printouts
-
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `Član 6` crates provided before the harvest, weight tolerance +5 %; `Član 7` – compensation per kg and a table `Kultura` | `Nadoknada po kg.`, 5 rows of blanks, then `Aneksom ovog Ugovora, pred početak sezone, biće regulisana visina naknade za ugovorene vrste voća`; `Član 8` payment guarantee by a solo promissory note; `Član 9` changes by annex; `Član 10` court in Belgrade; `Član 11` four copies.
+* `Prilog: Specifikacija kvaliteta svežeg voća`.
+* Signatures: left **[name]** and a line; right `Z.A. FRUIT d.o.o.` / `Aleksandar Cupic` and a line.
+* Preview: the blanks start filled with an invented company and three crops.
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: pick the company from Dobavljači (🔍) to fill `Preduzeće` / `Mesto` / `Adresa` / `PIB`? Fill `Kultura` from Voće?
+* TODO: contract number: typed, or the next free number?
+* TODO: crate prices (300 / 500 dinara) and the court are fixed text in the old document; should they be settings?
+* Contracts are not stored; TODO: confirm.
 
 ## Overrides of COMMON
 
-None.
+* Same as the [service contract](../service-contract/DESCRIPTION.md#overrides-of-common): no form panel, grid or action buttons; the printout is a document without `*** Kraj izveštaja ***`.
 
 ## Differences from the Old App
 
-* TODO
+* Shown in the app window instead of a separate report-preview window.
+* Obvious typing errors of the original are corrected, the wording is unchanged: `Poizvođač` → `Proizvođač`, `Neodstajuću` → `Nedostajuću`, `upustava` → `uputstava`, `o vrsti kvaliteti i količini` → `o vrsti, kvalitetu i količini`, `iznosio` → `iznosi`, `prepduzeća` → `preduzeća`, `predhodnih` → `prethodnih`, `anexom` → `aneksom`, `u vezo trealizacije` → `u vezi realizacije`.
