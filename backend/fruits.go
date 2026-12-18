@@ -17,7 +17,7 @@ func fruitError(err error, f database.Fruit, failed string) error {
 	case errors.Is(err, database.ErrNotFound):
 		return fmt.Errorf("Voće sa ID %d ne postoji.", f.ID)
 	case errors.Is(err, database.ErrInUse):
-		return errors.New("Voće se koristi na prijemnim listovima i ne može se obrisati.")
+		return errors.New("Voće se koristi na prijemnim listovima ili paletama i ne može se obrisati.")
 	case errors.Is(err, database.ErrFruitName):
 		return errors.New("Unesite naziv voća.")
 	case errors.Is(err, database.ErrFruitPrice):

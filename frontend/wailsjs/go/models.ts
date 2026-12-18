@@ -23,6 +23,51 @@ export namespace database {
 	    vat: number;
 	    total: number;
 	}
+	export interface FreeReceiptNote {
+	    id: number;
+	    number: string;
+	    date: string;
+	    supplierCode: string;
+	    supplierName: string;
+	}
+	export interface FreeReceiptNoteItem {
+	    id: number;
+	    receiptNoteId: number;
+	    receiptNoteNumber: string;
+	    date: string;
+	    supplierCode: string;
+	    supplierName: string;
+	    fruitId: number;
+	    fruitName: string;
+	    packagingName: string;
+	    price: number;
+	    gross: number;
+	    net: number;
+	    received: number;
+	    issued: number;
+	    packagingMass: number;
+	}
+	export interface Freezing {
+	    id: number;
+	    number: number;
+	    tunnel: string;
+	    onDate: string;
+	    onTime: string;
+	    onTemperature: number;
+	    onPerson: string;
+	    offDate: string;
+	    offTime: string;
+	    offTemperature: number;
+	    offPerson: string;
+	    goodsTemperature1: number;
+	    goodsTemperature2: number;
+	    goodsTemperature3: number;
+	    thawStart: string;
+	    thawEnd: string;
+	    thawTemperature: number;
+	    thawOnPerson: string;
+	    thawOffPerson: string;
+	}
 	export interface Fruit {
 	    id: number;
 	    name: string;
@@ -40,12 +85,55 @@ export namespace database {
 	    foreignKeys: boolean;
 	    schemaVersion: number;
 	}
+	export interface LedgerEntry {
+	    id: number;
+	    purchasePointId: number;
+	    purchasePointName: string;
+	    date: string;
+	    description: string;
+	    debit: number;
+	    credit: number;
+	    automatic: boolean;
+	}
 	export interface Packaging {
 	    id: number;
 	    name: string;
 	    weight: number;
 	    frozenGoods: boolean;
 	    oldPackaging: boolean;
+	}
+	export interface Pallet {
+	    id: number;
+	    number: string;
+	    date: string;
+	    fruitId: number;
+	    fruitName: string;
+	    palletWeight: number;
+	    netMass: number;
+	    packagingMass: number;
+	    gross: number;
+	    crates: number;
+	    freezingId: number;
+	    freezingNumber: number;
+	}
+	export interface PalletItem {
+	    id: number;
+	    palletId: number;
+	    receiptNoteItemId: number;
+	    receiptNoteId: number;
+	    receiptNoteNumber: string;
+	    receiptNoteDate: string;
+	    supplierCode: string;
+	    supplierName: string;
+	    fruitId: number;
+	    fruitName: string;
+	    packagingName: string;
+	    price: number;
+	    gross: number;
+	    net: number;
+	    crates: number;
+	    issued: number;
+	    packagingMass: number;
 	}
 	export interface Payment {
 	    id: number;
