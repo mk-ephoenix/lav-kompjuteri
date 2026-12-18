@@ -65,9 +65,10 @@ export function PeriodQuantitiesScreen({ onBack }: PeriodQuantitiesScreenProps) 
         </button>
         <StatusLine status={status} />
       </div>
-      <div className="screen__grid reports-period">
+      <div className="screen__grid">
         <DataGrid
           label={TITLE}
+          dark
           columns={PERIOD_COLUMNS}
           rows={rows}
           getRowKey={(r) => String(r.fruitId)}

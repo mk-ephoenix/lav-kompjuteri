@@ -71,6 +71,7 @@ Left column, top to bottom: `Otkupno mesto`, `Opis knjizenja`, `Zaduzenje`, `Raz
 
 * **Printing** (COMMON: `Štampaj` prints the whole list in the company report layout, ending with `*** Kraj izveštaja ***`): `Štampaj` first asks for the period, and the printout has the old KEP layout above (carry-over row, `UKUPNO ZA DOKUMENT:`, `Strana: n`) without `*** Kraj izveštaja ***`. The grid's `Print...` prints the grid as usual.
 * **Grid totals label** (COMMON example: `UKUPNO`): `Ukupno:`, as in the old app.
+* **Grid color** (COMMON: a main grid has a green header): the entries grid has a dark header, as in the old app.
 
 ## Differences from the Old App
 

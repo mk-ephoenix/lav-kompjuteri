@@ -35,7 +35,7 @@ A pallet sheet (*paletni list*) is one pallet of one fruit, filled with receipt-
 ### `Popuni paletni list` (title over the grids)
 
 * **Receipt notes** (green grid, left): the notes that still have an item of the sheet's fruit that is on no pallet, newest first (date, then number). Columns: `Broj otk. lista` (90 px, right), `Datum` (75 px), `Dobavljac` (fills). Before the sheet is created it uses the fruit chosen in `Vrsta voća`.
-* **Items** (red detail grid, at the bottom, under the arrow `Izaberi stavku otkupnog lista`): the selected note's items of that fruit that are on no pallet. Columns: `Naziv` (fills; the fruit), `Cena`, `Bruto`, `Neto` (75 px each, `1,200.00`), `Ambalaza` (140 px), `Primljeno` (95 px), `Izdato` (75 px) (whole numbers), `Datum` (80 px).
+* **Items** (dark grid, see Overrides; at the bottom, under the arrow `Izaberi stavku otkupnog lista`): the selected note's items of that fruit that are on no pallet. Columns: `Naziv` (fills; the fruit), `Cena`, `Bruto`, `Neto` (75 px each, `1,200.00`), `Ambalaza` (140 px), `Primljeno` (95 px), `Izdato` (75 px) (whole numbers), `Datum` (80 px).
 * **`Dodaj`** (→) puts the selected item (from the items grid) on the sheet; **`Skini`** (←) takes the selected row of the sheet off (COMMON, Moving Rows Between Two Grids): `Stavka je dodata.` / `Stavka je skinuta.`, tooltip `Najpre kreirajte paletni list.` (the sheet is saved with `Kreiraj paletni list`); also disabled while the sheet is on a freezing.
 * **The sheet** (red grid, right): its items, in the order they were added. Columns: `Broj otk.lista` (95 px), `Dobavljač` (fills), `Neto` (85 px, `1,200.00`), `Gajbi` (70 px, whole number); totals row `Ukupno` with the sums of `Neto` and `Gajbi`.
 * An item is on at most one pallet sheet. After `Dodaj` it leaves the items grid (and its note leaves the notes grid when it has no other free item of that fruit); `Skini` brings it back.
@@ -91,6 +91,7 @@ Company settings, as in the old app (one centered column, label left, value, uni
 * **Action buttons** (COMMON: `Novi` / `Snimi` / `Briši` under the form): `Kreiraj paletni list` (`Snimi paletni list` for a created sheet) and `Novi paletni list` in the left panel, `Dodaj` / `Skini` between the grids, `Briši paletni list` on the list tab, as in the old app.
 * **Printing** (COMMON: `Štampaj` prints the list): it prints one pallet sheet. The grids' `Print...` prints a grid as usual.
 * **Grid totals labels** (COMMON example `UKUPNO`): `Ukupno` and `ZBIR`, as in the old app.
+* **Grid color** (COMMON: a detail grid has a red header): the receipt-note items grid on `Unos podataka` has a dark header, as in the old app.
 
 ## Differences from the Old App
 

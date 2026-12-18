@@ -156,7 +156,7 @@ export function TraceabilityScreen({ onBack }: TraceabilityScreenProps) {
             <div className="screen__grid">
               <DataGrid
                 label="Lista proizvođača"
-                detail
+                dark
                 columns={PRODUCER_COLUMNS}
                 rows={producers}
                 getRowKey={producerKey}

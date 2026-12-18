@@ -117,7 +117,7 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 ### `Otkupljene količine u periodu`
 
 * **Bar:** `Od datuma` / `Do datuma` (COMMON date fields), radio `Poljoprivrednici` / `Firme`, dropdown `Otkupno mesto`, buttons `Prikaži` and `Štampa`.
-* **Grid** (dark header in the old app), one row per fruit:
+* **Grid** (results grid, COMMON), one row per fruit:
   * columns `Naziv`, `Bruto količina`, `Neto količina`, `Osnovica`, `PDV`, `Ukupno`
   * `Osnovica` = net × price, `PDV` and `Ukupno` as on the receipt notes
 * **Printout:** title `Otkupljene količine u periodu od 16.01.2020 do 18.12.2026` with the print date on the right; the table and a sums row.
@@ -138,7 +138,7 @@ Layout choices the preview made where this description is silent (confirm or cha
 * The chosen main button stays pressed (darker blue) while its bubble is open.
 * The bubble's tail points at the chosen button; `Robni izveštaj`'s bubble starts at the top of the panel because it is taller than the button.
 * The pivot's first column is headed `Ime i prezime` (empty in the old grid, named as on the printout) so the right-click menu's `Select columns...` and the search can name it.
-* `Otkupljene količine u periodu`: the grid is empty until `Prikaži`, has a dark header as in the old app and no totals row (the sums are on the printout only).
+* `Otkupljene količine u periodu`: the grid is empty until `Prikaži` and has no totals row (the sums are on the printout only).
 * An unreadable date in `Prikaži` shows `Unesite ispravan datum.`
 * The three summary printouts are printed from the sample rows, so their look can be checked: the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, and the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one). Every other `Štampaj` / `Štampa` and the grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
 * The two pivot printouts print A4 landscape with every column on one page width (twelve columns with all purchase points: `Ime i prezime`, the ten sample fruits, `Ukupno`; checked, they fit), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).

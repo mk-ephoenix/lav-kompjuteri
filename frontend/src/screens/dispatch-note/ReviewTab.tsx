@@ -50,6 +50,7 @@ export function ReviewTab({ selected, onSelect, onOpen, status, setStatus }: Rev
         <section className="screen__grid dispatch-note__grid--notes" aria-label="Otpremnice">
           <DataGrid
             label="Otpremnice"
+            dark
             columns={NOTE_COLUMNS}
             rows={SAMPLE_NOTES}
             getRowKey={noteKey}

@@ -226,6 +226,26 @@
   }
 }
 
+/* A dark grid (results grids and the ones a description names): black-grey
+   header with white labels, as in the old app (docs/screens/COMMON.md, "Grid"). */
+.data-grid--dark {
+  & .data-grid__table th {
+    border-right-color: #555;
+    border-bottom-color: #111;
+    background: linear-gradient(to bottom, #6a6a6a, #333 55%, #1f1f1f);
+    color: #fff;
+  }
+
+  & .data-grid__search:hover,
+  & .data-grid__search.is-active {
+    border-color: #111;
+  }
+
+  & .data-grid__filter {
+    border-color: #555;
+  }
+}
+
 /* The fixed totals row under the rows ("UKUPNO"), as in the old app: the
    cells' own background, a line above, the header table's column widths. */
 .data-grid__foot {

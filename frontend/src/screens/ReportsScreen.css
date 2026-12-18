@@ -341,14 +341,6 @@
   font: italic 700 16px Arial, Helvetica, sans-serif;
 }
 
-/* Otkupljene količine u periodu: dark header, as in the old app. */
-.reports-period .data-grid__table th {
-  border-right-color: #555;
-  border-bottom-color: #111;
-  background: linear-gradient(to bottom, #6a6a6a, #333 55%, #1f1f1f);
-  color: #fff;
-}
-
 @media (max-width: 900px) {
   .reports__main {
     align-items: stretch;

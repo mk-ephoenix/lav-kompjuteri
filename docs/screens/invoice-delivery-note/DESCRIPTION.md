@@ -47,7 +47,7 @@ The invoice header left (rounded panel, 380 px), the items right.
 ## Tab `Pregled računa`
 
 * Top framed panel with the selected invoice: `Kupac:`, `BROJ:`, `Datum:`, `Iznos:` (total with VAT, `1,200.00`), `Napomena:` (all read-only), and the framed group `Štampati` with radio buttons `Račun` (default), `Račun-otpremnica`, `Otpremnica`: which document `Štampa` prints. The status message is at the right end.
-* Left, main grid: every invoice, newest first (TODO). It scrolls sideways. Columns: `Broj` (75 px, right), `Datum` (95 px), `Kupac` (220 px), `DPO` (95 px), `Valuta` (95 px), `Rabat` (95 px, money; TODO: what it shows – the preview shows the discount amount), `MestoPrometa` (130 px), `Mesto_izdavanja` (140 px), `Vozac` (110 px), `Vozilo` (100 px), `Prateci_dok` (150 px), `Napomena` (150 px), `Vrednost` (110 px, money, total with VAT), `RacunID` (85 px). TODO: which header fields `MestoPrometa`, `Mesto_izdavanja` and `Prateci_dok` are (the preview shows `Mesto istovara`, `Mesto utovara` and a sample text; `Prateci_dok` has no field on `Unos računa`).
+* Left, results grid (COMMON, dark): every invoice, newest first (TODO). It scrolls sideways. Columns: `Broj` (75 px, right), `Datum` (95 px), `Kupac` (220 px), `DPO` (95 px), `Valuta` (95 px), `Rabat` (95 px, money; TODO: what it shows – the preview shows the discount amount), `MestoPrometa` (130 px), `Mesto_izdavanja` (140 px), `Vozac` (110 px), `Vozilo` (100 px), `Prateci_dok` (150 px), `Napomena` (150 px), `Vrednost` (110 px, money, total with VAT), `RacunID` (85 px). TODO: which header fields `MestoPrometa`, `Mesto_izdavanja` and `Prateci_dok` are (the preview shows `Mesto istovara`, `Mesto utovara` and a sample text; `Prateci_dok` has no field on `Unos računa`).
 * Right, red detail grid: the items of the selected invoice: `Red. Broj` (70 px), `Naziv artikla` (fills), `Količina` (85 px), `Prodajna cena` (90 px, price with VAT); more columns to the right in the old app (TODO).
 * Double-click / Enter on an invoice opens it in `Unos računa`.
 * `Brisanje` deletes the selected invoice after `Obrisati račun <broj>?` (TODO); `Štampa` prints the selected invoice as chosen in `Štampati`. Preview: both show `Još nije urađeno.`
@@ -73,4 +73,3 @@ The invoice header left (rounded panel, 380 px), the items right.
 * Title: the home menu item is `Račun - otpremnica`; the screen keeps the old heading `Računi-Otpremnice`.
 * The old `Utovarna temperatura` field showed `Loznica` (a place) in a new invoice; here it starts empty.
 * Double-click in `Pregled računa` opening the invoice in `Unos računa` is new (as on Zamrzavanje).
-* The old list grid had a dark header; here it is green (main grid), the items red (detail).

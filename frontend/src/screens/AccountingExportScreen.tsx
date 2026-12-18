@@ -71,6 +71,7 @@ export function AccountingExportScreen({ onBack }: { onBack: () => void }) {
         <div className="screen__grid">
           <DataGrid
             label="Dokumenti za prenos"
+            dark
             columns={EXPORT_COLUMNS}
             rows={rows}
             getRowKey={rowKey}

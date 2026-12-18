@@ -25,6 +25,7 @@ One row under the header (wraps in a narrow window):
 
 ## Grid
 
+* Results grid (COMMON), filled by `Prikaži`.
 * Default order: by `Redni broj`. TODO: confirm.
 * Columns (header labels as in the old app):
 

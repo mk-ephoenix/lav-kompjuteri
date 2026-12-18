@@ -196,7 +196,7 @@ export function EntryTab({ entry, notesReload, onPrintGrid }: EntryTabProps) {
           <ScreenGrid loadState={freeItems.loadState} errorText={freeItems.errorText} onRetry={freeItems.retry}>
             <DataGrid
               label="Stavke otkupnog lista"
-              detail
+              dark
               columns={FREE_ITEM_COLUMNS}
               rows={freeItems.items}
               getRowKey={freeItemKey}

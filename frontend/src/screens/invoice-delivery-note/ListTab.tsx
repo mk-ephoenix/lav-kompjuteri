@@ -79,6 +79,7 @@ export function ListTab({ selectedKey, onSelect, onOpen, printKind, onPrintKind,
           <div className="screen__grid">
             <DataGrid
               label="Računi"
+              dark
               columns={INVOICE_COLUMNS}
               rows={SAMPLE_INVOICES}
               getRowKey={invoiceKey}

@@ -18,7 +18,7 @@ Traceability (*sledljivost*) follows a pallet of goods back to the suppliers (*p
 * Top, in a rounded panel: a picture of boxes on a pallet, `Paletni list robe` (text, max 20) and the button `Sledi` (magnifier icon); Enter in the field = `Sledi`. The status message sits after the button.
 * Under it, left to right, joined by big blue arrows:
   1. **`Lista zamrznutih paleta`** (title over the grid, a down arrow and snowflakes above it): the frozen pallets the sheet was made from. Red detail grid; columns `Paleta` (105 px), `Datum` (110 px).
-  2. **`Lista proizvođača`** (people picture above): the suppliers whose receipt-note items are on the pallet selected on the left. Red detail grid; columns `Sifra` (75 px, right), `Ime` (250 px), `BROJ OL` (75 px, the receipt note number, right), `DATUM` (95 px, the receipt note's date).
+  2. **`Lista proizvođača`** (people picture above): the suppliers whose receipt-note items are on the pallet selected on the left. Results grid (COMMON, dark: filled by `Sledi`); columns `Sifra` (75 px, right), `Ime` (250 px), `BROJ OL` (75 px, the receipt note number, right), `DATUM` (95 px, the receipt note's date).
   3. **`PROIZVOĐAČ`** (framed box with a contact-card picture): the supplier selected in the middle grid, read-only (grey): `Sifra dobavljača`, `Ime`, `Adresa`, `Mesto`, `Resenje`, `Maticni broj`, `Tekuci racun`, `Pib`, `Telefon`.
 * Selecting another pallet clears the supplier box. Default orders: TODO (preview: pallets by date, suppliers in receipt-note order).
 * Messages: an unknown number `Paletni list <broj> ne postoji.`; an empty field `Unesite broj paletnog lista.` TODO: confirm.
@@ -41,5 +41,4 @@ Traceability (*sledljivost*) follows a pallet of goods back to the suppliers (*p
 
 ## Differences from the Old App
 
-* The middle grid had a dark header in the old app; here both grids are red detail grids (their rows depend on what is chosen before them).
 * Pictures are emoji / simple drawings instead of the old bitmaps.

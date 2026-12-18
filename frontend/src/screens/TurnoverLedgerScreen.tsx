@@ -246,6 +246,7 @@ export function TurnoverLedgerScreen({ onBack }: TurnoverLedgerScreenProps) {
         <ScreenGrid loadState={gridState} errorText={gridError} onRetry={gridRetry}>
           <DataGrid
             label="Knjiženja"
+            dark
             columns={LEDGER_COLUMNS}
             rows={items}
             getRowKey={entryKey}

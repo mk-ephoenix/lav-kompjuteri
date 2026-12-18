@@ -74,6 +74,12 @@ interface DataGridProps<T> {
    */
   detail?: boolean
   /**
+   * Dark header (black-grey, white labels), as in the old app: results grids
+   * (filled by a Prikaži / Sledi button, or reviewing saved documents) and the
+   * grids a description names (docs/screens/COMMON.md, "Grid"). Wins over `detail`.
+   */
+  dark?: boolean
+  /**
    * A fixed row under the scrolling rows, e.g. `UKUPNO` with the sum of a
    * column, as in the old app. `values` gets the rows shown after the column
    * searches and returns what to show under each column (by column id). The
@@ -134,6 +140,7 @@ export function DataGrid<T>({
   onCheckedChange,
   onActivate,
   detail = false,
+  dark = false,
   totals,
   groupBy,
 }: DataGridProps<T>) {
@@ -477,7 +484,7 @@ export function DataGrid<T>({
 
   return (
     <div
-      className={detail ? 'data-grid data-grid--detail' : 'data-grid'}
+      className={dark ? 'data-grid data-grid--dark' : detail ? 'data-grid data-grid--detail' : 'data-grid'}
       style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
       onContextMenu={onContextMenu}
     >
