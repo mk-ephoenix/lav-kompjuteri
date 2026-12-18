@@ -18,11 +18,12 @@ import { ReindexDatabaseScreen } from './screens/ReindexDatabaseScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { ServiceContractScreen } from './screens/ServiceContractScreen'
 import { SuppliersScreen } from './screens/SuppliersScreen'
+import { TaxesScreen } from './screens/TaxesScreen'
 import { TurnoverLedgerScreen } from './screens/TurnoverLedgerScreen'
 import { VehicleLeaseContractScreen } from './screens/VehicleLeaseContractScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -60,6 +61,7 @@ function App() {
   if (route === 'service-contract') return <ServiceContractScreen onBack={() => navigate('')} />
   if (route === 'vehicle-lease-contract') return <VehicleLeaseContractScreen onBack={() => navigate('')} />
   if (route === 'purchase-contract') return <PurchaseContractScreen onBack={() => navigate('')} />
+  if (route === 'taxes') return <TaxesScreen onBack={() => navigate('')} />
   if (route === 'reports' || route.startsWith('reports/')) {
     // key: a different menu entry while the screen is open starts it again with that report.
     return <ReportsScreen key={route} initialReport={route.split('/')[1]} onBack={() => navigate('')} />
