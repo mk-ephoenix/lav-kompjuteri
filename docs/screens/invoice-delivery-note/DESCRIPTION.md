@@ -1,60 +1,76 @@
 # Invoice Delivery Note Screen
 
-<!--
-How to fill this in (delete this comment when done):
-- Read ../COMMON.md first. It already describes the header, footer, action buttons, selecting a record,
-  grid behavior, context menu, printing and message patterns. Don't repeat them here: write only what
-  is specific to this screen.
-- If this screen must work differently from COMMON, write it under "Overrides of COMMON".
-- Write every label exactly as the old app shows it (Serbian, same spelling and capitals), in backticks.
-- Put screenshots of the old app in this folder (any .png/.jpg name). Blur or crop real people's data.
-- Delete sections the screen does not have; add sections it has that are missing here.
--->
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
 
 Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
 
+Sales invoices and delivery notes (*računi - otpremnice*) to buyers: the header (buyer, dates, transport), the items (articles or free-text items) and a printout as invoice, invoice-delivery note or delivery note. The screenshots next to this file show the old window `fAKTURE` (entry tab in its three item states, list tab scrolled sideways).
+
 ## Identity
 
-* Id / route: `invoice-delivery-note` / `#/invoice-delivery-note`. Opened by: TODO (home tile, menu item).
-* Header icon: TODO. Title: `Račun - otpremnica`.
-* Toolbar: TODO (e.g. `Štampaj`, `Nazad`).
-* Record name in messages: TODO (e.g. `Dobavljač` / `dobavljača`, masculine or feminine).
+* Id / route: `invoice-delivery-note` / `#/invoice-delivery-note`. Opened by the `Obrada` → `Račun - otpremnica` menu item (no home tile).
+* Header icon: 🧾 (the old one was a cash register). Title: `Računi-Otpremnice`.
+* Toolbar: `Štampa`, `Nazad`; on `Pregled računa` also `Brisanje` (red X) before them.
+* Record name in messages: `Račun` / `račun` (masculine: `je sačuvan`, `je obrisan`); items `Stavka` / `stavku` (feminine). TODO: confirm.
+* Code: `frontend/src/screens/InvoiceDeliveryNoteScreen.tsx` (+ `.css`), tabs, form state and sample rows in `frontend/src/screens/invoice-delivery-note/`.
 
-## Form Panel
+## Tabs
 
-* `TODO` – type, max length, required or not.
+`Unos računa` (opens first) and `Pregled računa` (`ScreenTabs`).
 
-## Action Buttons
+## Tab `Unos računa`
 
-* `Novi`: TODO (what the empty form looks like, where the cursor goes).
-* `Snimi` checks, in this order: TODO (each check with its exact message).
-* Not found: TODO (message).
+The invoice header left (rounded panel, 380 px), the items right.
 
-## Grid
+### Header panel
 
-* Default order: TODO.
-* Columns:
+* `Račun broj:` (large bold) with the number in a large right-aligned box; `0` for a new invoice. Read-only; TODO: assigned on `SNIMI` (next number) or typed?
+* `Ime kupca` (label above, full width; text, max 80 TODO). TODO: picked from a buyers list (lookup) or typed?
+* `Adresa i mesto kupca` (label above, full width; max 100 TODO).
+* `PIB` (label left; digits, max 13 TODO).
+* `Datum računa`, `DPO` (date of turnover), `Valuta` (payment due) – three `DateField`s in a row, labels above; today for a new invoice.
+* Label left, text: `Broj l.k.` (20), `Mesto istovara` (50), `Prikolica` (20), `Utovarna temperatura` (20), `Mesto utovara` (50; `Loznica` for a new invoice in the old app – TODO: from settings), `Vozac ime` (50), `Vozilo registracija` (20). Max lengths are TODO.
+* `Napomena` (label above, 3-line text box) with the hint `Pri izradi otpremnice obavezno navesti brojeve paleta koje su izdate` shown in grey italic while it is empty.
+* `SNIMI` under the panel saves the header. TODO: checks and messages.
 
-  | Label | Field | Width | Align / format |
-  |---|---|---|---|
-  | `TODO` | TODO | TODO | TODO |
+### Items
 
-* Export file name: TODO.
-* Load error: TODO (message).
+* Top right: `Z.A. FRUIT d.o.o.` in red bold italic over a line, and the button `Tekstualna stavka` (notepad icon) which switches the item editor between an **article item** and a **text item**. The preview starts with the article item.
+* **Article item:** `Šifra` (large bold label; article code, max 10) with the article's name in a wide box after it (`Nema artikla sa tom šifrom.` for an unknown code); `Kolicina` (money field) followed by three small boxes (the first shows the unit `JM`; the other two TODO); `Cena` (locked, the article's price with **4 decimals**, `0.0000`); `Rabat %` (money field) and a wide box at the right (TODO). `Kolicina` is locked until a known code is typed (the old app showed it greyed).
+* **Text item:** `Tekst za stampu` (text box, the line printed instead of an article name), radio buttons `Po ceni bez PDV` (default), `Po prodajnoj ceni`, `Po iznosu za naplatu` (how `Cena iz fakture` is meant); `Kolicina`, `Cena iz fakture`, `Rabat %` (money fields), `Osnovica za PDV` (locked); `JM` (text, `kg`), `Procenat poreza` (money field, `10.00`), locked `Porez`, `Cena` (`0.000`, 3 decimals), `Krajnji iznos za naplatu`. TODO: formulas of the locked fields for each radio button (the preview leaves them at 0).
+* Buttons `Snimi` (save the item), `Brisanje` (delete the selected item), `Novi dok.` (start a new invoice), status message beside them. In the old screenshot they looked disabled for a new, unsaved invoice. TODO: when they are enabled.
+* Red detail grid, the items of the invoice in the form, by `Rb.`: `Rb.` (55 px, right), `Naziv artikla` (fills), `Količina` (85 px, `1,200.00`), `Polj.por. %` (85 px), `Cena` (85 px), `Porez%` (80 px), `PDV` (95 px, the item's VAT amount). The old grid had more columns to the right (scroll arrow): TODO. Clicking an item loads it into the editor (in its own mode).
+* Export name: `stavke-racuna` (root `invoiceItems`, rows `invoiceItem`).
+* Preview: `SNIMI`, the item `Snimi` (also Enter in an item field), `Brisanje` and `Štampa` show `Još nije urađeno.`; `Novi dok.` clears the form; `Tekstualna stavka` switches the editor.
+* The old window opened with an empty item area (first screenshot); TODO: when the item editor appears (after `SNIMI`?).
+
+## Tab `Pregled računa`
+
+* Top framed panel with the selected invoice: `Kupac:`, `BROJ:`, `Datum:`, `Iznos:` (total with VAT, `1,200.00`), `Napomena:` (all read-only), and the framed group `Štampati` with radio buttons `Račun` (default), `Račun-otpremnica`, `Otpremnica`: which document `Štampa` prints. The status message is at the right end.
+* Left, main grid: every invoice, newest first (TODO). It scrolls sideways. Columns: `Broj` (75 px, right), `Datum` (95 px), `Kupac` (220 px), `DPO` (95 px), `Valuta` (95 px), `Rabat` (95 px, money; TODO: what it shows – the preview shows the discount amount), `MestoPrometa` (130 px), `Mesto_izdavanja` (140 px), `Vozac` (110 px), `Vozilo` (100 px), `Prateci_dok` (150 px), `Napomena` (150 px), `Vrednost` (110 px, money, total with VAT), `RacunID` (85 px). TODO: which header fields `MestoPrometa`, `Mesto_izdavanja` and `Prateci_dok` are (the preview shows `Mesto istovara`, `Mesto utovara` and a sample text; `Prateci_dok` has no field on `Unos računa`).
+* Right, red detail grid: the items of the selected invoice: `Red. Broj` (70 px), `Naziv artikla` (fills), `Količina` (85 px), `Prodajna cena` (90 px, price with VAT); more columns to the right in the old app (TODO).
+* Double-click / Enter on an invoice opens it in `Unos računa`.
+* `Brisanje` deletes the selected invoice after `Obrisati račun <broj>?` (TODO); `Štampa` prints the selected invoice as chosen in `Štampati`. Preview: both show `Još nije urađeno.`
+* Export names: `racuni` (root `invoices`, rows `invoice`), `stavke-racuna`.
 
 ## Generated Documents & Printouts
 
-* TODO: printouts or exports besides the list printout from COMMON, with their fields.
+* `Štampa`: `Račun`, `Račun-otpremnica` or `Otpremnica` for the invoice in the form (`Unos računa`) or the selected one (`Pregled računa`). No screenshots of the printouts yet: TODO (layout, company block, signatures, pallets from `Napomena`).
 
 ## Data & Rules
 
-* TODO: which fields are required, unique, digits only, max length, defaults.
-* TODO: links to other data (e.g. a dropdown filled from another screen's list).
+* TODO: tables `invoices` and `invoice_items`; numbering; which articles can be sold (fruits from `Voće`? packaging?); tax rates from `Porezi` (`Polj.por. %`, `Porez%`).
+* Amounts in the preview: item base = quantity × price × (1 − rabat %), `PDV` = base × `Porez%`, `Prodajna cena` = price × (1 + `Porez%`), `Vrednost` = sum of base + VAT. TODO: confirm, including what `Polj.por. %` changes.
+* Sample data (preview): 4 invented invoices to invented companies (one cash sale without PIB, one with a discount, one without items), with article and text items (`Prevoz do kupca`).
 
 ## Overrides of COMMON
 
-None.
+* **Action buttons** (COMMON: `Novi` / `Snimi` / `Briši` under the form): the header has only `SNIMI`; the items have `Snimi` / `Brisanje` / `Novi dok.`; deleting an invoice is the toolbar button `Brisanje` on `Pregled računa`, as in the old app.
+* **Printing** (COMMON: `Štampaj` prints the list): the toolbar button is `Štampa` and prints one invoice as the chosen document. The grids' `Print...` prints a grid as usual.
 
 ## Differences from the Old App
 
-* TODO
+* Title: the home menu item is `Račun - otpremnica`; the screen keeps the old heading `Računi-Otpremnice`.
+* The old `Utovarna temperatura` field showed `Loznica` (a place) in a new invoice; here it starts empty.
+* Double-click in `Pregled računa` opening the invoice in `Unos računa` is new (as on Zamrzavanje).
+* The old list grid had a dark header; here it is green (main grid), the items red (detail).
