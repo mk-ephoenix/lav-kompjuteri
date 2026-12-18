@@ -36,7 +36,14 @@ func TestDevSeedFillsOnlyAnEmptyTable(t *testing.T) {
 	}
 	fruits, err := a.ListFruits()
 	if err != nil || len(fruits) != len(sampleFruits) {
-		t.Errorf("ListFruits = %+v, %v; want %d fruits", fruits, err, len(sampleFruits))
+		t.Fatalf("ListFruits = %+v, %v; want %d fruits", fruits, err, len(sampleFruits))
+	}
+	for i, f := range fruits { // in order, with packaging resolved by name
+		want := sampleFruits[i]
+		if f.Name != want.Name || f.Price != want.Price || f.PackagingName != want.PackagingName ||
+			(want.PackagingName != "" && f.PackagingID == 0) || f.FrozenGoods != want.FrozenGoods || f.VATRate != 10 {
+			t.Errorf("fruit %d = %+v, want %+v", i, f, want)
+		}
 	}
 	notes, err := a.ListReceiptNotes()
 	if err != nil || len(notes) != len(sampleReceiptNotes) {

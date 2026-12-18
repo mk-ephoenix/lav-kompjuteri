@@ -1,0 +1,102 @@
+/* Voće-only layout; header, buttons, grid, footer and printing are in
+   components/ScreenChrome.css, the fields in components/FormFields.css. */
+
+/* The table is a centered column; the form panel and the filter bar are
+   compact and centered above it (like Ambalaža). */
+.fruit {
+  --fruit-width: 740px;
+}
+
+/* ---- Form: Naziv on top across the panel; Cena and Šifra ambalaže below,
+   the Zamrznuta roba box on their right, ending where Naziv ends ---- */
+
+.fruit__panel {
+  display: grid;
+  grid-template-columns: auto 110px 160px auto;
+  gap: 10px 8px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px 30px 18px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+}
+
+.fruit-field--name .form-field__input {
+  grid-column: 2 / -1;
+}
+
+.fruit-field--price label,
+.fruit-field--packaging label {
+  grid-column: 1;
+}
+
+.fruit__frozen {
+  grid-column: 4;
+  grid-row: 2 / span 2;
+  /* Its right edge lines up with the Naziv field's. */
+  justify-self: end;
+}
+
+.fruit__packaging-name {
+  grid-column: 3;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* COMMON, "Lookup": an unknown code (or a load error) is red italic. */
+  &.is-note {
+    color: #b00020;
+    font-style: italic;
+  }
+}
+
+.fruit__retry {
+  font: inherit;
+  font-style: normal;
+  cursor: pointer;
+}
+
+/* ---- Sve / Sveže voće / Zamrznuta roba ---- */
+
+.fruit .screen__grid {
+  width: min(100%, var(--fruit-width));
+  margin: 0 auto;
+}
+
+/* Novi / Snimi / Briši: as wide as the form panel, so they center under it. */
+.fruit .screen__actions {
+  width: min(100%, var(--fruit-width));
+  margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .fruit__panel {
+    grid-template-columns: auto 1fr;
+    width: 100%;
+    padding: 10px 12px 14px;
+  }
+
+  .fruit-field--name .form-field__input {
+    grid-column: 2;
+  }
+
+  .fruit__packaging-name {
+    grid-column: 2;
+    grid-row: auto;
+  }
+
+  .fruit__frozen {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

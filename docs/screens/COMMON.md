@@ -9,7 +9,7 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * **The description is silent** about something → this file applies.
 * **The description lists it under `## Overrides of COMMON`** → the description wins, for that screen only. Every override names the COMMON rule it replaces.
 * **The description says something different without listing it as an override** → that's a contradiction, not an override. Don't guess: ask which one is right, then fix the description (`/update-description`) or this file.
-* **Something appears in two or more descriptions** → it probably belongs here (`/sync-common`). It is moved only after the user agrees.
+* **Something appears in two or more descriptions** → it belongs here. `/update-description` moves it here on its own and leaves a reference plus the screen's own values in each description; only when the screens describe it differently, or moving it would change what a screen does, the user is asked first. (`/sync-common` audits all descriptions at once.)
 * **Claude would recommend something different from what a description or this file says** (a better layout, another behavior, leaving something out) → ask before building, don't silently follow it or silently deviate.
 
 **How to ask** (for contradictions, recommendations against the spec, and real gaps): before writing code, one question per decision, each naming the screen and the rule. Give the options side by side: what the description says, what COMMON says or what Claude recommends, with the recommended one first and a one-line reason, and what changes for the user with each. The answer goes into the description (or this file) so the question isn't asked again. Small details with an obvious default are not asked; they are listed in the report at the end.
@@ -50,6 +50,15 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 * Every text input has a maximum length (given per field in the description) and no browser autocomplete.
 * Spaces at the start and end of text fields are removed when saving.
 * Below 900 px window width the panel stacks into one column.
+* A checkbox sits in a thin framed box. Fields come from `components/FormFields.tsx` (`TextField`, `CheckField`, `LookupButton`); numbers are right-aligned.
+* **Compact:** the panel is as wide as its fields need (long text fields such as `Naziv` get a sensible fixed width, not the whole window) and centered above the grid; the action buttons are centered under it.
+* **Centered column** (when the description asks for it, e.g. `Layout: centered column, 740 px`): the action buttons, the filter bar and the grid sit in one centered column of that width (narrower in a narrower window), with the compact form panel centered above, for screens with a small table. The grid's fill column stretches to the column's width.
+
+## Filter Bar
+
+* Some screens have radio buttons in a framed bar between the action buttons and the grid, as wide as its options (about 32 px between them) and centered above the grid (e.g. `Sve` / `Gajbe` / `Ambalaža zamrznute robe`). The first option shows everything and is selected at start; the others show the rows matching a yes/no field. The description lists the options and their rules.
+* They decide which rows the grid shows and what `Štampaj` prints (see Printing). Column searches combine with them.
+* Code: `FilterBar` (`components/FilterBar.tsx`).
 
 ## Action Buttons (`Novi` / `Snimi` / `Briši`)
 
@@ -92,11 +101,13 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
   * `Print...` – prints the rows the grid shows (after filters and searches) in the grid's current order, with the screen's list layout
   * `Charts...` (disabled), `Background color` (disabled)
   * Copy and export use the visible columns; checkbox columns become `Da` / `Ne`.
+* **Checkbox columns** (yes/no fields) can be ticked right in the grid and **save immediately**: only that field of that row is saved (`<Thing> je sačuvan/a.`), the row is not loaded into the form; if it is the row in the form, the form's checkbox follows and other unsaved edits there are kept. If saving fails the box stays as it was and the error is shown. While a save runs, the grid's checkboxes are disabled. Centered in a column about 100–115 px wide.
 * **States:** `Učitavanje…` while loading; on failure a message (`<Things> nisu učitani.` / `<Thing> nije učitana.`, given in the description) with a `Pokušaj ponovo` button; `Nema podataka.` when no row matches.
 
 ## Lookup (🔍 next to a field)
 
 * A field whose value comes from another list (e.g. a supplier's code) has a 🔍 button after it; the value can also be typed.
+* **The picked record is shown** next to or under the field as soon as the code matches (at least its name; the description says what else and where). A code that matches nothing shows `Nema <thing> sa tom šifrom.` in red italic (the same red as error messages), so it stands out; an empty field (or `0` where 0 means none) shows nothing.
 * 🔍 opens the list over the screen, looking like a small module screen: header with the list's icon, title and `Nazad` (no company name, smaller title), then a grid (a `DataGrid`, so sorting, search and the right-click menu work), and the hint `Dvoklik ili Enter bira red.`
 * Click selects a row; double-click or Enter picks it, fills the field and closes the list. `Nazad` or Escape closes it without picking.
 * **Width:** the list is as wide as its grid's columns (at least 460 px, at most the window), so there is no wide half-empty column. A lookup's columns all have fixed widths; none fills.
@@ -107,7 +118,7 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 * Printed with the system print dialog; only the document is printed, not the screen. A4 portrait, 12 mm margins.
 * **List printout layout** (every report / izveštaj): the screen title in a rounded box, then a table with a blue header row and alternating grey / light yellow rows; columns given in the description. The table always ends with the row `*** Kraj izveštaja ***`. Documents that are not lists (cards, contracts, labels) don't have it. Code: `PrintedList` in `ScreenChrome.tsx`.
 * **Company report layout** (the old `RPT_…` reports, e.g. `Finansijski izveštaj zaduženja za dan`): the company block top left (`Z.A. FRUIT d.o.o.`, activity line, `PIB:…, rešenje:`, street and town) over a rule, a centered bold title with an underlined subtitle (e.g. the date), a table with black borders and a grey header row (repeated on every page), an `Ukupno:` row with grey boxed totals, and a signature line with its caption in brackets (e.g. `(dokument obradio)`). Code: `CompanyReport` / `CompanyBlock` in `components/CompanyReport.tsx`. Being a report, it ends with `*** Kraj izveštaja ***` after the table unless the screen's description overrides that.
-* **`Štampaj`** prints the whole list in its default order. The grid's `Print...` prints what the grid shows.
+* **`Štampaj`** prints the whole list in its default order; on a screen with a filter bar, only the rows its selected option shows (column searches and sorting don't affect it). The grid's `Print...` prints what the grid shows.
 
 ## Data
 

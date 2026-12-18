@@ -57,8 +57,9 @@ var migrations = []string{
 		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 	) STRICT`,
 
-	// 5: fruits (vrste voća) with their VAT rate in percent. TEMPORARY: filled
-	// by the dev seed only, until the Voće screen owns this table.
+	// 5: fruits (vrste voća) with their VAT rate in percent. Started as a
+	// temporary table for Prijemni list; the Voće screen owns it since
+	// migration 9 (the SQL below is unchanged, migrations are append-only).
 	`CREATE TABLE fruits (
 		id         INTEGER PRIMARY KEY AUTOINCREMENT,
 		name       TEXT NOT NULL CHECK (name <> ''),
@@ -119,6 +120,14 @@ var migrations = []string{
 	CREATE INDEX receipt_note_items_receipt_note_id ON receipt_note_items (receipt_note_id);
 	CREATE INDEX receipt_note_items_fruit_id ON receipt_note_items (fruit_id);
 	CREATE INDEX receipt_note_items_packaging_id ON receipt_note_items (packaging_id)`,
+
+	// 9: the Voće screen owns the fruits table: a default price and packaging
+	// (NULL = none) for new receipt note items, and a frozen-goods flag.
+	// vat_rate stays; it is not editable yet.
+	`ALTER TABLE fruits ADD COLUMN price REAL NOT NULL DEFAULT 0 CHECK (price >= 0);
+	ALTER TABLE fruits ADD COLUMN packaging_id INTEGER REFERENCES packaging (id) ON DELETE RESTRICT;
+	ALTER TABLE fruits ADD COLUMN frozen_goods INTEGER NOT NULL DEFAULT 0 CHECK (frozen_goods IN (0, 1));
+	CREATE INDEX fruits_packaging_id ON fruits (packaging_id)`,
 }
 
 // migrate applies all pending migrations in one transaction. The transaction

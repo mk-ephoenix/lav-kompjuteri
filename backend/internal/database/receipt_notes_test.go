@@ -68,8 +68,8 @@ func TestListFruitsAndSeed(t *testing.T) {
 		t.Errorf("second SeedFruits = %v, %v; want false, nil", seeded, err)
 	}
 	list, _ := db.ListFruits(ctx)
-	if len(list) != 2 || list[0].Name != "Malina" || list[0].VATRate != 20 || list[1].Name != "visnja" {
-		t.Errorf("ListFruits = %+v, want by name, case-insensitive", list)
+	if len(list) != 2 || list[0].Name != "visnja" || list[1].Name != "Malina" || list[1].VATRate != 20 {
+		t.Errorf("ListFruits = %+v, want by id, with the seeded VAT rates", list)
 	}
 }
 

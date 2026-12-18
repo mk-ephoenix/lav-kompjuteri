@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { listFruits } from '../api/fruits'
 import { listPackaging } from '../api/packaging'
 import { listPurchasePoints } from '../api/purchasePoints'
 import {
@@ -8,7 +9,6 @@ import {
   deleteReceiptNote,
   deleteReceiptNoteItem,
   getSupplierBalance,
-  listFruits,
   listReceiptNoteItems,
   listReceiptNotes,
   nextReceiptNoteNumber,
@@ -18,6 +18,7 @@ import {
 import { listSuppliers } from '../api/suppliers'
 import { CompanyReport } from '../components/CompanyReport'
 import { DataGrid, type GridColumn } from '../components/DataGrid'
+import { LookupButton } from '../components/FormFields'
 import { LookupDialog } from '../components/LookupDialog'
 import { PalletLabel } from '../components/PalletLabel'
 import { ReceiptNotePrintout } from '../components/ReceiptNotePrintout'
@@ -37,7 +38,8 @@ import { usePrintJob } from '../hooks/usePrintJob'
 import { errorMessage, useRecordList } from '../hooks/useRecordList'
 import type { Packaging } from '../types/packaging'
 import type { PurchasePoint } from '../types/purchasePoint'
-import type { Fruit, ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
+import type { Fruit } from '../types/fruit'
+import type { ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
 import type { Supplier } from '../types/supplier'
 import { formatGridDate, formatPrintDate, toIsoDate } from '../utils/formatDate'
 import { formatDecimal, parseDecimal } from '../utils/formatNumber'
@@ -373,6 +375,24 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
       return next
     })
 
+  // Picking a fruit fills in its defaults from the Voće screen: Cena (when not
+  // 0) and Ambalaža with its Tezina (when the fruit has one). They can still be
+  // changed per item.
+  // The list comes ordered by ID; the dropdown is alphabetical.
+  const fruitOptions = [...lists.fruits].sort((a, b) => a.name.localeCompare(b.name, 'sr-Latn'))
+
+  const selectFruit = (fruitId: number) => {
+    const fruit = lists.fruits.find((f) => f.id === fruitId)
+    const patch: Partial<ItemDraft> = { fruitId }
+    if (fruit && fruit.price > 0) patch.price = fruit.price.toFixed(2)
+    const pack = fruit && fruit.packagingId !== 0 ? lists.packaging.find((p) => p.id === fruit.packagingId) : undefined
+    if (pack) {
+      patch.packagingId = pack.id
+      patch.weight = pack.weight.toFixed(2)
+    }
+    changeItem(patch)
+  }
+
   const selectPackaging = (packagingId: number) => {
     // The crate weight ("Tezina", grams) comes from the packaging; it can be changed per item.
     const weight = lists.packaging.find((p) => p.id === packagingId)?.weight ?? 0
@@ -667,9 +687,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     openByNumber()
                   }}
                 />
-                <button type="button" className="receipt-note__lookup" aria-label="Izaberi prijemni list" onClick={() => setLookup('note')}>
-                  🔍
-                </button>
+                <LookupButton label="Izaberi prijemni list" onClick={() => setLookup('note')} />
               </div>
               <div className="receipt-note__row">
                 <label htmlFor={ids.date}>Datum</label>
@@ -692,9 +710,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                   autoComplete="off"
                   onChange={(e) => setHeader((h) => ({ ...h, supplierCode: e.target.value }))}
                 />
-                <button type="button" className="receipt-note__lookup" aria-label="Izaberi dobavljača" onClick={() => setLookup('supplier')}>
-                  🔍
-                </button>
+                <LookupButton label="Izaberi dobavljača" onClick={() => setLookup('supplier')} />
               </div>
               <div className="receipt-note__supplier" aria-live="polite">
                 {supplier ? (
@@ -766,10 +782,10 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     id={itemIds.fruit}
                     className="receipt-note__fruit"
                     value={item.fruitId}
-                    onChange={(e) => changeItem({ fruitId: Number(e.target.value) })}
+                    onChange={(e) => selectFruit(Number(e.target.value))}
                   >
                     <option value={0} />
-                    {lists.fruits.map((f) => (
+                    {fruitOptions.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.name}
                       </option>

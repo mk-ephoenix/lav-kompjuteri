@@ -13,11 +13,11 @@ This file describes the screen **as it is built now** (`frontend/src/pages/Packa
 
 ## Layout
 
-* The form panel, the action buttons, the filter bar and the grid form one centered column, 740 px wide (narrower if the window is narrower).
+* Centered column (COMMON, "Form Panel"), 740 px.
 
 ## Form Panel
 
-Row 1: `Naziv`. Row 2: `Tezina`, then the two checkboxes, each in a thin framed box.
+Compact panel (COMMON): row 1 `Naziv`, ending where the second checkbox ends; row 2 `Tezina` (110 px), then the two checkboxes, each in a thin framed box.
 
 * `Naziv` – text, max 60 characters. Required.
 * `Tezina` – weight, right-aligned, max 12 characters. Shows `0.00` for a new record and the stored weight with two decimals and **no** thousands separator when a record is loaded (`1200.00`), so it can be edited as is. Accepted input, non-negative numbers only:
@@ -38,7 +38,7 @@ Row 1: `Naziv`. Row 2: `Tezina`, then the two checkboxes, each in a thin framed 
 
 ## Filter Bar
 
-Radio buttons in a framed bar between the action buttons and the grid. They decide which rows the grid shows (and what `Štampaj` prints):
+Options (COMMON, "Filter Bar"):
 
 * `Sve` (default) – all packaging.
 * `Gajbe` – packaging with `Zamrznuta roba` **not** ticked.
@@ -54,10 +54,10 @@ Radio buttons in a framed bar between the action buttons and the grid. They deci
   | `ID` | 60 px | record id; sorts as a number |
   | `Naziv` | fills | name |
   | `Tezina` | 110 px | right-aligned, two decimals with thousands separator (`500.00`, `1,200.00`); sorts as a number |
-  | `Zamrznuta roba` | 100 px | checkbox, centered |
-  | `Stara ambalaza` | 100 px | checkbox, centered |
+  | `Zamrznuta roba` | 115 px | checkbox, centered |
+  | `Stara ambalaza` | 115 px | checkbox, centered |
 
-* **Checkboxes in the grid save immediately:** ticking or unticking `Zamrznuta roba` / `Stara ambalaza` in a row saves that one field at once (`Ambalaža je sačuvana.`) without loading the row into the form, so many rows can be marked quickly (e.g. when a batch of packaging becomes old). If that row is the one in the form, its checkbox there follows; other unsaved edits in the form are kept. If saving fails, the box stays as it was and the error is shown. While a save runs, the grid checkboxes are disabled.
+* `Zamrznuta roba` and `Stara ambalaza` save immediately when ticked in the grid (COMMON, "Grid"), so many rows can be marked quickly (e.g. when a batch of packaging becomes old).
 * **Export:** name `ambalaza`; XML root `packaging`, one `item` per row.
 * **Load error:** `Ambalaža nije učitana.`
 
@@ -72,13 +72,12 @@ Radio buttons in a framed bar between the action buttons and the grid. They deci
 * `Naziv` does not have to be unique. `Tezina` is the weight of one empty crate **in grams** (the old receipt note's numbers confirm it: 62 × `Gajba 6/1` at `500` = 31 kg), saved rounded to two decimals; default `0`.
 * Both checkboxes default to unticked.
 * Sample data: `Gajba 6/1` 500.00; `Gajba 12/1` 1,200.00; `Kartonska kutija` 500.00; `Drvena gajbica` 500.00; `GAJBA 4/1` 400.00 (old); `Gajbe 3/1-za organsku-` 400.00 (old); `Kartonska kutija 10 kg` 350.00 (frozen; invented so the frozen filter shows something).
-* **Used by:** the Fruit screen (`Voće`) needs packaging, so this screen comes first. TODO: confirm the exact relationship (e.g. default packaging per fruit).
+* **Used by `Voće`:** a fruit can have a default packaging (`Šifra ambalaže`). Packaging that is a fruit's default can't be deleted: `Ambalaža je zadata voću i ne može se obrisati.`
 * **Used by `Prijemni list`:** each item picks a packaging; its `Tezina` is copied into the item and used for `Neto`. Packaging used by a receipt note can't be deleted: `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`
 
 ## Overrides of COMMON
 
-* **Layout** (COMMON: form panel as wide as its fields, grid as wide as the window): one centered 740 px column for form, buttons, filter bar and grid, as in the old screen.
-* **`Štampaj`** (COMMON: prints the whole list): prints the rows the filter bar selects, in `ID` order. Column searches and sorting don't affect it.
+None.
 
 ## Differences from the Old App
 

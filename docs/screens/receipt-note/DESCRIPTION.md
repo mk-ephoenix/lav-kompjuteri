@@ -29,7 +29,7 @@ Left: the note's header (300 px panel; in a short window it scrolls, as COMMON "
   * 🔍 opens the lookup `Prijemni listovi` (columns as in the listing tab, but `Dobavljac` 240 px) with the notes of the supplier in `Sifra dobavljaca` (all notes when that is empty). Picking one opens it.
   * Enter opens the note with the typed number; if there is none while another note is open: `Prijemni list sa brojem <broj> ne postoji.`
 * `Datum` – date field with the calendar picker; today for a new note.
-* `Sifra dobavljaca` – text, max 10, then 🔍 (lookup `Dobavljači`: `Šifra` 70 px, `Ime i prezime` 220 px, `Adresa` 160 px, `Mesto` 120 px). The green framed box under it shows the supplier's name (bold), address, city and `Matični broj: …`, each on its own line (a line is left out when empty); for an unknown code: `Nema dobavljača sa tom šifrom.`
+* `Sifra dobavljaca` – text, max 10, then 🔍 (lookup `Dobavljači`: `Šifra` 70 px, `Ime i prezime` 220 px, `Adresa` 160 px, `Mesto` 120 px). The green framed box under it shows the supplier's name (bold), address, city and `Matični broj: …`, each on its own line (a line is left out when empty; COMMON, "Lookup"; unknown: `Nema dobavljača sa tom šifrom.`)
 * `Rok isplate u danima` – whole number, max 4 characters.
 * `Tip isplate` – framed radio group `Žiralno` / `Robno` / `Gotovina`.
 * `Napomena` – multi-line text, 80 px tall (can be dragged taller), max 200 (printed after `Napomena o kvalitetu zaprimljene robe:`).
@@ -44,6 +44,7 @@ Left: the note's header (300 px panel; in a short window it scrolls, as COMMON "
 
 Locked (greyed) until the note exists. Row 1: `Vrsta voća` (dropdown of fruits), `Ambalaža` (dropdown of packaging), `Tezina` + `grama`. Then `Cena`, `Bruto` + `Kg`, `Neto` + `Kg` on the left and the crate counters on the right: titles `Novih` and `Starih` (bold italic, underlined), each with `Primljeno` and `Izdato`. Number fields are right-aligned (max length: `Tezina` 10, `Cena` / `Bruto` / `Neto` 12, counters 6); `Tezina` and `Neto` have an orange frame.
 
+* Choosing `Vrsta voća` (listed by name) fills in the fruit's defaults from `Voće`: `Cena` when it is not `0`, and `Ambalaža` with its `Tezina` when the fruit has a `Šifra ambalaže`.
 * Choosing `Ambalaža` fills `Tezina` with that packaging's weight (grams); it can be changed per item.
 * **Neto** = `Bruto` − (`Primljeno` novih + `Primljeno` starih) × `Tezina` / 1000, never below 0. It is recalculated when `Bruto`, `Tezina`, `Ambalaža` or a `Primljeno` field changes, and can be typed over afterwards.
 * New item: fruit and packaging empty, `0.00` in the decimal fields, `0` in the counters.
@@ -88,7 +89,7 @@ Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 
 
 * Tables `receipt_notes` (number unique, purchase point, date, supplier by internal id, payment days and type, note) and `receipt_note_items` (fruit, packaging and its weight, price, gross, net, VAT rate, four counters). Deleting a note deletes its items.
 * Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove i ne može se obrisati.`).
-* **Temporary:** fruits (`fruits`: name, VAT rate) and supplier payments (`supplier_payments`) have no screen yet; `wails dev` fills them with sample data (4 fruits at 10 %, four payments). The Voće and Isplate screens will own them. Until then the installed app has no fruit, so items can't be entered there.
+* Fruits come from the `Voće` screen. **Temporary:** supplier payments (`supplier_payments`) have no screen yet; `wails dev` fills them with sample data (four payments). The Isplate screen will own them.
 * Sample data (`wails dev`): 30 notes dated 10.–24.6.2021 at `Subotica`, `Caric` and `KOTRAZA`, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), every one with 1–3 items; supplier `300084` has eleven, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
 * TODO: in the old listing some dates are red; what that means is unknown, so all dates are black.
 
@@ -102,7 +103,7 @@ Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 
 
 * `Novi prijemni list` is new: the old screen had no visible way to start another note.
 * The old screen showed the supplier lookup in its own window; here it is a dialog over the screen. The 🔍 next to `Broj dokumenta` is new.
-* Fruits and payments are temporary sample tables until the Voće and Isplate screens exist.
+* Payments are a temporary sample table until the Isplate screen exists.
 * `Broj gajbica` on the IP label shows `Izdato novih` (the old label printed `0`).
 * The listing's number column is `Broj Prijemnice` (old: `Broj pr. lista`).
 * A new note's `Broj dokumenta` is proposed without the `/<otkupno mesto>` part; it is typed by hand.

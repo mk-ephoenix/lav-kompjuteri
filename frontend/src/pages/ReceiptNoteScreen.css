@@ -133,16 +133,6 @@
   text-align: right;
 }
 
-.receipt-note__lookup {
-  flex: none;
-  width: 28px;
-  height: 26px;
-  border: 1px solid #9a9a9a;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, #fff, #e4e4e4);
-  cursor: pointer;
-}
-
 .receipt-note__supplier {
   display: flex;
   flex-direction: column;
@@ -156,7 +146,9 @@
 }
 
 .receipt-note__unknown {
+  /* COMMON, "Lookup": an unknown code is red italic. */
   color: #b00020;
+  font-style: italic;
 }
 
 .receipt-note__payment {

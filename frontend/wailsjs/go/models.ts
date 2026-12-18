@@ -22,6 +22,11 @@ export namespace database {
 	export interface Fruit {
 	    id: number;
 	    name: string;
+	    price: number;
+	    packagingId: number;
+	    packagingName: string;
+	    packagingWeight: number;
+	    frozenGoods: boolean;
 	    vatRate: number;
 	}
 	export interface Info {

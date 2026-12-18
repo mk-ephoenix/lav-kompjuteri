@@ -3,6 +3,8 @@
 import {database} from '../models';
 import {backend} from '../models';
 
+export function CreateFruit(arg1:database.Fruit):Promise<database.Fruit>;
+
 export function CreatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 
 export function CreatePurchasePoint(arg1:database.PurchasePoint):Promise<database.PurchasePoint>;
@@ -14,6 +16,8 @@ export function CreateReceiptNoteItem(arg1:database.ReceiptNoteItem):Promise<dat
 export function CreateSupplier(arg1:database.Supplier):Promise<database.Supplier>;
 
 export function DailyReceiptReport(arg1:string):Promise<Array<database.DailyReceiptRow>>;
+
+export function DeleteFruit(arg1:number):Promise<void>;
 
 export function DeletePackaging(arg1:number):Promise<void>;
 
@@ -52,6 +56,8 @@ export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
 export function SetSetting(arg1:string,arg2:string):Promise<database.Setting>;
 
 export function Status():Promise<backend.Status>;
+
+export function UpdateFruit(arg1:database.Fruit):Promise<database.Fruit>;
 
 export function UpdatePackaging(arg1:database.Packaging):Promise<database.Packaging>;
 

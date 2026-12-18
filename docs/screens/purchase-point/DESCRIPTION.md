@@ -55,7 +55,7 @@ Row 1: `Sifra`. Row 2: `Naziv`.
 
 ## Overrides of COMMON
 
-* **Layout** (COMMON: form panel as wide as its fields, grid as wide as the window): one centered 560 px column (narrower if the window is narrower) for form, buttons and grid, because the list has only two columns.
+* **Layout** (COMMON: grid as wide as the window): one centered 560 px column (narrower if the window is narrower) for buttons and grid, because the list has only two columns; the compact form panel (`Sifra` 100 px, `Naziv` 260 px) is centered above it.
 
 ## Differences from the Old App
 
