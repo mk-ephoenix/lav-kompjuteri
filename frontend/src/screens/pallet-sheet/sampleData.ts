@@ -15,6 +15,8 @@ export interface SampleFruit {
 export interface SamplePackaging {
   id: number
   name: string
+  /** kg per piece, for the printed `NETO:` */
+  weight: number
 }
 
 /** Fruits for `Naziv robe` (Voće). */
@@ -28,10 +30,10 @@ export const SAMPLE_FRUITS: SampleFruit[] = [
 
 /** Packaging for `Kutije` and `Kese` (Ambalaža). */
 export const SAMPLE_PACKAGING: SamplePackaging[] = [
-  { id: 3, name: 'Kartonska kutija' },
-  { id: 7, name: 'Kartonska kutija 10 kg' },
-  { id: 9, name: 'PVC kesa 10 kg' },
-  { id: 12, name: 'PVC kesa 2,5 kg' },
+  { id: 3, name: 'Kartonska kutija', weight: 0.5 },
+  { id: 7, name: 'Kartonska kutija 10 kg', weight: 0.45 },
+  { id: 9, name: 'PVC kesa 10 kg', weight: 0.025 },
+  { id: 12, name: 'PVC kesa 2,5 kg', weight: 0.012 },
 ]
 
 /** One pallet sheet made by pouring frozen pallets over (presipanje). */

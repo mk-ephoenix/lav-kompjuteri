@@ -1,18 +1,21 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { DataGrid } from '../components/DataGrid'
 import { PREVIEW_MESSAGE, PreviewNotice } from '../components/PreviewNotice'
 import { ActionButton, ScreenFooter, ScreenHeader, StatusLine, ToolbarButton, type Status } from '../components/ScreenChrome'
 import { BackArrowIcon, BarcodeIcon } from '../components/TileIcons'
+import { usePrintJob } from '../hooks/usePrintJob'
 import { toIsoDate } from '../utils/formatDate'
 import { SHEET_COLUMNS, sheetKey } from './pallet-sheet/columns'
 import { emptyDraft, toDraft } from './pallet-sheet/draft'
 import { SAMPLE_SHEETS, type PalletSheet } from './pallet-sheet/sampleData'
+import { PalletSheetPrintout } from './pallet-sheet/PalletSheetPrintout'
 import { SheetFormPanel } from './pallet-sheet/SheetFormPanel'
 import './PalletSheetScreen.css'
 
 // Spec: docs/screens/pallet-sheet/DESCRIPTION.md and the screenshots next to it.
 // UI PREVIEW (COMMON.md, "UI Previews"): sample rows, no bindings. Snimi,
-// Brisanje and Štampaj show PREVIEW_MESSAGE; clicking a row loads it into the form.
+// Brisanje and the grid's Print... show PREVIEW_MESSAGE; Štampaj prints the
+// pallet label of the sheet in the form; clicking a row loads it into the form.
 
 interface PalletSheetScreenProps {
   onBack: () => void
@@ -24,6 +27,16 @@ export function PalletSheetScreen({ onBack }: PalletSheetScreenProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
   const notYet = () => setStatus({ kind: 'info', text: PREVIEW_MESSAGE })
+
+  const [printJob, print] = usePrintJob<ReactNode>()
+  const printLabel = () => {
+    if (!draft.number.trim()) {
+      setStatus({ kind: 'error', text: 'Unesite broj paletnog lista.' })
+      return
+    }
+    setStatus(null)
+    print(<PalletSheetPrintout sheet={draft} printedAt={new Date()} />)
+  }
 
   const load = (s: PalletSheet) => {
     setSelectedKey(sheetKey(s))
@@ -42,7 +55,7 @@ export function PalletSheetScreen({ onBack }: PalletSheetScreenProps) {
       <ScreenHeader icon={<BarcodeIcon />} title="Presipanje">
         <nav className="screen__toolbar" aria-label="Akcije">
           <ToolbarButton icon={<span className="pallet-sheet__delete-icon">✖</span>} label="Brisanje" onClick={notYet} />
-          <ToolbarButton icon="🖨️" label="Štampaj" onClick={notYet} />
+          <ToolbarButton icon="🖨️" label="Štampaj" onClick={printLabel} />
           <ToolbarButton icon={<BackArrowIcon />} label="Nazad" onClick={onBack} />
         </nav>
       </ScreenHeader>
@@ -78,6 +91,7 @@ export function PalletSheetScreen({ onBack }: PalletSheetScreenProps) {
       </main>
 
       <ScreenFooter />
+      <section className="screen__print">{printJob}</section>
     </div>
   )
 }
