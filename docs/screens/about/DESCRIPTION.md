@@ -23,8 +23,8 @@ One centered panel (480 px), as the old dialog:
 ## Data & Rules
 
 * ephoenix soft, who is modernizing the app for the two holders named in the copyright, is named in the copyright line (the user's decision). TODO: the copyright line, e-mail and web address are still placeholders (`about.txt`); decide the final texts.
-* TODO: the version should come from the running app (COMMON, Footer).
-* The e-mail and web address are plain text. TODO: open them with `BrowserOpenURL` / a mail link, or leave them as text (the app is offline).
+* The version comes from the running app (`wails.json` → `info.productVersion`, through a binding) when implemented (COMMON, Footer).
+* The e-mail and web address stay plain text (the app is offline).
 
 ## Overrides of COMMON
 

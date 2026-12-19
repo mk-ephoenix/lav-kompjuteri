@@ -27,9 +27,9 @@ Title `UGOVOR` / `O ZAKUPU VOZILA`, one page. Blanks in **bold brackets**.
 
 ## Data & Rules
 
-* TODO: pick the lessor from Dobavljači (🔍)? Keep a list of vehicles?
-* TODO: `Loznici` is fixed text (the old document); the service contract says `Subotici`.
-* Contracts are not stored; TODO: confirm.
+* The lessor is picked from Dobavljači with 🔍 (still editable); the vehicle is typed (no list of vehicles).
+* The place is the shared `Mesto ugovora` setting (see the service contract); the old document said `Loznici` here and `Subotici` on the service contract.
+* Contracts are not stored; they are only printed.
 
 ## Overrides of COMMON
 

@@ -36,10 +36,10 @@ Title `UGOVOR` / `O PRUŽANJU USLUGA`, one page. Fixed text transcribed from the
 
 ## Data & Rules
 
-* TODO: should the provider be picked from Dobavljači (🔍) so its name, address and ID fill the blanks, and the four "provider" blanks fill from one value?
+* The provider is picked from Dobavljači with 🔍 (still editable): its name, address and ID fill the blanks, and the four "provider" blanks fill from one value.
 * TODO: the signature labels look swapped in the old document (the company is `primalac usluga` in the text but signs as `Pružalac usluga`); kept as in the old app until confirmed.
-* TODO: the place (`Subotici`, from `COMPANY.contractPlace`) and the court (`Loznici`) are fixed text.
-* Contracts are not stored; TODO: confirm.
+* The place and the court come from settings `Mesto ugovora` (default `Subotici`) and `Nadležni sud` (default `Loznici`), shared by the three contracts.
+* Contracts are not stored; they are only printed.
 
 ## Overrides of COMMON
 

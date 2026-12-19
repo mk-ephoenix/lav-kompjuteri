@@ -27,7 +27,7 @@ One centered column, 560 px:
 ## Data & Rules
 
 * The `TRS fajl` part stays (the user's decision): its 🔍 opens the Windows file dialog to choose the file (a Go binding with Wails' open-file dialog, like `OpenImportFile`). TODO: what `Prekini transakciju` and `Oslobodi slogove transakciju` do is unknown; the new app uses SQLite (WAL), where "reindex" would be `REINDEX` + `VACUUM` / `PRAGMA integrity_check`. Find out before implementing.
-* TODO: whether the app must be otherwise idle while it runs (other screens closed).
+* While it runs, the screen blocks `Nazad` (the app has one window, so no other screen is open).
 
 ## Overrides of COMMON
 

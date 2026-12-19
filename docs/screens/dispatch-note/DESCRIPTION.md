@@ -23,8 +23,8 @@ Two parts side by side (the page scrolls sideways in a narrow window): the note 
 
 ### Note panel (left)
 
-* `Otpremnica broj:` – large bold label, whole number, right-aligned, max 9. TODO: proposed number for a new note (the old app showed `0`; the preview proposes highest + 1).
-* `Ime kupca` – text, label above the input, max 100. TODO: required? free text or picked from a customer list?
+* `Otpremnica broj:` – large bold label, whole number, right-aligned, max 9. Proposed number (COMMON, Form Panel); the old app showed `0`.
+* `Ime kupca` – text, label above the input, max 100, required. Picked with 🔍 from a customers list shared with `Računi-Otpremnice` (new `customers` table), still typeable. Preview: no 🔍 yet.
 * `Adresa i mesto kupca` – text, label above, max 150.
 * `PIB` – text, max 13 (short input at the right).
 * `Datum otpremnice` – `DateField`, today for a new note.
@@ -32,16 +32,16 @@ Two parts side by side (the page scrolls sideways in a narrow window): the note 
 * `Utovarna temperatura` – temperature like on `Zamrzavanje` (money-style, may be negative, `-18` → `-18.00`), `C°` after it.
 * `Mesto utovara`, `Mesto istovara` – text, max 50.
 * `Napomena` – multi-line text, label above, max 500, grey italic placeholder `Pri izradi otpremnice obavezno navesti brojeve paleta koje su izdate`.
-* `SNIMI` (under the panel) saves the note; status message under it. TODO: checks and messages.
+* `SNIMI` (under the panel) saves the note; status message under it. Checks, in this order: `Unesite broj otpremnice.` / `Otpremnica sa brojem … već postoji.` / `Unesite ime kupca.` / `Unesite ispravan datum.`; success `Otpremnica je sačuvana.`
 
 ### Items (right)
 
 * Heading `Z.A. FRUIT d.o.o.` (red bold italic, the company name) over a rule.
-* `Šifra` (bold) – the article's code, with 🔍 (`LookupDialog` `Artikli`: `Šifra` 70 px, `Naziv artikla` 260 px); the article's name is shown in the grey box after it (`Nema artikla sa tom šifrom.` when nothing matches). A small grey box follows the name; TODO: what it shows (unit?).
+* `Šifra` (bold) – the article's code, with 🔍 (`LookupDialog` `Artikli`: `Šifra` 70 px, `Naziv artikla` 260 px); the article's name is shown in the grey box after it (`Nema artikla sa tom šifrom.` when nothing matches). A small grey box follows the name: the unit (`kg`).
 * `Bruto`, `Neto` – money-style numbers (`0.00`). `Broj kutija` – whole number.
-* In the old app these fields were disabled (grey) until the note was saved with `SNIMI`. TODO: confirm; the preview leaves them enabled.
-* Buttons: `Snimi` (green checkmark) saves the item, `Brisanje` (red `−`) deletes the selected item, `Novi dok.` (`+`) starts a new dispatch note (empty panel, empty items, cursor in `Šifra`). TODO: is there a separate "new item" action? (Clicking an item loads it into the fields.)
-* **Items grid** (red detail grid): the items of the note in the panel, in the order they were added. Columns: `Rb.` (55 px, position 1, 2, …), `Šifra` (80 px, right), `Naziv artikla` (fills), `Bruto`, `Neto` (100 px, `1,200.00`), `Broj kutija` (90 px, whole number). TODO: totals row (not visible in the old app).
+* The item fields are disabled (grey) until the note is saved with `SNIMI`, as in the old app; the preview leaves them enabled.
+* Buttons: `Snimi` (green checkmark) saves the item, `Brisanje` (red `−`) deletes the selected item, `Novi dok.` (`+`) starts a new dispatch note (empty panel, empty items, cursor in `Šifra`). There is no separate "new item" button: after `Snimi` the item fields clear for the next item; clicking an item loads it into the fields.
+* **Items grid** (red detail grid): the items of the note in the panel, in the order they were added. Columns: `Rb.` (55 px, position 1, 2, …), `Šifra` (80 px, right), `Naziv artikla` (fills), `Bruto`, `Neto` (100 px, `1,200.00`), `Broj kutija` (90 px, whole number). Totals row `UKUPNO` with `Bruto`, `Neto`, `Broj kutija` (as on the printout; new).
 
 ## Tab `Pregled otpremnice`
 
@@ -64,9 +64,9 @@ Two parts side by side (the page scrolls sideways in a narrow window): the note 
 
 ## Data & Rules
 
-* TODO: tables `dispatch_notes` and `dispatch_note_items`; the number is unique.
+* Tables `dispatch_notes` and `dispatch_note_items`; the number is unique.
 * Items are articles from `Voće` (`fruits`); TODO: whether a dispatch note is linked to pallet sheets (`Formiranje paleta`, `Paletni list (Presipanje)`) or only names them in `Napomena`, as the placeholder suggests, and whether it reduces the cold-storage stock.
-* TODO: is the customer a record from another list (a future customers screen, or `Račun - otpremnica`)?
+* The customer comes from the `customers` table shared with `Računi-Otpremnice` (name, address, PIB); a typed name that isn't in it is kept as typed.
 * Preview sample data (`src/screens/dispatch-note/sampleData.ts`): four notes (99, 102–104), one without items, a foreign customer without PIB, temperatures 0 / -18 / -20 / -21.50.
 
 ## Overrides of COMMON

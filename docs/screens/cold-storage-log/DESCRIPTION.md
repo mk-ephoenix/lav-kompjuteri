@@ -11,14 +11,14 @@ Built as `frontend/src/screens/ColdStorageLogScreen.tsx` (sample values in `scre
 * Id / route: `cold-storage-log` / `#/cold-storage-log`. Opened by the `Dnevna evidencija rada hladnjače` home tile.
 * Header icon: 📄 (the same as the home tile). Title: `Dnevna evidencija rada hladnjače`.
 * Toolbar: `Štampaj`, `Nazad`.
-* Record name in messages: TODO (nothing is saved yet; probably `Evidencija` / `evidenciju`, feminine).
+* Record name in messages: `Evidencija` / `evidenciju` (feminine), if entries are stored (see Action Buttons).
 
 ## Form Panel
 
 One centered panel; the first three fields have their label on the left, the last two their label above a wide box, as in the old app.
 
-* `Smena` – text, max 10, short (160 px). TODO: free text or a choice (I / II / III)?
-* `Broj radnog naloga` – text, max 20, short. TODO: should it be picked from the `Radni nalog` (work-order) screen with 🔍?
+* `Smena` – a dropdown `I` / `II` / `III`, short (160 px). Preview: still a text field.
+* `Broj radnog naloga` – text, max 20, short, with 🔍 picking an order from `Radni nalog` (still typeable). Preview: no 🔍 yet.
 * `Datum` – `DateField`.
 * `Vrsta zastoja` – text, max 100, 380 px wide.
 * `Vreme, opis i razlozi zastoja` – multi-line text box, 8 rows, max 2000, 380 px wide.
@@ -39,7 +39,7 @@ One centered panel; the first three fields have their label on the left, the las
 
 ## Data & Rules
 
-* TODO: required fields, whether several downtimes per day are separate records.
+* Required: `Datum` and `Smena`. One downtime text per entry.
 
 ## Overrides of COMMON
 

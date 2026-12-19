@@ -36,10 +36,10 @@ Page 2:
 
 ## Data & Rules
 
-* TODO: pick the company from Dobavljači (🔍) to fill `Preduzeće` / `Mesto` / `Adresa` / `PIB`? Fill `Kultura` from Voće?
-* TODO: contract number: typed, or the next free number?
-* TODO: crate prices (300 / 500 dinara) and the court are fixed text in the old document; should they be settings?
-* Contracts are not stored; TODO: confirm.
+* The company is picked from Dobavljači with 🔍 and fills `Preduzeće` / `Mesto` / `Adresa` / `PIB`; `Kultura` is picked from Voće. Both stay editable.
+* Contract number: typed (contracts are not stored, so nothing is proposed).
+* The crate prices (300 / 500 dinara) are settings with those defaults; the court is the shared `Nadležni sud` setting (see the service contract).
+* Contracts are not stored; they are only printed.
 
 ## Overrides of COMMON
 

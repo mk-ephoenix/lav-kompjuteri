@@ -41,7 +41,7 @@ export function InvoicePrintout({ invoice, items }: InvoicePrintoutProps) {
         <p>Valuta: {formatPrintDate(invoice.dueDate)}</p>
         <p>DPO: {formatPrintDate(invoice.turnoverDate)}</p>
         <p>Mesto izdavanja: {invoice.loadingPlace}</p>
-        <p>Mesto prometa: {invoice.loadingPlace}</p>
+        <p>Mesto prometa: {invoice.unloadingPlace}</p>
       </div>
       <h2 className="document__title">Račun broj:{invoice.number}</h2>
 

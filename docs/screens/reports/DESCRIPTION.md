@@ -28,7 +28,7 @@ Written from the old app's screenshots in this folder; not built yet. `TODO`s ar
   * `Otkupljene količine po proizvodjačima i trenutnim cenama` (bar chart)
   * `Otkupljene količine u periodu` (calendar)
 * In the old app the summary buttons open their own windows; here they are sub-screens (see [Summary reports](#summary-reports)).
-* TODO: what `Štampaj` does when no main report is chosen (nothing, or a message such as `Izaberite izveštaj.`).
+* `Štampaj` with no main report chosen: `Izaberite izveštaj.`
 
 ## Main reports
 
@@ -42,7 +42,7 @@ Written from the old app's screenshots in this folder; not built yet. `TODO`s ar
   * Then a packaging table: `Ambalaža` (`1.Gajba 6/1`, numbered), `Izdato`, `Vraćeno`, `SALDO` (= `Vraćeno` − `Izdato`).
   * Signature: `M.P.` and `(dokument obradio)`.
 * `Poljoprivrednici` / `Firme`: a supplier with a `PIB` is a registered legal entity (`Firme`); one without a `PIB` is a farmer (`Poljoprivrednici`), with or without a `BPG` (Broj poljoprivrednog gazdinstva). Used the same way wherever these radio buttons appear.
-* TODO: are `Gajbi -` / `Gajbi +` new + old crates together?
+* `Gajbi -` / `Gajbi +` are new + old crates together.
 
 ### `Finansijski izveštaj`
 
@@ -77,11 +77,11 @@ Written from the old app's screenshots in this folder; not built yet. `TODO`s ar
   * Columns: `Sifra dobavlj` (header on two lines), `Ime i prezime`, `Vrednost primljene robe`, `Uplaćeni iznos`, `Stanje`.
   * Values as `GetSupplierBalance` computes them: goods value with VAT, paid (all four payout types), and balance.
   * A totals box under the three amount columns, then `*** Kraj izveštaja ***`.
-* TODO: leave out suppliers with all zeros? The old list is 55 pages, mostly zero rows.
+* Suppliers with all zeros are left out, unless the checkbox `Prikaži i dobavljače bez prometa` (off by default, new) is ticked. The old list was 55 pages, mostly zero rows.
 
 ## Summary reports
 
-Each opens a sub-screen in the same window, with the usual header (title = the button's label), `Štampaj` and `Nazad` (back to `Izveštaji`; to the home screen when the sub-screen was opened from the top menu, see Identity). TODO: confirm sub-screens (routes such as `#/reports/quantities`) rather than dialogs.
+Each opens a sub-screen in the same window, with the usual header (title = the button's label), `Štampaj` and `Nazad` (back to `Izveštaji`; to the home screen when the sub-screen was opened from the top menu, see Identity). They are sub-screens (routes such as `#/reports/quantities`), not dialogs.
 
 ### `Otkupljene količine po proizvodjačima i vrstama voća`
 
@@ -127,7 +127,7 @@ Each opens a sub-screen in the same window, with the usual header (title = the b
 * Everything comes from data other screens own: receipt notes and their items (`Prijemni list`), suppliers (`Dobavljači`), fruits (`Voće`), packaging (`Ambalaža`), purchase points (`Otkupno mesto`), payouts (`Isplate`). Nothing is saved here.
 * Amounts are computed per item the way `Prijemni list` and `GetSupplierBalance` do: `base = round(net × price, 2)`, `vat = round(base × rate / 100, 2)`, `total = base + vat`.
 * Periods (`Od` / `do`) follow COMMON, Date range: `Štampaj` / `Prikaži` check them (the old app silently did nothing; the dates in the old screenshots were typed in to get data).
-* New Go bindings (one per report), computed in SQL; TODO when implementing.
+* New Go bindings, one per report, computed in Go from the same per-item amounts as `DailyReceiptReport` (`itemAmounts`), not in SQL, so rounding matches.
 
 ## UI preview notes
 
@@ -140,7 +140,7 @@ Layout choices the preview made where this description is silent (confirm or cha
 * The pivot's first column is headed `Ime i prezime` (empty in the old grid, named as on the printout) so the right-click menu's `Select columns...` and the search can name it.
 * `Otkupljene količine u periodu`: the grid is empty until `Prikaži` and has no totals row (the sums are on the printout only).
 * An unreadable date in `Prikaži` shows `Unesite ispravan datum.`
-* Every printout with an old screenshot prints the sample rows (COMMON, UI Previews): the four main reports (`Štampaj` with the chosen report and its parameters; `Kartica dobavljača` needs a known supplier code, else `Izaberite dobavljača.`; an unreadable date gives `Unesite ispravan datum.`), the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one), `Količine po otkupnim cenama`' `Štampaj` and `Otkupljene količine u periodu`' `Štampa` / `Štampaj` (its period, kind and point as set, `Prikaži` not needed). The grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (the TODO in Layout stays open).
+* Every printout with an old screenshot prints the sample rows (COMMON, UI Previews): the four main reports (`Štampaj` with the chosen report and its parameters; `Kartica dobavljača` needs a known supplier code, else `Izaberite dobavljača.`; an unreadable date gives `Unesite ispravan datum.`), the `Sumarni izveštaj` menu entries, the `Isplaćeni iznosi…` button, the pivots' `Štampa` and `Štampaj` (ticked `Štampati sve dobavljače`: all purchase points; else the chosen one), `Količine po otkupnim cenama`' `Štampaj` and `Otkupljene količine u periodu`' `Štampa` / `Štampaj` (its period, kind and point as set, `Prikaži` not needed). The grids' `Print...` show `Još nije urađeno.`; `Štampaj` with no report chosen does too (when implemented: `Izaberite izveštaj.`).
 * Printouts as built: totals rows start with `Ukupno:` (company report template). `Robni izveštaj` puts `*** Kraj izveštaja ***` after the packaging table, then `M.P.` and the signature. `Kartica dobavljača` shows `Br.reš:` empty (sample suppliers have no decision number); each list is a bordered table with its sums, an empty list only its heading; `Lista isplata` is followed by the four payout-type lines; the closing lines end with `Trenutno stanje prema dobavljaču:` (with `+` when positive, as on the printed receipt note). `Otkupljene količine u periodu` has no company block (as in the old printout), the print date `dd/mm/yyyy` right of the title. Sample receipt notes: one per supplier, day and purchase point, numbered from `9501` by date; crates per item computed from the gross mass, some with none issued.
 * The two pivot printouts print A4 landscape with every column on one page width (twelve columns with all purchase points: `Ime i prezime`, the ten sample fruits, `Ukupno`; checked, they fit), the header labels in small type; the sums row starts with `Ukupno:` (company report template; the old one had an empty cell).
 

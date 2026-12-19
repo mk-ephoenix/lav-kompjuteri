@@ -21,18 +21,18 @@ A work order (*radni nalog*) records one job in the cold storage (freezing, disp
 
 ### Order panel (left)
 
-* `Broj radnog naloga` (bold label) – whole number, max 9. TODO: proposed number for a new order (highest + 1?) and whether it is editable.
-* `Datum pocetka`, `Datum završetka` – `DateField`, today for a new order. TODO: may `Datum završetka` be empty, and must it be on or after `Datum pocetka`?
+* `Broj radnog naloga` (bold label) – whole number, max 9. Proposed number (COMMON, Form Panel).
+* `Datum pocetka`, `Datum završetka` – `DateField`, today for a new order. `Datum završetka` may be empty; otherwise it must be on or after `Datum pocetka`.
 * `Tip radnog naloga` – dropdown; the old app showed `Zamrzavanje` and `Otprema`. TODO: the full list (the preview adds `Presipanje`, `Sortiranje` as examples) and whether it is fixed or a table.
 * `Opis` – multi-line text, max 500.
-* `Kreiraj radni nalog` – large green checkmark with its label under it, at the bottom: creates the order. TODO: the button for saving an existing order (like `Snimi paletni list` on `Formiranje paleta`), checks and messages, and how a new order is started.
+* `Kreiraj radni nalog` – large green checkmark with its label under it, at the bottom: creates the order. For an open order the same button reads `Snimi radni nalog`; `Novi` next to it starts a new order (new). Checks: `Unesite broj radnog naloga.` / `Radni nalog sa brojem … već postoji.` / `Unesite ispravan datum.` / `Datum završetka ne može biti pre datuma početka.` Preview: only `Kreiraj radni nalog`.
 
 ### Items (right)
 
-Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of the order's items of that kind (red detail grid). Clicking a row loads it into the panel. TODO: whether the item tabs are disabled until the order is created.
+Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of the order's items of that kind (red detail grid). Clicking a row loads it into the panel. The item tabs are disabled until the order is created.
 
 * **`Ambalaza`**: `Ambalaža` (dropdown of `Ambalaža`), `Količina` (whole number). Grid: `Naziv ambalaze` (fills), `Kolicina` (185 px).
-* **`Rad`**: `Broj radnika`, `Cena sata`, `Broj sati`, `Ukupan broj sati` (money-style numbers, `0.00`). Grid: `Broj radnika` (200 px), `Cena sata` (180 px), `Broj sati` (215 px), `Ukupan broj sati` (fills), all `1,200.00`. TODO: is `Ukupan broj sati` computed (`Broj radnika` × `Broj sati`) or typed?
+* **`Rad`**: `Broj radnika`, `Cena sata`, `Broj sati`, `Ukupan broj sati` (money-style numbers, `0.00`). Grid: `Broj radnika` (200 px), `Cena sata` (180 px), `Broj sati` (215 px), `Ukupan broj sati` (fills), all `1,200.00`. `Ukupan broj sati` is computed (`Broj radnika` × `Broj sati`) and locked. Preview: typed.
 * **`Ucinci`** (outputs): `Artikli` (dropdown of `Voće`), `Količina` (money-style, kg). Grid: `Naziv artikla` (fills), `Kolicina` (185 px, `1,200.00`).
 
 ## Tab `Listanje radnih naloga`
@@ -40,7 +40,7 @@ Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of th
 * Left: every work order (green grid), newest first. Columns: `Broj radnog naloga` (115 px, right), `Datum` (125 px, `Datum pocetka`), `Tip radnog naloga` (125 px).
 * Right: the item tabs `Ambalaza` / `Rad` / `Ucinci` with the selected order's items (red detail grids, columns as on `Unos radnog naloga`), read-only.
 * Double-click / Enter on an order opens it in `Unos radnog naloga` (as on `Zamrzavanje`; new).
-* TODO: deleting an order (no delete button is visible in the old app).
+* `Briši radni nalog` (new) on `Listanje radnih naloga` deletes the selected order and its items after `Obrisati radni nalog <broj>?`.
 * Export names: `radni-nalozi` (XML root `workOrders`, rows `workOrder`), `radni-nalog-ambalaza`, `radni-nalog-rad`, `radni-nalog-ucinci` (roots `packaging` / `labor` / `outputs`, rows `item`).
 * Load errors: `Radni nalozi nisu učitani.` / `Stavke nisu učitane.`
 
@@ -53,7 +53,7 @@ Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of th
 
 ## Data & Rules
 
-* TODO: tables `work_orders`, `work_order_packaging`, `work_order_labor`, `work_order_outputs`.
+* Tables `work_orders`, `work_order_packaging`, `work_order_labor`, `work_order_outputs`.
 * `Ambalaža` comes from the `Ambalaža` screen (`packaging`), `Artikli` from `Voće` (`fruits`). TODO: whether an order is linked to a freezing (`Zamrzavanje`), a pallet sheet or a dispatch note (`Otpremnica`), and whether packaging used here changes the packaging balance.
 * Preview sample data (`src/screens/work-order/sampleData.ts`): six orders of four types over 2025–2026, one with no items, one with only labor.
 

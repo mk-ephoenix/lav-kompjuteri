@@ -22,8 +22,8 @@ Centered column:
 ## Data & Rules
 
 * TODO: what the audit checks or recalculates (in the old app probably a recount of balances / totals from the documents). Needs a binding with progress reports.
-* TODO: whether the button is disabled while it runs and whether `Nazad` is allowed then.
-* TODO: whether `REVIZIJA ZAVRŠENA` stays a message box or becomes a green status message.
+* The button is disabled while the audit runs; `Nazad` stays allowed and stops the run.
+* `REVIZIJA ZAVRŠENA` is a green status message (COMMON messages), not a message box.
 
 ## Overrides of COMMON
 

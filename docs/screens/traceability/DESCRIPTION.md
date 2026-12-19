@@ -21,8 +21,8 @@ Traceability (*sledljivost*) follows a pallet of goods back to the suppliers (*p
   2. **`Lista proizvođača`** (people picture above): the suppliers whose receipt-note items are on the pallet selected on the left. Results grid (COMMON, dark: filled by `Sledi`); columns `Sifra` (75 px, right), `Ime` (250 px), `BROJ OL` (75 px, the receipt note number, right), `DATUM` (95 px, the receipt note's date).
   3. **`PROIZVOĐAČ`** (framed box with a contact-card picture): the supplier selected in the middle grid, read-only (grey): `Sifra dobavljača`, `Ime`, `Adresa`, `Mesto`, `Resenje`, `Maticni broj`, `Tekuci racun`, `Pib`, `Telefon`.
 * The left grid lists the sheet's `Palete za presipanje` text split at the commas (old app: sheet `77` with `321, asd, 123` gave the rows `321`, `asd`, `123`). An entry that is not an existing formed pallet shows without a date, and selecting it leaves `Lista proizvođača` empty (seen in the old app, second screenshot).
-* Selecting another pallet clears the supplier box. Default orders: TODO (preview: pallets by date, suppliers in receipt-note order).
-* Messages: an unknown number `Paletni list <broj> ne postoji.`; an empty field `Unesite broj paletnog lista.` TODO: confirm.
+* Selecting another pallet clears the supplier box. Default orders: pallets by date, suppliers by receipt note date.
+* Messages: an unknown number `Paletni list <broj> ne postoji.`; an empty field `Unesite broj paletnog lista.`
 * Export names: `zamrznute-palete` (XML root `pallets`, rows `pallet`), `proizvodjaci` (root `producers`, rows `producer`).
 
 ## Generated Documents & Printouts
@@ -32,7 +32,7 @@ Traceability (*sledljivost*) follows a pallet of goods back to the suppliers (*p
 ## Data & Rules
 
 * Reads only: pallet sheets from `Paletni list (Presipanje)` (`docs/screens/pallet-sheet/`), the pallets from `Formiranje paleta` (`pallets`, `pallet_items`), receipt notes (`receipt_notes`) and suppliers (`suppliers`; the box shows `code`, `name`, `address`, `city`, `decisionNumber`, `registrationNumber`, `bankAccount`, `taxId`, `phone`).
-* TODO: needs `Palete za presipanje` on the pallet sheet to be real links to pallets, not free text. TODO: can a pallet sheet from `Formiranje paleta` (not poured over) be traced too (then the left grid is just that pallet)?
+* Follows the links of `Palete za presipanje` (`poured_pallet_sources`, see `pallet-sheet`). A pallet from `Formiranje paleta` (not poured over) can be traced too: the left grid then shows just that pallet.
 * Preview sample data (`src/screens/traceability/sampleData.ts`): sheet `PR3` with five frozen pallets; one pallet has four suppliers, one has none; some suppliers are on several pallets; some suppliers have no bank account or PIB.
 
 ## Overrides of COMMON

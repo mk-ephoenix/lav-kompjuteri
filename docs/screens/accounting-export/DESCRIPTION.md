@@ -26,7 +26,7 @@ One row under the header (wraps in a narrow window):
 ## Grid
 
 * Results grid (COMMON), filled by `Prikaži`.
-* Default order: by `Redni broj`. TODO: confirm.
+* Default order: by `Redni broj`.
 * Columns (header labels as in the old app):
 
   | Label | Field | Width | Align / format |
@@ -46,7 +46,7 @@ One row under the header (wraps in a narrow window):
 
 * Export file name: `prenos-u-knjigovodstvo` (XML: root `accountingExport`, rows `document`).
 * Grid label (for screen readers): `Dokumenti za prenos`.
-* Load error: TODO (e.g. `Dokumenti nisu učitani.`).
+* Load error: `Dokumenti nisu učitani.`
 * Preview: 10 sample rows (receipt notes of farmers and invoices of companies, three purchase points); clicking selects a row; the grid's `Print...` shows `Još nije urađeno.`
 
 ## Generated Documents & Printouts
@@ -57,8 +57,8 @@ One row under the header (wraps in a narrow window):
 
 * TODO: which documents are transferred (receipt notes, payouts, invoices?), how a row's `Redni broj` is counted, and what `Od datuma` / `Do datuma` per row mean (the period of the transfer?).
 * TODO: `JMBG` for companies (PIB or matični broj?); which field decides farmer vs. company for the filter.
-* TODO: whether `Ulazni PDV posebna stopa` is the 10 % VAT of the receipt note items.
-* TODO: whether a transferred document is marked so it isn't transferred twice.
+* `Ulazni PDV posebna stopa` is the 10 % VAT of the receipt note items.
+* A transferred document is marked, so it isn't transferred twice; a checkbox allows transferring it again (new).
 
 ## Overrides of COMMON
 

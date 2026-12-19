@@ -21,21 +21,22 @@ No tabs. Left: the form column; right: the grid of all pallet sheets (it fills t
 
 Over the form: `Presipanje zamrzavanja` (large grey serif) and `FORMIRANJE PALETNOG LISTA ROBE` (bold serif, two lines). The fields are in a frame with a thin blue border:
 
-* `Broj paletnog lista` (bold label) – text, max 20. TODO: required, unique, proposed (like `Formiranje paleta`: prefix + next number)?
+* `Broj paletnog lista` (bold label) – text, max 20, required, unique ignoring case; a new sheet proposes prefix + next number, like `Formiranje paleta`.
 * `Datum formiranja paletnog lista` – `DateField`, today for a new sheet.
-* `Palete za presipanje` – multi-line text, label above, max 200: the numbers of the frozen pallets poured over (e.g. `SJ1, SJ4`). TODO: free text, or picked from the frozen pallets (and then linked, so `Sledljivost` can follow them)?
+* `Palete za presipanje` – multi-line text, label above, max 200: the numbers of the frozen pallets poured over (e.g. `SJ1, SJ4`). When implemented they are picked from the frozen pallets and stored as links (so `Sledljivost` can follow them), shown as a comma list. Preview: free text.
 * `Naziv robe` – dropdown of `Voće`.
-* `Kvalitet` – radio buttons in a framed group, two columns: `Rolend`, `Bruh`, `Griz`, `Blok` | `Kupina konfitura`, `Kupina pire`, `Kupina blok`; the first is selected for a new sheet. TODO: fixed list or a table?
+* `Kvalitet` – radio buttons in a framed group, two columns: `Rolend`, `Bruh`, `Griz`, `Blok` | `Kupina konfitura`, `Kupina pire`, `Kupina blok`; the first is selected for a new sheet. A fixed list.
 * `Težina ram palete` (the empty pallet's weight) and `Bruto tezina` – money-style numbers (`0.00`).
 * `Kutije` and `Kese` – each a dropdown of `Ambalaža`, then `N` (new) and `P` (used, *polovne*) counts, whole numbers, `0` for a new sheet.
 * `Snimi` (under the frame), status message beside it.
-* TODO: `Snimi` checks and messages; how a new sheet is started (no `Novi` in the old app).
+* `Snimi` checks, in this order: `Unesite broj paletnog lista.` / `Paletni list sa brojem … već postoji.` / `Izaberite vrstu robe.` / `Unesite ispravan datum.` / `Težina mora biti broj veći ili jednak nule.`; success `Paletni list je sačuvan.`
+* `Novi` (new, the old app had none) next to `Snimi` starts a new sheet. Preview: not there yet.
 
 ## Grid
 
-* Every pallet sheet (green grid). Clicking a row loads it into the form. Default order: TODO (preview: by number).
+* Every pallet sheet (green grid). Clicking a row loads it into the form. Default order: newest first (date, then number). Preview: by number.
 * Columns: `Broj` (60 px), `Datum` (85 px), `Palete za presipanje` (125 px), `Sifra robe` (75 px), `Naziv robe` (150 px), `Kvalitet` (110 px), `Tezina ram palete` (105 px), `Bruto tezina` (85 px), `Tezina ambalaze` (105 px), `Šifra kutija` (80 px), `Šifra kesa` (75 px), `Naziv kutija` (145 px), `Naziv kesa` (145 px), `Novih kutija` (80 px), `Polovnih kutija` (90 px), `Novih kesa` (75 px), `Polovnih kesa` (90 px). Weights `1,200.00`, counts whole numbers.
-* `Tezina ambalaze` is not in the form. TODO: computed from the boxes and bags (count × packaging weight)? The preview label computes it that way. The printed `NETO:` is `Bruto tezina` − `Tezina ram palete` − `Tezina ambalaze` (old printout: 4 − 5 − 4.5 = `-5.5`).
+* `Tezina ambalaze` is not in the form: it is computed from the boxes and bags (count × packaging weight). The preview label computes it that way. The printed `NETO:` is `Bruto tezina` − `Tezina ram palete` − `Tezina ambalaze` (old printout: 4 − 5 − 4.5 = `-5.5`).
 * `Brisanje` deletes the sheet in the form / selected in the grid after `Obrisati paletni list <broj>?`. Nothing selected: `Izaberite paletni list u tabeli.` Success: `Paletni list je obrisan.`
 * Export name: `presipanje` (XML root `palletSheets`, rows `palletSheet`). Load error: `Paletni listovi nisu učitani.`
 
@@ -47,7 +48,7 @@ Over the form: `Presipanje zamrzavanja` (large grey serif) and `FORMIRANJE PALET
 
 ## Data & Rules
 
-* TODO: own table (e.g. `poured_pallet_sheets`) or part of `pallets` (`Formiranje paleta`)?
+* Own tables: `poured_pallets` (the sheet) and `poured_pallet_sources` (links to the frozen pallets in `pallets`).
 * `Naziv robe` comes from `Voće` (`fruits`), `Kutije` / `Kese` from `Ambalaža` (`packaging`). TODO: whether new / used boxes and bags count in the packaging balance.
 * The sheet number is what `Sledljivost` (`Paletni list robe`) traces back to the frozen pallets and their suppliers, and what `Otpremnica` names when the pallet is dispatched.
 * Preview sample data (`src/screens/pallet-sheet/sampleData.ts`): packaging with a weight per piece (0.012–0.5 kg) for the label's `NETO:`; six sheets `PR1`–`PR6` of four fruits and six qualities, from one to three source pallets each, pallet weights 0 / 20 / 22.5 / 25 / 100 kg, some with used boxes or bags.
