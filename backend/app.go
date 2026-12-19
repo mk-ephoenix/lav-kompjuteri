@@ -23,12 +23,21 @@ const AppName = "LavKompjuteri"
 
 // App is bound to the frontend by Wails.
 type App struct {
-	mu    sync.RWMutex
-	ctx   context.Context
-	db    *database.DB
-	dbErr error
+	// mu guards ctx, db and dbErr. RestoreDatabase holds it for writing
+	// while it swaps the database file, so database() waits meanwhile.
+	mu sync.RWMutex
+	// fileMu lets only one backup or restore run at a time.
+	fileMu sync.Mutex
+	ctx    context.Context
+	db     *database.DB
+	dbErr  error
+	// closed is set by Shutdown; a restore then doesn't reopen the database.
+	closed bool
 	// openDB is swapped in tests.
 	openDB func(ctx context.Context) (*database.DB, error)
+	// dbFilePath is where openDB opens the database; RestoreDatabase uses it
+	// even when opening failed. Swapped in tests.
+	dbFilePath func() (string, error)
 	// seed fills an empty database with sample data in `wails dev` builds
 	// (see devseed.go); nil otherwise and in tests.
 	seed func(ctx context.Context, db *database.DB) error
@@ -46,6 +55,9 @@ func NewApp() *App {
 		ctx: context.Background(),
 		openDB: func(ctx context.Context) (*database.DB, error) {
 			return database.Open(ctx, dbFolder)
+		},
+		dbFilePath: func() (string, error) {
+			return database.DefaultPath(dbFolder)
 		},
 		seed: devSeed,
 	}
@@ -81,6 +93,7 @@ func Shutdown(a *App, _ context.Context) {
 		a.db = nil
 	}
 	a.dbErr = errors.New("app is shutting down")
+	a.closed = true
 }
 
 // RuntimeContext returns the Wails context saved in Startup, for calls to

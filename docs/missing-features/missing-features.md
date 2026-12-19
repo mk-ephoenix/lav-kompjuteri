@@ -60,7 +60,6 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 
 ## A5. Not covered by any spec or code
 - **Moving data from the old app:** nothing imports existing suppliers, receipt notes, payouts or balances.
-- **Backup and restore** of `app.db`.
 - **Installer:** today it's a bare exe. There is also no code signing and no update mechanism.
 - **WebView2 for machines that are never online:** the fixed runtime isn't bundled (ARCHITECTURE says "Not configured yet").
 - **Users or login:** none exists. I don't know whether the old app had any.
@@ -99,6 +98,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Barcodes** (Prijemni list IP label, Dobavljači ID cards): built from guesses. Check them with a scanner against the old app's labels and cards.
 - **Prijemni list, `Novih` / `Starih`:** read as new and old (used) crates, the same split as `Stara ambalaza` on Ambalaža (description, "How the Numbers Fit Together"). Confirm against the old app.
 - **Ambalaža (Packaging):** the rule for which packaging counts as `Gajbe` is an assumption.
+- **Rezervna kopija (Backup):** a new screen I designed (`Ostalo` → `Rezervna kopija`): manual backup to a file you choose and restore with a safety copy. There is no automatic or scheduled backup and no reminder; tell me if you want one. Every restore keeps its safety copy (`app-pre-restore-<date-time>.db` in `%AppData%\LavKompjuteri`); none are deleted automatically, so they can pile up.
 - **Podaci o firmi (Company):** a new screen I designed (no old screenshot): its fields, labels, hints and the menu place `Ostalo` → `Podaci o firmi`. A new installation starts with no company and the home screen asks for it; an existing database needs them entered once after this update.
 - **Dobavljači, number checks and `Uvoz dobavljača`:** `Matični broj` must be 13 or 8 digits, `PIB` 9, `BPG` 12 (when filled in), on save and on import. If the old app's data has other values (e.g. a foreign tax id), these checks will refuse them; tell me and they become warnings. The import skips suppliers whose code already exists instead of updating them.
 - **Izveštaji, `Kartica dobavljača`:** the old screenshot's supplier had no data, so the columns of its three lists (receipt notes, payments, packaging) are my suggestion, not the old layout.
@@ -138,6 +138,7 @@ These are the **(you)** items from the questions file, still marked TODO in the 
 # D. Checks to do in the app
 - **Printing in the real window:** the new printouts have only been checked in the build, not in WebView2's print preview.
 - **Isplate import:** `Uvoz isplata` → `Otvori fajl…` with an .xlsx and a .csv file, and pasting from Excel. You said you'd do it later.
+- **Rezervna kopija:** make a backup to a USB disk, change a record, restore the backup: the change is gone, the `app-pre-restore-…` file named in the message has it.
 - **Podaci o firmi:** after `Snimi`, the header of an open screen, the home screen and a new printout show the new details.
 - **Excel export** (any grid, right-click → `Export table to Excel...`): the save dialog opens, the `.xlsx` opens in Excel without a warning, amounts are numbers you can sum, codes keep leading zeros.
 - **Dobavljači import:** `Uvoz dobavljača` with a list saved from the old app; check that `Matični broj` values with a leading zero survive and that `Sabirno mesto` matches.

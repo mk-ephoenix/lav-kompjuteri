@@ -11,14 +11,22 @@ import (
 
 func newTestApp(t *testing.T, openErr error) *App {
 	t.Helper()
+	return newTestAppAt(t, filepath.Join(t.TempDir(), database.FileName), openErr)
+}
+
+// newTestAppAt starts an App on the database file path; openErr != nil makes
+// opening fail as if the file were unusable.
+func newTestAppAt(t *testing.T, path string, openErr error) *App {
+	t.Helper()
 	a := NewApp()
 	a.seed = nil // tests start with an empty database, also under -tags dev
 	a.openDB = func(ctx context.Context) (*database.DB, error) {
 		if openErr != nil {
 			return nil, openErr
 		}
-		return database.OpenPath(ctx, filepath.Join(t.TempDir(), database.FileName))
+		return database.OpenPath(ctx, path)
 	}
+	a.dbFilePath = func() (string, error) { return path, nil }
 	Startup(a, context.Background())
 	t.Cleanup(func() { Shutdown(a, context.Background()) })
 	return a

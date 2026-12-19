@@ -8,6 +8,8 @@ export function AddFreezingPallet(arg1:number,arg2:number):Promise<database.Pall
 
 export function AddPalletItem(arg1:number,arg2:number):Promise<database.PalletItem>;
 
+export function BackupDatabase():Promise<string>;
+
 export function CreateFreezing(arg1:database.Freezing):Promise<database.Freezing>;
 
 export function CreateFruit(arg1:database.Fruit):Promise<database.Fruit>;
@@ -113,6 +115,8 @@ export function ParseImportText(arg1:string):Promise<Array<any>>;
 export function RemoveFreezingPallet(arg1:number,arg2:number):Promise<database.Pallet>;
 
 export function RemovePalletItem(arg1:number):Promise<void>;
+
+export function RestoreDatabase():Promise<backend.RestoreResult>;
 
 export function SetPrintPreviewOpen(arg1:boolean):Promise<void>;
 

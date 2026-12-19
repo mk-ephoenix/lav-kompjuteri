@@ -76,6 +76,7 @@ const MENUS: Menu[] = [
     label: 'Ostalo',
     items: [
       { id: 'company', label: 'Podaci o firmi' },
+      { id: 'backup', label: 'Rezervna kopija' },
       { id: 'about', label: 'O programu' },
       { id: 'audit', label: 'Revizija' },
       { id: 'reindex-database', label: 'Reindeks baza' },

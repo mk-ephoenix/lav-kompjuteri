@@ -10,6 +10,10 @@ export function AddPalletItem(arg1, arg2) {
   return window['go']['backend']['App']['AddPalletItem'](arg1, arg2);
 }
 
+export function BackupDatabase() {
+  return window['go']['backend']['App']['BackupDatabase']();
+}
+
 export function CreateFreezing(arg1) {
   return window['go']['backend']['App']['CreateFreezing'](arg1);
 }
@@ -220,6 +224,10 @@ export function RemoveFreezingPallet(arg1, arg2) {
 
 export function RemovePalletItem(arg1) {
   return window['go']['backend']['App']['RemovePalletItem'](arg1);
+}
+
+export function RestoreDatabase() {
+  return window['go']['backend']['App']['RestoreDatabase']();
 }
 
 export function SetPrintPreviewOpen(arg1) {

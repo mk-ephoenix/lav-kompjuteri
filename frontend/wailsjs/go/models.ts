@@ -4,6 +4,10 @@ export namespace backend {
 	    fileName: string;
 	    rows: string[][];
 	}
+	export interface RestoreResult {
+	    fileName: string;
+	    safetyCopy: string;
+	}
 	export interface Status {
 	    ok: boolean;
 	    error?: string;

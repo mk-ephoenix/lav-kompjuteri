@@ -24,7 +24,7 @@ A desktop-style menu bar across the top. Click a menu to open its dropdown; whil
 | `Obrada` | `Prijemni list` → `receipt-note`, `Isplate` → `payouts`, `Račun - otpremnica` → `invoice-delivery-note` |
 | `Izveštaji` | `Robni izveštaj` → `goods-report`, `Finansijski izveštaj` → `financial-report`, `Kartica dobavljača` → `supplier-ledger`, `Stanje dobavljača` → `supplier-balance`, `Pregled zaduženja ambalaže` → `packaging-balance`, `Sumarni izveštaj` ▸ (submenu: `Količina otkupljenog voća` → `purchased-quantity`, `Vrednost otkupljenog voća` → `purchased-value`, `Isplaćeno do sada` → `paid-to-date`), `Količine po cenama` → `quantities-by-price` |
 | `Ugovori` | `Ugovor o pružanju usluga` → `service-contract`, `Ugovor o zakupu vozila` → `vehicle-lease-contract`, `Ugovor o otkupu` → `purchase-contract` |
-| `Ostalo` | `Podaci o firmi` → `company`, `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
+| `Ostalo` | `Podaci o firmi` → `company`, `Rezervna kopija` → `backup`, `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
 
 `Ambalaza` in the menu is written without `ž`, as in the old app; the tile says `Ambalaža`.
 
