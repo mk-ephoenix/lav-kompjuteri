@@ -55,7 +55,12 @@ Two parts side by side (the page scrolls sideways in a narrow window): the note 
 
 ## Generated Documents & Printouts
 
-* `Štampa` prints the dispatch note (on `Unos otpremnice` the note in the panel, on `Pregled otpremnice` the selected one). TODO: the layout (no screenshot of the old printout); probably the company block, customer, driver / vehicle, loading data, the items with totals, and signatures.
+* `Štampa` prints the dispatch note (on `Unos otpremnice` the note in the panel with its items, on `Pregled otpremnice` the selected one; none selected: `Izaberite otpremnicu u tabeli.`), one A4 portrait page, as the old printout (`dispatch-note/DispatchNotePrintout.tsx`):
+  * Top left the documents' company block (`DocumentCompanyBlock`, `components/DocumentHeader.tsx`: name, street and town, `Telefon/fax:`, `PIB:`, `Delatnost:`, `Tekući račun:`); top right a rounded box `Kupac:` with the customer's name (bold italic), address and, under a rule, `PIB:`.
+  * Right, small: `Datum:`, `Utovarna temperatura: <t> C°`, then `Mesto utovara:`, `Mesto istovara:`.
+  * `Otpremnica broj:<broj>`, then a bordered table `R.b.`, `Naziv`, `Jm` (`kg`), `Bruto`, `Neto`, `Broj kutija` (grey header) and an `UKUPNO:` row with the three sums; the note under it.
+  * At the bottom of the page: `Prevoznik` and `PIB prevoznika` lines; `Vozač:`, `BrojLK:`, `Vozilo:` (underlined values) and `Potpis:`; `Robu primio` with `Potpis:` and `Broj l.k.:`; `Robu izdao` with a line.
+  * Footer under a rule: `Vreme: hh:mm dd.mm.gggg` left, the company name in the middle.
 
 ## Data & Rules
 

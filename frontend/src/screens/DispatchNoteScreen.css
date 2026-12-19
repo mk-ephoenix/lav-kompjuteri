@@ -299,3 +299,50 @@
   flex: none;
   width: 520px;
 }
+
+/* ---- Printed dispatch note (dispatch-note/DispatchNotePrintout.tsx) ---- */
+
+.dispatch-print__items {
+  & td:nth-child(2) {
+    font-size: 13px;
+  }
+}
+
+.dispatch-print__total {
+  & th {
+    border: 0;
+    text-align: right;
+  }
+}
+
+.dispatch-print__note {
+  margin: 18px 0 0;
+  font-size: 9px;
+}
+
+.dispatch-print__transport {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  font-size: 9px;
+
+  & p {
+    margin: 0 0 4px;
+  }
+
+  & u {
+    display: inline-block;
+    min-width: 30mm;
+  }
+
+  & .document-sign {
+    display: flex;
+    min-width: 0;
+    margin-bottom: 8px;
+  }
+}
+
+.dispatch-print__heading {
+  font-weight: 700;
+  text-align: center;
+}
