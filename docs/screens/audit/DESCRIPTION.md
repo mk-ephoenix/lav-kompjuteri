@@ -9,6 +9,7 @@ Built as `frontend/src/screens/AuditScreen.tsx`; the gauge is `screens/audit/Gau
 ## Identity
 
 * Id / route: `audit` / `#/audit`. Opened by the menu item `Ostalo` → `Revizija`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): one button and the gauge.
 * Header icon: 🔎. Title: `Revizija`.
 * Toolbar: `Nazad`.
 
@@ -27,7 +28,7 @@ Centered column:
 
 ## Overrides of COMMON
 
-* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): one button and the gauge.
+None.
 
 ## Differences from the Old App
 

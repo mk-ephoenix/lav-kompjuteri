@@ -9,6 +9,7 @@ Built as `frontend/src/screens/VehicleLeaseContractScreen.tsx` (+ `.css`; sample
 ## Identity
 
 * Id / route: `vehicle-lease-contract` / `#/vehicle-lease-contract`. Opened by the menu item `Ugovori` → `Ugovor o zakupu vozila`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): the contract page, filled in on the screen.
 * Header icon: 📝. Title: `Ugovor o zakupu vozila`.
 * Toolbar: `Štampaj` (prints the pages as typed, like the [service contract](../service-contract/DESCRIPTION.md)), `Nazad`.
 
@@ -33,7 +34,7 @@ Title `UGOVOR` / `O ZAKUPU VOZILA`, one page. Blanks in **bold brackets**.
 
 ## Overrides of COMMON
 
-* Same as the [service contract](../service-contract/DESCRIPTION.md#overrides-of-common): no form panel, grid or action buttons; the printout is a document without `*** Kraj izveštaja ***`.
+None.
 
 ## Differences from the Old App
 

@@ -9,6 +9,7 @@ Built as `frontend/src/screens/AboutScreen.tsx` (texts in `screens/about/sampleD
 ## Identity
 
 * Id / route: `about` / `#/about`. Opened by the menu item `Ostalo` → `O programu`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): an information panel.
 * Header icon: ℹ️. Title: `O programu`.
 * Toolbar: `Nazad`.
 
@@ -28,7 +29,7 @@ One centered panel (480 px), as the old dialog:
 
 ## Overrides of COMMON
 
-* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): an information panel only.
+None.
 
 ## Differences from the Old App
 

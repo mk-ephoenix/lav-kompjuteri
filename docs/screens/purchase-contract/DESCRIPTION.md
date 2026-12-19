@@ -11,6 +11,7 @@ This is **not** the `Ugovor o kupoprodaji voća` printed from Dobavljači: they 
 ## Identity
 
 * Id / route: `purchase-contract` / `#/purchase-contract`. Opened by the menu item `Ugovori` → `Ugovor o otkupu`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): the contract page, filled in on the screen.
 * Header icon: 📝. Title: `Ugovor o otkupu`.
 * Toolbar: `Štampaj` (prints the pages as typed, like the [service contract](../service-contract/DESCRIPTION.md)), `Nazad`.
 
@@ -43,7 +44,7 @@ Page 2:
 
 ## Overrides of COMMON
 
-* Same as the [service contract](../service-contract/DESCRIPTION.md#overrides-of-common): no form panel, grid or action buttons; the printout is a document without `*** Kraj izveštaja ***`.
+None.
 
 ## Differences from the Old App
 

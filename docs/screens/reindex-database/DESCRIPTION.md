@@ -9,6 +9,7 @@ Built as `frontend/src/screens/ReindexDatabaseScreen.tsx`, with the gauge from `
 ## Identity
 
 * Id / route: `reindex-database` / `#/reindex-database`. Opened by the menu item `Ostalo` → `Reindeks baza`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): service buttons.
 * Header icon: 🛠️. Title: `Reindeksiranje baze`.
 * Toolbar: `Nazad`.
 
@@ -31,7 +32,7 @@ One centered column, 560 px:
 
 ## Overrides of COMMON
 
-* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): service buttons only.
+None.
 
 ## Differences from the Old App
 

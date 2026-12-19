@@ -7,6 +7,7 @@ This file describes the screen **as it is built now** (`frontend/src/screens/Bac
 ## Identity
 
 * Id / route: `backup` / `#/backup`. Opened by: home menu `Ostalo` → `Rezervna kopija`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): two service buttons.
 * Header icon: 💾. Title: `Rezervna kopija`.
 * Toolbar: `Nazad` (disabled while a backup or restore runs).
 
@@ -32,7 +33,7 @@ One centered column, 560 px: two rows, each a large button with an explanation b
 
 ## Overrides of COMMON
 
-* **No form, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): two service buttons only.
+None.
 
 ## Differences from the Old App
 

@@ -9,6 +9,7 @@ Built as `frontend/src/screens/ServiceContractScreen.tsx` (sample fill-ins in `s
 ## Identity
 
 * Id / route: `service-contract` / `#/service-contract`. Opened by the menu item `Ugovori` → `Ugovor o pružanju usluga`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): the document itself is the form.
 * Header icon: 📝 (all contracts). Title: `Ugovor o pružanju usluga`.
 * Toolbar: `Štampaj`, `Nazad`.
 
@@ -43,8 +44,7 @@ Title `UGOVOR` / `O PRUŽANJU USLUGA`, one page. Fixed text transcribed from the
 
 ## Overrides of COMMON
 
-* **No form panel, grid or action buttons** (COMMON: Form Panel, Action Buttons, Grid): the document itself is the form.
-* **Printing** (COMMON: printed lists end with `*** Kraj izveštaja ***`): a contract is a document, not a list.
+None.
 
 ## Differences from the Old App
 

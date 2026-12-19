@@ -153,6 +153,11 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 * **Company document layout** (documents for one customer or one record: `Otpremnica`, `Račun`, `Radni nalog`, `Dnevna evidencija rada hladnjače`): the company block in bold top left (name, street and town, `Telefon/fax:`, `PIB:` with `, rešenje:` on the work documents, `Delatnost:`, `Tekući račun:` where the old printout has it), a rounded `Kupac:` box top right on customer documents, bordered tables with a grey header row, signature lines with captions. A document, so no `*** Kraj izveštaja ***`. Code: `DocumentCompanyBlock`, `PartyBox`, `DocumentTop`, `SignatureLine` and the `.document*` classes in `components/DocumentHeader.tsx`; the screen's description gives the layout.
 * **`Štampaj`** prints the whole list in its default order; on a screen with a filter bar, only the rows its selected option shows (column searches and sorting don't affect it). The grid's `Print...` prints what the grid shows.
 
+## Screens Without a List
+
+* Some module screens work on no list of records: service screens (`Rezervna kopija`, `Reindeks baza`, `Revizija`), information (`O programu`) and documents filled in on the screen (the contracts). They have the header, footer and status messages, but **no form panel, grid or `Novi` / `Snimi` / `Briši`**; the description says what they have instead (buttons, a gauge, a panel, the document). This is not an override.
+* What they print is a document, so it has no `*** Kraj izveštaja ***` (see Printing).
+
 ## Data
 
 * Records are stored in the local SQLite database through Go bindings; messages from Go that the user sees are Serbian.
