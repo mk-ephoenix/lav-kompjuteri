@@ -20,6 +20,7 @@ Traceability (*sledljivost*) follows a pallet of goods back to the suppliers (*p
   1. **`Lista zamrznutih paleta`** (title over the grid, a down arrow and snowflakes above it): the frozen pallets the sheet was made from. Red detail grid; columns `Paleta` (105 px), `Datum` (110 px).
   2. **`Lista proizvođača`** (people picture above): the suppliers whose receipt-note items are on the pallet selected on the left. Results grid (COMMON, dark: filled by `Sledi`); columns `Sifra` (75 px, right), `Ime` (250 px), `BROJ OL` (75 px, the receipt note number, right), `DATUM` (95 px, the receipt note's date).
   3. **`PROIZVOĐAČ`** (framed box with a contact-card picture): the supplier selected in the middle grid, read-only (grey): `Sifra dobavljača`, `Ime`, `Adresa`, `Mesto`, `Resenje`, `Maticni broj`, `Tekuci racun`, `Pib`, `Telefon`.
+* The left grid lists the sheet's `Palete za presipanje` text split at the commas (old app: sheet `77` with `321, asd, 123` gave the rows `321`, `asd`, `123`). An entry that is not an existing formed pallet shows without a date, and selecting it leaves `Lista proizvođača` empty (seen in the old app, second screenshot).
 * Selecting another pallet clears the supplier box. Default orders: TODO (preview: pallets by date, suppliers in receipt-note order).
 * Messages: an unknown number `Paletni list <broj> ne postoji.`; an empty field `Unesite broj paletnog lista.` TODO: confirm.
 * Export names: `zamrznute-palete` (XML root `pallets`, rows `pallet`), `proizvodjaci` (root `producers`, rows `producer`).
