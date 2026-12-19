@@ -79,3 +79,85 @@
     padding: 14px 16px 18px;
   }
 }
+
+/* The printed log (cold-storage-log/ColdStorageLogPrintout.tsx). */
+.cold-log-print__corner {
+  margin-right: 8mm;
+  font-size: 9px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.cold-log-print__title {
+  margin: 22px 0 6px;
+  font-size: 19px;
+  text-align: center;
+}
+
+.cold-log-print__date {
+  margin: 0 0 34px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cold-log-print__heading {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.cold-log-print__table {
+  font-size: 9px;
+
+  & thead th {
+    font-size: 10px;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  & td:nth-child(4) {
+    white-space: pre-wrap;
+  }
+}
+
+.cold-log-print__downtime {
+  width: 50%;
+  margin: 70px 0 0 auto;
+  font-size: 8px;
+  break-inside: avoid;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.cold-log-print__downtime-label {
+  margin: 0 0 4px 4px !important;
+  color: #555;
+  font-style: italic;
+}
+
+.cold-log-print__box {
+  padding: 2px 3px;
+  border: 1px solid #000;
+  white-space: pre-wrap;
+
+  & + & {
+    margin-top: 4px !important;
+  }
+}
+
+.cold-log-print__details {
+  min-height: 18px;
+}
+
+.cold-log-print__signatures {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2mm;
+}

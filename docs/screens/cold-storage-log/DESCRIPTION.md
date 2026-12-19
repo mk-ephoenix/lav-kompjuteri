@@ -30,7 +30,12 @@ One centered panel; the first three fields have their label on the left, the las
 
 ## Generated Documents & Printouts
 
-* `Štampaj` prints the day's log. TODO: layout of the printed document (no screenshot). Preview: shows `Još nije urađeno.`
+* `Štampaj` prints the day's log (`cold-storage-log/ColdStorageLogPrintout.tsx`), one A4 portrait page, as the old printout:
+  * Top left the company block of the documents (`DocumentCompanyBlock` in `components/DocumentHeader.tsx`: name, street and town, `Telefon/fax:`, `PIB:…, rešenje:`, `Delatnost:`; no bank account); top right, small: `Datum:<datum>`, `Radni nalog:<broj>`, `Smena:<smena>`.
+  * Centered: `Dnevna evidencija rada hladnjače`, under it `Za datum:<datum>`.
+  * `TREBOVANO IZ KOMORE` (grey bold italic), then a bordered table: `R.b.`, `Vrsta sirovine-poluproizvoda`, `Količina (br.gajbica) /kg`, `Redni br.palete/ Br.otkupnog lista` (the pallet / receipt note numbers joined with `; `). TODO: where these rows come from (the work order's pallets?); the preview prints three sample rows.
+  * Right half, small: `Zastoj` (grey italic), then two bordered boxes: `Vrsta zastoja:` <Vrsta zastoja> and `Vreme,opis i razlozi zastoja :` <text>.
+  * At the bottom of the page three signature lines: `(viljuškarista)`, `(smenovodja)`, `(rukovodilac proizvodnje)`.
 
 ## Data & Rules
 
@@ -44,3 +49,4 @@ One centered panel; the first three fields have their label on the left, the las
 
 * The old title is `Dnevna evidencija`; the new screen uses the home tile's full name.
 * `Štampaj` moved from under the panel to the toolbar (COMMON header).
+* The old printout labelled the first downtime box `Vreme zastoja:` and left it empty, so the typed `Vrsta zastoja` was never printed; here the box is `Vrsta zastoja:` with the typed value.

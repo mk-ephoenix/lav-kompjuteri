@@ -1,14 +1,17 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { DateField } from '../components/DateField'
 import { TextField } from '../components/FormFields'
 import { PREVIEW_MESSAGE, PreviewNotice } from '../components/PreviewNotice'
 import { ScreenFooter, ScreenHeader, StatusLine, ToolbarButton, type Status } from '../components/ScreenChrome'
 import { BackArrowIcon } from '../components/TileIcons'
-import { SAMPLE_LOG, type ColdStorageLogDraft } from './cold-storage-log/sampleData'
+import { usePrintJob } from '../hooks/usePrintJob'
+import { ColdStorageLogPrintout } from './cold-storage-log/ColdStorageLogPrintout'
+import { SAMPLE_LOG, SAMPLE_REQUISITION, type ColdStorageLogDraft } from './cold-storage-log/sampleData'
 import './ColdStorageLogScreen.css'
 
 // Spec: docs/screens/cold-storage-log/DESCRIPTION.md and the screenshot next to it.
-// UI preview: the form can be typed into; Štampaj only reports PREVIEW_MESSAGE.
+// UI preview: the form can be typed into; Štampaj prints it with sample
+// `TREBOVANO IZ KOMORE` rows. There is nothing to save (PREVIEW_MESSAGE on Enter).
 
 export function ColdStorageLogScreen({ onBack }: { onBack: () => void }) {
   const [draft, setDraft] = useState<ColdStorageLogDraft>(SAMPLE_LOG)
@@ -18,6 +21,11 @@ export function ColdStorageLogScreen({ onBack }: { onBack: () => void }) {
   const set = <K extends keyof ColdStorageLogDraft>(key: K) => (value: ColdStorageLogDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }))
   const notYet = () => setStatus({ kind: 'info', text: PREVIEW_MESSAGE })
+  const [printJob, print] = usePrintJob<ReactNode>()
+  const printLog = () => {
+    setStatus(null)
+    print(<ColdStorageLogPrintout log={draft} rows={SAMPLE_REQUISITION} />)
+  }
   const submit = (e: FormEvent) => {
     e.preventDefault()
     notYet()
@@ -27,7 +35,7 @@ export function ColdStorageLogScreen({ onBack }: { onBack: () => void }) {
     <div className="screen cold-log">
       <ScreenHeader icon="📄" title="Dnevna evidencija rada hladnjače">
         <nav className="screen__toolbar" aria-label="Akcije">
-          <ToolbarButton icon="🖨️" label="Štampaj" onClick={notYet} />
+          <ToolbarButton icon="🖨️" label="Štampaj" onClick={printLog} />
           <ToolbarButton icon={<BackArrowIcon />} label="Nazad" onClick={onBack} />
         </nav>
       </ScreenHeader>
@@ -81,6 +89,7 @@ export function ColdStorageLogScreen({ onBack }: { onBack: () => void }) {
       </main>
 
       <ScreenFooter />
+      <section className="screen__print">{printJob}</section>
     </div>
   )
 }
