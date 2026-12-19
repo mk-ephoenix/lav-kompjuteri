@@ -210,3 +210,14 @@ export namespace database {
 
 }
 
+export namespace tableexport {
+	
+	export interface Table {
+	    title: string;
+	    headers: string[];
+	    rows: string[][];
+	    numeric: boolean[];
+	}
+
+}
+

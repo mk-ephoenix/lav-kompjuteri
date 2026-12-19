@@ -3,8 +3,8 @@
 // (backend/internal/database/suppliers.go), where each field is documented:
 // code = "Šifra" (digits only, unique), registrationNumber = "Matični broj",
 // decisionNumber = "Rešenje", bankAccount = "Tekući račun", taxId = "PIB",
-// farmId = "BPG", collectionPoint = "Sabirno mesto" (0 = none, not editable
-// on the suppliers screen).
+// farmId = "BPG", collectionPoint = "Sabirno mesto" (a purchase point's id,
+// 0 = none).
 import type { database } from '../../wailsjs/go/models'
 
 export type Supplier = database.Supplier

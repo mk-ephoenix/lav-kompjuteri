@@ -108,7 +108,8 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
   * `Copy row` – the selected row, tab-separated → `Red je kopiran.`
   * `Copy All` – the rows shown, with a header line → `Tabela je kopirana.` (copying fails: `Kopiranje nije uspelo.`)
   * `Paste` (disabled)
-  * `Export table to Excel...` / `Word...` / `XML...` → files `<export name>.xls` / `.doc` / `.xml` (export name and XML element names given in the description)
+  * `Export table to Excel...` → a Windows save dialog `Sačuvajte tabelu` (filter `Excel (*.xlsx)`, proposing `<export name>.xlsx`) and a real Excel file: one sheet named after the grid, a bold header row that stays in view, columns as wide as their text. Amounts with decimals in right-aligned columns (`1,200.50`) become numbers with thousands separators and the same decimals; every other cell stays text, whole numbers too, so codes and document numbers keep their leading zeros. Then `Tabela je sačuvana: <file name>`; nothing when cancelled; on failure `Tabelu nije moguće sačuvati. Ako je fajl otvoren u Excelu, zatvorite ga i pokušajte ponovo.`
+  * `Export table to Word...` / `XML...` → files `<export name>.doc` / `.xml` (export name and XML element names given in the description)
   * `Select columns...` – submenu with a tick per column to hide / show it; the last visible column can't be hidden; a hidden column's search and sort are cleared
   * `Print...` – prints the rows the grid shows (after filters and searches) in the grid's current order, with the screen's list layout
   * `Charts...` (disabled), `Background color` (disabled)

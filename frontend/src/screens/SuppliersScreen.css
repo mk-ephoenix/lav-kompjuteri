@@ -60,7 +60,8 @@
     white-space: nowrap;
   }
 
-  & input {
+  & input,
+  & select {
     width: 100%;
     min-width: 0;
     height: 22px;
@@ -84,6 +85,19 @@
 .supplier-field--account input {
   grid-column: span 3;
   max-width: 232px;
+}
+
+.supplier-field--collection-point select {
+  grid-column: span 3;
+  max-width: 232px;
+}
+
+/* Under the dropdown when the purchase points can't be loaded. */
+.supplier-field__error {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: #b00020;
+  font-size: 12px;
 }
 
 /* ---- Narrow windows ---- */

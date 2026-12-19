@@ -51,10 +51,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 
 ## A3. Missing parts of the finished screens
 - **Dobavljači (Suppliers):**
-  - the ID-card serial number is not stored and prints empty;
-  - `Matični broj` / `PIB` / `BPG` are not checked;
-  - `Sabirno mesto` is free text instead of a pick from Otkupno mesto;
-  - there is no supplier import (the import tools were built so it could reuse them).
+  - the ID-card serial number is not stored and prints empty.
 - **Voće (Fruit):** the VAT rate is fixed at 10 % until Porezi is built.
 - **Prijemni list (Receipt Note):** the payment term isn't taken from settings.
 
@@ -106,6 +103,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Barcodes** (Prijemni list IP label, Dobavljači ID cards): built from guesses. Check them with a scanner against the old app's labels and cards.
 - **Prijemni list, `Novih` / `Starih`:** read as new and old (used) crates, the same split as `Stara ambalaza` on Ambalaža (description, "How the Numbers Fit Together"). Confirm against the old app.
 - **Ambalaža (Packaging):** the rule for which packaging counts as `Gajbe` is an assumption.
+- **Dobavljači, number checks and `Uvoz dobavljača`:** `Matični broj` must be 13 or 8 digits, `PIB` 9, `BPG` 12 (when filled in), on save and on import. If the old app's data has other values (e.g. a foreign tax id), these checks will refuse them; tell me and they become warnings. The import skips suppliers whose code already exists instead of updating them.
 - **Izveštaji, `Kartica dobavljača`:** the old screenshot's supplier had no data, so the columns of its three lists (receipt notes, payments, packaging) are my suggestion, not the old layout.
 
 ## B3. Works, but could be better
@@ -114,7 +112,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
   - Dobavljači: toolbar buttons `Kartica` / `Ugovor` that open a menu;
   - Prijemni list: three separate buttons (`Štampaj spisak`, `Štampaj prijemni list`, `Štampaj IP`);
   - Izveštaji: pick the report first, then `Štampaj`.
-- **Exports to Excel / Word** (right-click menu on every grid) are HTML files saved as `.xls` / `.doc`, so Excel warns that the format doesn't match before opening them. `excelize` is now a dependency (for imports), so exports could become real `.xlsx` files.
+- **Export to Word** (right-click menu on every grid) is an HTML file saved as `.doc`; Word opens it, but it isn't a real `.docx`. (Excel exports are real `.xlsx` files now.)
 - **Print preview in its own window:** printing happens inside the one app window, so the preview's X looks like it closes only the preview (the close question warns about this). You asked whether a second window for printing would be possible later.
 
 ---
@@ -142,6 +140,9 @@ These are the **(you)** items from the questions file, still marked TODO in the 
 # D. Checks to do in the app
 - **Printing in the real window:** the new printouts have only been checked in the build, not in WebView2's print preview.
 - **Isplate import:** `Uvoz isplata` → `Otvori fajl…` with an .xlsx and a .csv file, and pasting from Excel. You said you'd do it later.
+- **Excel export** (any grid, right-click → `Export table to Excel...`): the save dialog opens, the `.xlsx` opens in Excel without a warning, amounts are numbers you can sum, codes keep leading zeros.
+- **Dobavljači import:** `Uvoz dobavljača` with a list saved from the old app; check that `Matični broj` values with a leading zero survive and that `Sabirno mesto` matches.
+- **Error log:** after a failed save, `%AppData%\LavKompjuteri\app.log` has the details.
 - **Supplier balance on the printed receipt note:** `Ukupno finansijsko/robno razduženje` must equal the supplier's payments on Isplate.
   - With the dev data, supplier `300084` (MARKOVIC PETAR) has a total of 515,900.50 on `Isplate dobavljaču`: Žiralno 460,000, Gotovina 50,000, Robno 3,500, Razlika u ceni 2,400.50.
   - `Štampaj prijemni list` for one of their notes should show the same amount, and the remaining debt should be lower by it.

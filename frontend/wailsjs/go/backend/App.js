@@ -98,6 +98,10 @@ export function DeleteSupplier(arg1) {
   return window['go']['backend']['App']['DeleteSupplier'](arg1);
 }
 
+export function ExportExcel(arg1, arg2) {
+  return window['go']['backend']['App']['ExportExcel'](arg1, arg2);
+}
+
 export function GetSetting(arg1) {
   return window['go']['backend']['App']['GetSetting'](arg1);
 }
@@ -108,6 +112,10 @@ export function GetSupplierBalance(arg1) {
 
 export function ImportPayments(arg1) {
   return window['go']['backend']['App']['ImportPayments'](arg1);
+}
+
+export function ImportSuppliers(arg1) {
+  return window['go']['backend']['App']['ImportSuppliers'](arg1);
 }
 
 export function ListFormedPallets() {

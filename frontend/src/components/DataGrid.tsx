@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { exportExcel } from '../api/tableExport'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
 import { fitHeader } from '../utils/headerFit'
@@ -288,6 +289,21 @@ export function DataGrid<T>({
     }
   }
 
+  // A real .xlsx through Go's save dialog; right-aligned columns hold numbers.
+  const saveExcel = async () => {
+    try {
+      const saved = await exportExcel(
+        `${exportName}.xlsx`,
+        label,
+        shownTable(),
+        visibleColumns.map((c) => c.align === 'right'),
+      )
+      if (saved) onMessage('info', `Tabela je sačuvana: ${saved}`)
+    } catch (err) {
+      onMessage('error', err instanceof Error ? err.message : 'Tabelu nije moguće sačuvati.')
+    }
+  }
+
   const checkable = checkedKeys !== undefined && onCheckedChange !== undefined
   const shownChecked = checkable ? shownRows.filter((r) => checkedKeys.has(getRowKey(r))).length : 0
   const allShownChecked = shownRows.length > 0 && shownChecked === shownRows.length
@@ -361,8 +377,7 @@ export function DataGrid<T>({
       label: 'Export table to Excel...',
       icon: '📗',
       separatorBefore: true,
-      onSelect: () =>
-        downloadFile(`${exportName}.xls`, toHtmlDocument(label, shownTable()), 'application/vnd.ms-excel'),
+      onSelect: () => void saveExcel(),
     },
     {
       id: 'export-word',
