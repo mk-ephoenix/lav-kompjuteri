@@ -56,10 +56,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
   - `Sabirno mesto` is free text instead of a pick from Otkupno mesto;
   - there is no supplier import (the import tools were built so it could reuse them).
 - **Voće (Fruit):** the VAT rate is fixed at 10 % until Porezi is built.
-- **Prijemni list (Receipt Note):**
-  - the payment term isn't taken from settings;
-  - the description doesn't explain how the numbers on a note affect each other when one changes, or what `novo` / `staro` (new / old crates) means. It should cover gross / net / packaging weight, the four crate counters, and how a change flows into the balance, the pallets and KEP;
-  - its description still says payouts have no screen, which is out of date.
+- **Prijemni list (Receipt Note):** the payment term isn't taken from settings.
 
 ## A4. Printouts with no old screenshot
 - Sledljivost
@@ -108,6 +105,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 
   You said you'd come back to these two.
 - **Barcodes** (Prijemni list IP label, Dobavljači ID cards): built from guesses. Check them with a scanner against the old app's labels and cards.
+- **Prijemni list, `Novih` / `Starih`:** read as new and old (used) crates, the same split as `Stara ambalaza` on Ambalaža (description, "How the Numbers Fit Together"). Confirm against the old app.
 - **Ambalaža (Packaging):** the rule for which packaging counts as `Gajbe` is an assumption.
 - **Izveštaji, `Kartica dobavljača`:** the old screenshot's supplier had no data, so the columns of its three lists (receipt notes, payments, packaging) are my suggestion, not the old layout.
 
