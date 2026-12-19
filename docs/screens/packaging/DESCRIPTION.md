@@ -83,7 +83,7 @@ None.
 
 (In addition to the ones in COMMON.)
 
-* **Site label:** the old screen shows `Subotica` under `Z.A. FRUIT`; the new app uses the shared value (`Caric`). TODO: decide where the site comes from.
+* **Site label:** the old screen shows `Subotica` under `Z.A. FRUIT`; the new app shows the `Lokacija` saved on `Podaci o firmi`.
 * **`Proizvod`** checkbox / column is called `Zamrznuta roba`, which is what it was used for.
 * **Grid checkboxes** can be ticked directly and save immediately.
 * **Filter rule for `Gajbe`** ("everything that isn't frozen-goods packaging") is an assumption. TODO: confirm against the old app.

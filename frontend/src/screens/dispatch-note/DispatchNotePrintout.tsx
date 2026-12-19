@@ -1,5 +1,5 @@
 import { DocumentTop, PartyBox, SignatureLine } from '../../components/DocumentHeader'
-import { COMPANY } from '../../utils/appInfo'
+import { useCompany } from '../../hooks/useCompany'
 import { formatPrintDate } from '../../utils/formatDate'
 import { formatDecimal } from '../../utils/formatNumber'
 import type { NoteDraft } from './draft'
@@ -23,6 +23,7 @@ interface DispatchNotePrintoutProps {
 }
 
 export function DispatchNotePrintout({ note, items, printedAt }: DispatchNotePrintoutProps) {
+  const company = useCompany()
   return (
     <article className="document document--page dispatch-print">
       <DocumentTop>
@@ -110,7 +111,7 @@ export function DispatchNotePrintout({ note, items, printedAt }: DispatchNotePri
         <span>
           Vreme: {time(printedAt)} &nbsp; {printDay(printedAt)}
         </span>
-        <span>{COMPANY.name}</span>
+        <span>{company.name}</span>
         <span />
       </footer>
     </article>

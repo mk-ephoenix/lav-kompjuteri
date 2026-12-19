@@ -13,7 +13,7 @@ import {
 import { TileButton } from '../components/TileButton'
 import type { HomeAction, Menu } from '../types/menu'
 import { useAppVersion } from '../hooks/useAppVersion'
-import { COMPANY } from '../utils/appInfo'
+import { useCompanyState } from '../hooks/useCompany'
 import './HomeScreen.css'
 
 // Spec: docs/screens/home/DESCRIPTION.md and the screenshots next to it.
@@ -75,6 +75,7 @@ const MENUS: Menu[] = [
     id: 'other',
     label: 'Ostalo',
     items: [
+      { id: 'company', label: 'Podaci o firmi' },
       { id: 'about', label: 'O programu' },
       { id: 'audit', label: 'Revizija' },
       { id: 'reindex-database', label: 'Reindeks baza' },
@@ -114,6 +115,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onOpen }: HomeScreenProps) {
+  const { company, loaded } = useCompanyState()
   // The tile under the mouse (or keyboard focus); its icon is shown large in the center.
   const [hovered, setHovered] = useState<HomeAction | null>(null)
   const version = useAppVersion()
@@ -164,8 +166,16 @@ export function HomeScreen({ onOpen }: HomeScreenProps) {
       </main>
 
       <section className="home__company" aria-label="Firma">
-        <p className="home__company-name">{COMPANY.name}</p>
-        <p className="home__company-address">{COMPANY.address}</p>
+        {loaded && company.name === '' ? (
+          <p className="home__company-missing">
+            Unesite podatke o firmi: <button type="button" onClick={() => onOpen?.('company')}>Ostalo → Podaci o firmi</button>
+          </p>
+        ) : (
+          <>
+            <p className="home__company-name">{company.name}</p>
+            <p className="home__company-address">{company.address}</p>
+          </>
+        )}
       </section>
 
       <footer className="home__footer">

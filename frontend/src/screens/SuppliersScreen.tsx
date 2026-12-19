@@ -17,6 +17,7 @@ import {
 import { PurchaseContract } from '../components/PurchaseContract'
 import { SupplierCard } from '../components/SupplierCard'
 import { BackArrowIcon } from '../components/TileIcons'
+import { useCompany } from '../hooks/useCompany'
 import { useLoadedList } from '../hooks/useLoadedList'
 import { usePrintJob } from '../hooks/usePrintJob'
 import { useRecordList } from '../hooks/useRecordList'
@@ -154,6 +155,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
     onDeleted: (deleted) => setCheckedCodes((codes) => new Set([...codes].filter((c) => c !== deleted.code))),
   })
   const [printJob, print] = usePrintJob<PrintJob>()
+  const company = useCompany()
   const [toolMenu, setToolMenu] = useState<ToolMenu | null>(null)
   // Rows the grid shows after its column searches; "Svi u tabeli" prints cards for these.
   const [shownRows, setShownRows] = useState<Supplier[]>([])
@@ -229,7 +231,7 @@ export function SuppliersScreen({ onBack }: SuppliersScreenProps) {
             id: 'selected',
             label: 'Izabrani dobavljač',
             disabled: !current,
-            onSelect: () => current && print({ kind: 'contract', contract: contractFromSupplier(current) }),
+            onSelect: () => current && print({ kind: 'contract', contract: contractFromSupplier(current, company) }),
           },
           {
             id: 'blank',

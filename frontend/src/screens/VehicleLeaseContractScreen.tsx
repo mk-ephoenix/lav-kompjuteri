@@ -1,4 +1,4 @@
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import { Article, ContractFrame, Signatures } from './service-contract/ContractPaper'
 import { useContractFields } from './service-contract/useContractFields'
 import { SAMPLE_VEHICLE_LEASE, type VehicleLeaseField } from './vehicle-lease-contract/sampleData'
@@ -9,6 +9,7 @@ import './VehicleLeaseContractScreen.css'
 // into; Štampaj prints the pages as filled in.
 
 export function VehicleLeaseContractScreen({ onBack }: { onBack: () => void }) {
+  const company = useCompany()
   const blank = useContractFields<VehicleLeaseField>(SAMPLE_VEHICLE_LEASE)
 
   return (
@@ -26,7 +27,7 @@ export function VehicleLeaseContractScreen({ onBack }: { onBack: () => void }) {
           (dalje: zakupodavac) i
         </p>
         <p>
-          2. {COMPANY.name}, {COMPANY.street}
+          2. {company.name}, {company.street}
           <br />
           (dalje: zakupac).
         </p>
@@ -93,7 +94,7 @@ export function VehicleLeaseContractScreen({ onBack }: { onBack: () => void }) {
           right={
             <>
               <p>Za Zakupca</p>
-              <p>{COMPANY.name}</p>
+              <p>{company.name}</p>
               <span className="contract-paper__sign-line" />
             </>
           }

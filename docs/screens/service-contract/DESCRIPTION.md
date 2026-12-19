@@ -21,7 +21,7 @@ Built as `frontend/src/screens/ServiceContractScreen.tsx` (sample fill-ins in `s
 
 ## Document
 
-Title `UGOVOR` / `O PRUŽANJU USLUGA`, one page. Fixed text transcribed from the screenshot; company data from `utils/appInfo.ts`.
+Title `UGOVOR` / `O PRUŽANJU USLUGA`, one page. Fixed text transcribed from the screenshot; company data from `Podaci o firmi`.
 
 * `zaključen u Subotici dana` **[date]**`, između:`
 * `1.` the company (name, street, PIB, tekući račun, director) `s jedne strane (kao primalac usluga), i`

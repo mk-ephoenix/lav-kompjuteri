@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import './DocumentHeader.css'
 
 // The header of the company's documents (dispatch note, invoice, work order,
@@ -16,19 +16,20 @@ interface DocumentCompanyBlockProps {
 
 /** Company name, street and town, phone, PIB, activity, bank account. */
 export function DocumentCompanyBlock({ withDecision = false, withBankAccount = true }: DocumentCompanyBlockProps) {
+  const company = useCompany()
   return (
     <div className="document-company">
-      <p className="document-company__name">{COMPANY.name}</p>
+      <p className="document-company__name">{company.name}</p>
       <p>
-        {COMPANY.street}, {COMPANY.address}
+        {company.street}, {company.address}
       </p>
-      <p>Telefon/fax: {COMPANY.phone}</p>
+      <p>Telefon/fax: {company.phone}</p>
       <p>
-        PIB:{COMPANY.taxId}
+        PIB:{company.taxId}
         {withDecision && ', rešenje:'}
       </p>
-      <p>Delatnost:{COMPANY.activityCode}</p>
-      {withBankAccount && <p>Tekući račun:{COMPANY.bankAccount}</p>}
+      <p>Delatnost:{company.activityCode}</p>
+      {withBankAccount && <p>Tekući račun:{company.bankAccount}</p>}
     </div>
   )
 }

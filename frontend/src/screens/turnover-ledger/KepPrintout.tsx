@@ -1,5 +1,5 @@
 import type { LedgerEntry } from '../../types/turnoverLedger'
-import { COMPANY } from '../../utils/appInfo'
+import { useCompany } from '../../hooks/useCompany'
 import { formatPrintDate, parseIsoDate, toIsoDate } from '../../utils/formatDate'
 import { formatDecimal } from '../../utils/formatNumber'
 import { byBookOrder, sumEntries } from './ledger'
@@ -40,6 +40,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 const amount = (value: number) => (value === 0 ? '' : formatDecimal(value))
 
 export function KepPrintout({ pointName, from, to, entries }: KepPrintJob) {
+  const company = useCompany()
   const sorted = [...entries].sort(byBookOrder)
   const carry = sumEntries(sorted.filter((e) => e.date < from))
   const period = sorted.filter((e) => e.date >= from && e.date <= to)
@@ -65,10 +66,10 @@ export function KepPrintout({ pointName, from, to, entries }: KepPrintJob) {
           </div>
         </dl>
         <div className="kep-printout__company">
-          <p>{COMPANY.name}</p>
-          <p>{COMPANY.address}</p>
-          <p>{COMPANY.street}</p>
-          <p>PIB: {COMPANY.taxId}</p>
+          <p>{company.name}</p>
+          <p>{company.address}</p>
+          <p>{company.street}</p>
+          <p>PIB: {company.taxId}</p>
         </div>
       </div>
 

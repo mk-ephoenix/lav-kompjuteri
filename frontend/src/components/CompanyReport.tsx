@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import './CompanyReport.css'
 
 // Template for the company's reports (the old app's "RPT_…" reports, e.g.
@@ -10,14 +10,15 @@ import './CompanyReport.css'
 
 /** The company's name and details, top left on reports and receipts. */
 export function CompanyBlock({ withBankAccount = false }: { withBankAccount?: boolean }) {
+  const company = useCompany()
   return (
     <div className="company-block">
-      <p className="company-block__name">{COMPANY.name}</p>
-      <p className="company-block__activity">{COMPANY.activity}</p>
-      <p>PIB:{COMPANY.taxId}, rešenje:</p>
-      {withBankAccount && <p>Tekući račun: {COMPANY.bankAccount}</p>}
+      <p className="company-block__name">{company.name}</p>
+      <p className="company-block__activity">{company.activity}</p>
+      <p>PIB:{company.taxId}, rešenje:</p>
+      {withBankAccount && <p>Tekući račun: {company.bankAccount}</p>}
       <p>
-        {COMPANY.street}, {COMPANY.address}
+        {company.street}, {company.address}
       </p>
     </div>
   )

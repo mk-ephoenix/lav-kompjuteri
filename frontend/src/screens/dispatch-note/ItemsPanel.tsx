@@ -4,7 +4,7 @@ import { LookupButton, TextField } from '../../components/FormFields'
 import { LookupDialog } from '../../components/LookupDialog'
 import { PREVIEW_MESSAGE } from '../../components/PreviewNotice'
 import { ActionButton, StatusLine, type Status } from '../../components/ScreenChrome'
-import { COMPANY } from '../../utils/appInfo'
+import { useCompany } from '../../hooks/useCompany'
 import { ARTICLE_COLUMNS, articleKey, entryItemColumns, itemKey } from './columns'
 import { EMPTY_ITEM, toItemDraft, type ItemDraft } from './draft'
 import { SAMPLE_ARTICLES, type DispatchItem } from './sampleData'
@@ -20,6 +20,7 @@ interface ItemsPanelProps {
 }
 
 export function ItemsPanel({ items, onNewNote }: ItemsPanelProps) {
+  const company = useCompany()
   const [draft, setDraft] = useState<ItemDraft>(EMPTY_ITEM)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
@@ -33,7 +34,7 @@ export function ItemsPanel({ items, onNewNote }: ItemsPanelProps) {
 
   return (
     <section className="dispatch-note__items" aria-label="Stavke otpremnice">
-      <h2 className="dispatch-note__company">{COMPANY.name}</h2>
+      <h2 className="dispatch-note__company">{company.name}</h2>
 
       <div className="dispatch-note__item-form">
         <TextField

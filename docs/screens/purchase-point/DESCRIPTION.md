@@ -52,7 +52,7 @@ Row 1: `Sifra`. Row 2: `Naziv`.
 * A purchase point used by a receipt note can't be deleted: `Otkupno mesto ima prijemne listove ili knjiženja u KEP-u i ne može se obrisati.`
 * Nor one that is a supplier's `Sabirno mesto` (Dobavljači): `Otkupno mesto je sabirno mesto dobavljača i ne može se obrisati.` (checked first).
 * TODO: `Sabirno mesto` on the Dobavljači screen should probably be chosen from these purchase points.
-* TODO: the site label under `Z.A. FRUIT` (fixed to `Caric` for now) may become the chosen purchase point.
+* TODO: the site label under the company's short name (`Lokacija` on `Podaci o firmi`) may become the chosen purchase point.
 
 ## Overrides of COMMON
 

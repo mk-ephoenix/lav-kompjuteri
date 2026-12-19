@@ -3,7 +3,7 @@
 // gets className="screen …" so the shared print rules apply.
 import type { MouseEvent, ReactNode } from 'react'
 import { useAppVersion } from '../hooks/useAppVersion'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import './ScreenChrome.css'
 
 export type Status = { kind: 'info' | 'error'; text: string }
@@ -17,6 +17,7 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ icon, title, children }: ScreenHeaderProps) {
+  const company = useCompany()
   return (
     <header className="screen__header">
       <div className="screen__brand">
@@ -24,8 +25,8 @@ export function ScreenHeader({ icon, title, children }: ScreenHeaderProps) {
           {icon}
         </span>
         <div>
-          <p className="screen__company">{COMPANY.shortName}</p>
-          <p className="screen__site">{COMPANY.site}</p>
+          <p className="screen__company">{company.shortName}</p>
+          <p className="screen__site">{company.site}</p>
         </div>
       </div>
       <h1 className="screen__title">{title}</h1>

@@ -39,13 +39,9 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
   - `Postoji više otkupnih mesta`;
   - the contract place and court;
   - `Mesto utovara`.
-- **One app for several clients** (from `circle back.txt`): everything that says `Z.A. FRUIT`, and the data tied to it, must be changeable for each client:
-  - the company block on every printout;
-  - the home screen and the header text;
-  - the site label (`Caric` / `Subotica`);
-  - the contract texts, `Delatnost` and the bank account.
-
-  This needs a company settings screen, and no company details hard-coded anywhere. Today they are fixed in `utils/appInfo.ts` (`COMPANY.*`).
+- **One app for several clients** (from `circle back.txt`): the company's details now come from `Ostalo` → `Podaci o firmi`. Still the same for every client:
+  - the fixed wording of the contracts (e.g. crate prices `300` / `500 dinara` and the company's line of business in Ugovor o otkupu and Ugovor o pružanju usluga);
+  - the company's `Rešenje`, which is still on Formiranje paleta → `Podešavanje`.
 - **Customers list** (`customers`), shared by Otpremnica and Računi.
 - **Tables for the preview screens:** about 20 new tables in total, including tax rates, invoices, dispatch notes, work orders, poured pallets, packaging documents and opening balances, and log entries.
 
@@ -103,10 +99,12 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Barcodes** (Prijemni list IP label, Dobavljači ID cards): built from guesses. Check them with a scanner against the old app's labels and cards.
 - **Prijemni list, `Novih` / `Starih`:** read as new and old (used) crates, the same split as `Stara ambalaza` on Ambalaža (description, "How the Numbers Fit Together"). Confirm against the old app.
 - **Ambalaža (Packaging):** the rule for which packaging counts as `Gajbe` is an assumption.
+- **Podaci o firmi (Company):** a new screen I designed (no old screenshot): its fields, labels, hints and the menu place `Ostalo` → `Podaci o firmi`. A new installation starts with no company and the home screen asks for it; an existing database needs them entered once after this update.
 - **Dobavljači, number checks and `Uvoz dobavljača`:** `Matični broj` must be 13 or 8 digits, `PIB` 9, `BPG` 12 (when filled in), on save and on import. If the old app's data has other values (e.g. a foreign tax id), these checks will refuse them; tell me and they become warnings. The import skips suppliers whose code already exists instead of updating them.
 - **Izveštaji, `Kartica dobavljača`:** the old screenshot's supplier had no data, so the columns of its three lists (receipt notes, payments, packaging) are my suggestion, not the old layout.
 
 ## B3. Works, but could be better
+- **Company details when the settings can't be read** (e.g. the database is unavailable): headers and printouts show them empty, without a warning.
 - **Choosing what to print works differently on each screen** (from `circle back.txt`). It should become one COMMON rule:
   - Računi-Otpremnice: radio buttons `Štampati` + one `Štampa` button;
   - Dobavljači: toolbar buttons `Kartica` / `Ugovor` that open a menu;
@@ -140,6 +138,7 @@ These are the **(you)** items from the questions file, still marked TODO in the 
 # D. Checks to do in the app
 - **Printing in the real window:** the new printouts have only been checked in the build, not in WebView2's print preview.
 - **Isplate import:** `Uvoz isplata` → `Otvori fajl…` with an .xlsx and a .csv file, and pasting from Excel. You said you'd do it later.
+- **Podaci o firmi:** after `Snimi`, the header of an open screen, the home screen and a new printout show the new details.
 - **Excel export** (any grid, right-click → `Export table to Excel...`): the save dialog opens, the `.xlsx` opens in Excel without a warning, amounts are numbers you can sum, codes keep leading zeros.
 - **Dobavljači import:** `Uvoz dobavljača` with a list saved from the old app; check that `Matični broj` values with a leading zero survive and that `Sabirno mesto` matches.
 - **Error log:** after a failed save, `%AppData%\LavKompjuteri\app.log` has the details.

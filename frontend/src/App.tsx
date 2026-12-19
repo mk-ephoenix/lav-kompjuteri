@@ -5,6 +5,7 @@ import { AboutScreen } from './screens/AboutScreen'
 import { AccountingExportScreen } from './screens/AccountingExportScreen'
 import { AuditScreen } from './screens/AuditScreen'
 import { ColdStorageLogScreen } from './screens/ColdStorageLogScreen'
+import { CompanyScreen } from './screens/CompanyScreen'
 import { DispatchNoteScreen } from './screens/DispatchNoteScreen'
 import { FreezingScreen } from './screens/FreezingScreen'
 import { FruitScreen } from './screens/FruitScreen'
@@ -29,7 +30,7 @@ import { VehicleLeaseContractScreen } from './screens/VehicleLeaseContractScreen
 import { WorkOrderScreen } from './screens/WorkOrderScreen'
 
 /** Ids of home-screen tiles and menu items that open a screen with that route. */
-const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes', 'packaging-balance', 'invoice-delivery-note', 'dispatch-note', 'work-order', 'pallet-sheet', 'traceability'])
+const SCREEN_ROUTES = new Set(['suppliers', 'packaging', 'fruit', 'purchase-point', 'receipt-note', 'payouts', 'turnover-ledger', 'freezing', 'pallet-forming', 'reports', 'cold-storage-log', 'accounting-export', 'about', 'audit', 'reindex-database', 'service-contract', 'vehicle-lease-contract', 'purchase-contract', 'taxes', 'packaging-balance', 'invoice-delivery-note', 'dispatch-note', 'work-order', 'pallet-sheet', 'traceability', 'company'])
 
 /**
  * Home menu entries of the Izveštaji menu: they open the Izveštaji screen with that
@@ -61,6 +62,7 @@ function App() {
   if (route === 'pallet-forming') return <PalletFormingScreen onBack={() => navigate('')} />
   if (route === 'cold-storage-log') return <ColdStorageLogScreen onBack={() => navigate('')} />
   if (route === 'accounting-export') return <AccountingExportScreen onBack={() => navigate('')} />
+  if (route === 'company') return <CompanyScreen onBack={() => navigate('')} />
   if (route === 'about') return <AboutScreen onBack={() => navigate('')} />
   if (route === 'audit') return <AuditScreen onBack={() => navigate('')} />
   if (route === 'reindex-database') return <ReindexDatabaseScreen onBack={() => navigate('')} />

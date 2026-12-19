@@ -54,7 +54,7 @@ Left column, top to bottom: `Otkupno mesto`, `Opis knjizenja`, `Zaduzenje`, `Raz
 * **`Štampaj`** opens the dialog `Selekcija parametara za štampanje KEPU knjige` over the screen: `Od datuma` and `Do datuma` (COMMON, Date range; the message shows in the dialog), buttons `Stampa` and `Nazad` (Escape = `Nazad`). `Stampa` closes the dialog and prints.
 * **KEP printout** (the selected purchase point, entries from `Od datuma` to `Do datuma`, in the grid's default order):
   * Title, left, large bold capitals: `KNJIGA EVIDENCIJE PROMETA ZA <year> GODINU`; `<year>` is the year of the period (`2026`), or `<year of Od datuma>-<year of Do datuma>` when the period spans several years (`2015-2026`), over a rule.
-  * Left: `Odgovorno lice:` with an empty line to sign on; `Prodajni objekat:` and the purchase point's name. Right: `Z.A. FRUIT d.o.o.`, `14000 Valjevo`, `Branka Miljkovica 8/A`, `PIB: 100076813` (from `utils/appInfo.ts`).
+  * Left: `Odgovorno lice:` with an empty line to sign on; `Prodajni objekat:` and the purchase point's name. Right: `Z.A. FRUIT d.o.o.`, `14000 Valjevo`, `Branka Miljkovica 8/A`, `PIB: 100076813` (from `Podaci o firmi`).
   * Table with black borders and a grey header row (repeated on every page): `Redni broj` (1, 2, 3, … within the printout), `Datum knjizenja`, `Opis knjizenja`, `Zaduzenje`, `Razduzenje`.
   * First row, bold: `Promet do: <dd/mm/gggg, the day before Od datuma>` with the sums of all entries before `Od datuma` in grey boxes (the carry-over; `0.00` when there are none).
   * Last row, bold: `UKUPNO ZA DOKUMENT:` with carry-over + the period's sums in grey boxes.

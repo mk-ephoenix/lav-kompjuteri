@@ -1,4 +1,4 @@
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import { Article, ContractFrame, Signatures } from './service-contract/ContractPaper'
 import { useContractFields } from './service-contract/useContractFields'
 import { SAMPLE_SERVICE_CONTRACT, type ServiceContractField } from './service-contract/sampleData'
@@ -8,6 +8,7 @@ import { SAMPLE_SERVICE_CONTRACT, type ServiceContractField } from './service-co
 // Štampaj prints the pages as filled in.
 
 export function ServiceContractScreen({ onBack }: { onBack: () => void }) {
+  const company = useCompany()
   const blank = useContractFields<ServiceContractField>(SAMPLE_SERVICE_CONTRACT)
 
   return (
@@ -19,11 +20,11 @@ export function ServiceContractScreen({ onBack }: { onBack: () => void }) {
         </h2>
 
         <p>
-          zaključen u {COMPANY.contractPlace} dana {blank('date', 7, 'Datum zaključenja')}, između:
+          zaključen u {company.contractPlace} dana {blank('date', 7, 'Datum zaključenja')}, između:
         </p>
         <p>
-          1. {COMPANY.name}, {COMPANY.street}, PIB {COMPANY.taxId}, tekući račun: {COMPANY.bankAccount}, koga zastupa
-          direktor {COMPANY.director}, s jedne strane (kao primalac usluga), i
+          1. {company.name}, {company.street}, PIB {company.taxId}, tekući račun: {company.bankAccount}, koga zastupa
+          direktor {company.director}, s jedne strane (kao primalac usluga), i
         </p>
         <p>
           2. {blank('provider', 30, 'Pružalac usluga')} sa druge strane (kao pružalac usluga).
@@ -31,7 +32,7 @@ export function ServiceContractScreen({ onBack }: { onBack: () => void }) {
 
         <Article title="Član 1.">
           <p>
-            Preduzeće {COMPANY.name} registrovano je kao trgovina na veliko voćem i povrćem i bave se otkupom voća i
+            Preduzeće {company.name} registrovano je kao trgovina na veliko voćem i povrćem i bave se otkupom voća i
             povrća od poljoprivrednih proizvođača i prodajom istog u prometu na veliko.
           </p>
         </Article>
@@ -39,20 +40,20 @@ export function ServiceContractScreen({ onBack }: { onBack: () => void }) {
           <p>
             {blank('article2', 10, 'Pružalac usluga, član 2')} kao jedan od poljoprivrednih proizvođača se ovim
             ugovorom ovlašćuje da će pružati pomoć prilikom otkupa voća tako što će organizovati otkup i od drugih
-            poljoprivrednih proizvođača i dovoženje na sabirno mesto u preduzeće {COMPANY.name}.
+            poljoprivrednih proizvođača i dovoženje na sabirno mesto u preduzeće {company.name}.
           </p>
         </Article>
         <Article title="Član 3.">
           <p>
             Za otkup poljoprivredni proizvođač {blank('article3', 10, 'Poljoprivredni proizvođač, član 3')} će
-            koristiti vozilo koje je u vlasništvu preduzeća {COMPANY.name} i isto će biti u zakupu pružioca usluga.
+            koristiti vozilo koje je u vlasništvu preduzeća {company.name} i isto će biti u zakupu pružioca usluga.
           </p>
         </Article>
         <Article title="Član 4.">
           <p>
             Prilikom preuzimanja voća od drugih poljoprivrednih proizvođača{' '}
             {blank('article4', 10, 'Poljoprivredni proizvođač, član 4')} će za dobavljače obezbediti odgovarajuću
-            evidenciju kroz otkupne listove, odnosno otpremnice, iste će razduživati u preduzeću {COMPANY.name}.
+            evidenciju kroz otkupne listove, odnosno otpremnice, iste će razduživati u preduzeću {company.name}.
           </p>
         </Article>
         <Article title="Član 5.">
@@ -82,7 +83,7 @@ export function ServiceContractScreen({ onBack }: { onBack: () => void }) {
           right={
             <>
               <p>Pružalac usluga</p>
-              <p>{COMPANY.name}</p>
+              <p>{company.name}</p>
               <span className="contract-paper__sign-line" />
             </>
           }

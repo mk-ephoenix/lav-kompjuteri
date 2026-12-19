@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import { Article, ContractFrame, Signatures } from './service-contract/ContractPaper'
 import { useContractFields } from './service-contract/useContractFields'
 import { SAMPLE_PURCHASE_CONTRACT, TABLE_ROWS, type PurchaseContractField } from './purchase-contract/sampleData'
@@ -13,6 +13,7 @@ import './PurchaseContractScreen.css'
 // the pages as filled in. Obvious typing errors of the original are corrected.
 
 export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
+  const company = useCompany()
   const blank = useContractFields<PurchaseContractField>(SAMPLE_PURCHASE_CONTRACT)
 
   const table = (headers: [string, string], cell: (n: (typeof TABLE_ROWS)[number]) => [ReactNode, ReactNode]) => (
@@ -49,7 +50,7 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
           između
         </p>
         <p>
-          1. {COMPANY.name}, {COMPANY.address}, {COMPANY.street} koga zastupa {COMPANY.director} kao direktor, sa
+          1. {company.name}, {company.address}, {company.street} koga zastupa {company.director} kao direktor, sa
           jedne strane i
         </p>
 
@@ -75,7 +76,7 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
         </Article>
         <Article title="Član 2">
           <p>
-            Kvantitativni i kvalitativni prijem svežeg voća se vrši u {COMPANY.name} {COMPANY.address} u momentu
+            Kvantitativni i kvalitativni prijem svežeg voća se vrši u {company.name} {company.address} u momentu
             predaje robe, a na osnovu Specifikacije kvaliteta za sveže voće koja je data kao prilog ovog ugovora. Voće
             koje ne odgovara specifikaciji kvaliteta ne može biti preuzeto.
           </p>
@@ -83,20 +84,20 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
         <Article title="Član 3">
           <p>
             Otkupljivač je obavezan da organizuje transport ugovorenih proizvoda do dogovorenog mesta za preuzimanje
-            a na osnovu uputstava {COMPANY.name}
+            a na osnovu uputstava {company.name}
           </p>
         </Article>
         <Article title="Član 4">
           <p>
             Prilikom preuzimanja ambalaže otkupljivač se obavezuje da izvrši kvalitativni i kvantitativni prijem.
             Proizvođač je dužan da vrati ispravnu ambalažu. Nedostajuću ambalažu nakon izvršenog konačnog obračuna
-            proizvođač je dužan da plati {COMPANY.name} po ceni od 300 dinara za gajbu za malinu i 500 dinara za
+            proizvođač je dužan da plati {company.name} po ceni od 300 dinara za gajbu za malinu i 500 dinara za
             gajbu za višnju.
           </p>
         </Article>
         <Article title="Član 5">
           <p>
-            Cena preuzetog voća konačnog obračuna je dnevna otkupna cena fco {COMPANY.name}. Za svaku isporuku
+            Cena preuzetog voća konačnog obračuna je dnevna otkupna cena fco {company.name}. Za svaku isporuku
             otkupljivač će dobiti urednu prijemnicu koja sadrži sve potrebne podatke o vrsti, kvalitetu i količini
             predate robe. Konačni obračun će biti izvršen najkasnije u roku od 30 dana od isteka zadnjeg dana za
             predaju voća.
@@ -107,7 +108,7 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
       <article className="contract-paper__page purchase-contract" aria-label="Ugovor o otkupu, strana 2">
         <Article title="Član 6">
           <p>
-            Obaveza {COMPANY.name} je da pre početka berbe obezbedi dogovoreni broj gajbica za jagodičasto voće, a
+            Obaveza {company.name} je da pre početka berbe obezbedi dogovoreni broj gajbica za jagodičasto voće, a
             obaveza otkupljivača je da težina gajbice sa voćem ne prelazi težinu iz specifikacije kvaliteta.
             Dozvoljena maksimalna tolerancija je do +5%.
           </p>
@@ -126,7 +127,7 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
         <Article title="Član 8">
           <p>
             Garancija plaćanja za preuzete gajbe i eventualni avans za voće će biti solo menica bez protesta uz
-            menično ovlašćenje. Solo menica može biti upotrebljena od strane preduzeća {COMPANY.name} bez ikakvih
+            menično ovlašćenje. Solo menica može biti upotrebljena od strane preduzeća {company.name} bez ikakvih
             prethodnih saglasnosti otkupljivača.
           </p>
         </Article>
@@ -155,8 +156,8 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
           }
           right={
             <>
-              <p>{COMPANY.name}</p>
-              <p>{COMPANY.director}</p>
+              <p>{company.name}</p>
+              <p>{company.director}</p>
               <span className="contract-paper__sign-line" />
             </>
           }

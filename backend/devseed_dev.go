@@ -4,6 +4,7 @@ package backend
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"github.com/mk-ephoenix/lav-kompjuteri/backend/internal/database"
@@ -20,6 +21,9 @@ func init() {
 // `wails dev` starts with data to click through. Empty a table (or delete
 // %AppData%\LavKompjuteriDev\app.db) and restart `wails dev` to get them back.
 func seedSampleData(ctx context.Context, db *database.DB) error {
+	if err := seedCompany(ctx, db); err != nil {
+		return err
+	}
 	// The list is newest first; SeedSuppliers makes the last row the newest.
 	rows := slices.Clone(sampleSuppliers)
 	slices.Reverse(rows)
@@ -674,4 +678,42 @@ var sampleSuppliers = []database.Supplier{
 	{Code: "623", Name: "BERBA DRAGIJEVICA", Address: "DRAGIJEVICA BB", City: "14253 DRAGIJEVICA", BankAccount: "160-0000000789012-77", RegistrationNumber: "17789012"},
 	{Code: "26014", Name: "SIMIC VESNA", Address: "KOCELJEVA", RegistrationNumber: "3001986775176", CollectionPoint: 1},
 	{Code: "26013", Name: "PEJIC RADOVAN", Address: "RUMENKA", RegistrationNumber: "1605962770189"},
+}
+
+// sampleCompany is the company shown in `wails dev` (settings company.<field>,
+// edited on Podaci o firmi; frontend/src/utils/company.ts). The shipped exe
+// starts without one and asks for it on the home screen.
+var sampleCompany = [][2]string{
+	{"company.name", "Z.A. FRUIT d.o.o."},
+	{"company.shortName", "Z.A. FRUIT"},
+	{"company.site", "Caric"},
+	{"company.street", "Branka Miljkovica 8/A"},
+	{"company.address", "14000 Valjevo"},
+	{"company.phone", "+381 15 274-607"},
+	{"company.registrationNumber", "17283898"},
+	{"company.taxId", "100076813"},
+	{"company.bankAccount", "250-1330000985770-72"},
+	{"company.activityCode", "1039 Ostala prerada i konzervisanje voća i povrća"},
+	{"company.activity", "Preduzece za otkup, preradu, proizvodnju,"},
+	{"company.director", "Aleksandar Cupic"},
+	{"company.contractPlace", "Subotici"},
+	{"company.contractFruit", "Sveža malina i višnja"},
+}
+
+// seedCompany stores each sample company detail that has never been saved,
+// so details changed on Podaci o firmi are kept.
+func seedCompany(ctx context.Context, db *database.DB) error {
+	for _, kv := range sampleCompany {
+		_, err := db.GetSetting(ctx, kv[0])
+		if err == nil {
+			continue
+		}
+		if !errors.Is(err, database.ErrNotFound) {
+			return err
+		}
+		if _, err := db.SetSetting(ctx, kv[0], kv[1]); err != nil {
+			return err
+		}
+	}
+	return nil
 }

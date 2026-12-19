@@ -1,0 +1,52 @@
+/* Podaci o firmi: one centered column of labelled fields; header, buttons and
+   footer are in components/ScreenChrome.css. */
+
+.company__main {
+  align-items: center;
+  overflow: auto;
+
+  & .screen__grid {
+    flex: none;
+    min-height: 0;
+  }
+}
+
+.company__form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.company__fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  width: min(620px, 100%);
+}
+
+/* Label and input sit directly in the grid's two columns, the hint under the input. */
+.company__field {
+  display: contents;
+}
+
+.company__hint {
+  grid-column: 2;
+  margin: -6px 0 2px;
+  color: #666;
+  font-size: 12px;
+}
+
+.company__actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: min(620px, 100%);
+
+  & > :first-child {
+    grid-column: 2;
+  }
+}

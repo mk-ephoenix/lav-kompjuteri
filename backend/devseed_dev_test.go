@@ -354,3 +354,23 @@ func TestDevBuildUsesItsOwnDatabaseFolder(t *testing.T) {
 		t.Errorf("dbFolder = %q in a dev build, want a folder other than the installed app's", dbFolder)
 	}
 }
+
+func TestDevSeedCompanyKeepsChangedDetails(t *testing.T) {
+	a := newTestApp(t, nil)
+	db, ctx, err := a.database()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SetSetting(ctx, "company.name", "DRUGA FIRMA"); err != nil {
+		t.Fatal(err)
+	}
+	if err := seedCompany(ctx, db); err != nil {
+		t.Fatalf("seedCompany: %v", err)
+	}
+	if s, err := db.GetSetting(ctx, "company.name"); err != nil || s.Value != "DRUGA FIRMA" {
+		t.Errorf("company.name = %q, %v; want the changed name kept", s.Value, err)
+	}
+	if s, err := db.GetSetting(ctx, "company.site"); err != nil || s.Value != "Caric" {
+		t.Errorf("company.site = %q, %v; want the sample value", s.Value, err)
+	}
+}

@@ -24,7 +24,7 @@ A desktop-style menu bar across the top. Click a menu to open its dropdown; whil
 | `Obrada` | `Prijemni list` → `receipt-note`, `Isplate` → `payouts`, `Račun - otpremnica` → `invoice-delivery-note` |
 | `Izveštaji` | `Robni izveštaj` → `goods-report`, `Finansijski izveštaj` → `financial-report`, `Kartica dobavljača` → `supplier-ledger`, `Stanje dobavljača` → `supplier-balance`, `Pregled zaduženja ambalaže` → `packaging-balance`, `Sumarni izveštaj` ▸ (submenu: `Količina otkupljenog voća` → `purchased-quantity`, `Vrednost otkupljenog voća` → `purchased-value`, `Isplaćeno do sada` → `paid-to-date`), `Količine po cenama` → `quantities-by-price` |
 | `Ugovori` | `Ugovor o pružanju usluga` → `service-contract`, `Ugovor o zakupu vozila` → `vehicle-lease-contract`, `Ugovor o otkupu` → `purchase-contract` |
-| `Ostalo` | `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
+| `Ostalo` | `Podaci o firmi` → `company`, `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
 
 `Ambalaza` in the menu is written without `ž`, as in the old app; the tile says `Ambalaža`.
 
@@ -48,7 +48,8 @@ All tiles are the same size (224 px wide; height and font scale with the window 
 
 ## Company & Footer
 
-* Below the tiles: `Z.A. FRUIT d.o.o.` (large, red, italic) and `14000 Valjevo` under it. Hardcoded for now (shared company details in `utils/appInfo.ts`).
+* Below the tiles: the company's name (`Naziv firme`, e.g. `Z.A. FRUIT d.o.o.`; large, red, italic) and `Poštanski broj i mesto` (e.g. `14000 Valjevo`) under it, from `Podaci o firmi`.
+* While no company name is saved (a new installation): `Unesite podatke o firmi:` and a link `Ostalo → Podaci o firmi` that opens that screen. Nothing is shown while the details are still loading.
 * Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:<version>` bottom-right, the running app's version (COMMON, Footer).
 
 ## Narrow Windows

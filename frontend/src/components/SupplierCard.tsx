@@ -1,5 +1,5 @@
 import type { SupplierCardData } from '../types/printouts'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import { Barcode } from './Barcode'
 import { FillIn } from './FillIn'
 import './SupplierCard.css'
@@ -13,6 +13,7 @@ import './SupplierCard.css'
  * the original).
  */
 export function SupplierCard({ data }: { data: SupplierCardData }) {
+  const company = useCompany()
   const isBlankForm = Object.values(data).every((v) => v.trim() === '')
   const field = (value: string, width: number) => (isBlankForm ? <FillIn value="" width={width} /> : value)
   return (
@@ -49,7 +50,7 @@ export function SupplierCard({ data }: { data: SupplierCardData }) {
       </div>
 
       <p className="supplier-card__company" aria-hidden="true">
-        {COMPANY.name}
+        {company.name}
       </p>
 
       <p className="supplier-card__name">

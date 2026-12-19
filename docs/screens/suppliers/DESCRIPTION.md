@@ -100,7 +100,7 @@ Adds many suppliers at once from a table (e.g. the old app's list saved from Exc
   * fruit: `Sveža malina i višnja roda <current year>.`; approximate quantity: blank line to fill in
   * buyer: `Z.A. FRUIT d.o.o. 14000 Valjevo, Branka Miljkovica 8/A`, registration number `17283898`, represented by director `Aleksandar Cupic`
   * empty values print as blank lines
-* The company details, contract place and fruit are fixed values (`utils/appInfo.ts`). TODO: take them from settings.
+* The company details, contract place (`Mesto zaključenja ugovora`) and fruit (`Voće u ugovoru o otkupu`) come from `Podaci o firmi`.
 
 ## Data & Rules
 
@@ -122,4 +122,3 @@ Adds many suppliers at once from a table (e.g. the old app's list saved from Exc
 
 * **Checkbox column** in the grid and the `Kartica` menu (`Izabrani dobavljač` / `Označeni` / `Svi u tabeli` / `Prazne kartice`) are new: the old app printed cards without a choice. Same for the `Ugovor` menu (`Izabrani dobavljač` / `Prazan ugovor`).
 * **ID card serial number** (`ID :`) is not stored yet and prints empty. TODO: find out where the old app's number came from.
-* **Company details, contract place, fruit and director** are fixed values for now instead of settings.

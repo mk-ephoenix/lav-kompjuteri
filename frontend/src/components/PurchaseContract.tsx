@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PurchaseContractData } from '../types/printouts'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
+import type { Company } from '../utils/company'
 import { FillIn } from './FillIn'
 import './PurchaseContract.css'
 
@@ -21,7 +22,7 @@ interface Section {
   clauses: Clause[]
 }
 
-function sections(data: PurchaseContractData): Section[] {
+function sections(data: PurchaseContractData, company: Company): Section[] {
   const fruit = data.fruit ? (
     <>
       {data.fruit} roda <FillIn value={data.harvestYear} width={3} />.
@@ -29,7 +30,7 @@ function sections(data: PurchaseContractData): Section[] {
   ) : (
     <FillIn value="" width={24} />
   )
-  const companyAddress = `${COMPANY.name} ${COMPANY.address}, ${COMPANY.street}`
+  const companyAddress = `${company.name} ${company.address}, ${company.street}`
 
   return [
     {
@@ -296,6 +297,7 @@ function sections(data: PurchaseContractData): Section[] {
 
 /** The purchase contract between the company (Kupac) and a supplier (Prodavac). */
 export function PurchaseContract({ data }: { data: PurchaseContractData }) {
+  const company = useCompany()
   return (
     <article className="contract">
       <h2 className="contract__title">
@@ -324,10 +326,10 @@ export function PurchaseContract({ data }: { data: PurchaseContractData }) {
         </li>
         <li className="contract__and">i</li>
         <li>
-          <span className="contract__party-name">{COMPANY.name}</span> {COMPANY.address}, {COMPANY.street},
+          <span className="contract__party-name">{company.name}</span> {company.address}, {company.street},
           privrednog društva osnovanog u skladu sa pravom Republike Srbije, registrovanog kod Agencije za privredne
-          registre Republike Srbije pod matičnim brojem {COMPANY.registrationNumber}, sa registrovanim sedištem u{' '}
-          {COMPANY.address}, {COMPANY.street}, koje ovde zastupa{' '}
+          registre Republike Srbije pod matičnim brojem {company.registrationNumber}, sa registrovanim sedištem u{' '}
+          {company.address}, {company.street}, koje ovde zastupa{' '}
           <FillIn value={data.buyerRepresentative} width={12} />, direktor („<b>Kupac</b>“).
         </li>
       </ol>
@@ -336,7 +338,7 @@ export function PurchaseContract({ data }: { data: PurchaseContractData }) {
         U daljem tekstu Kupac i Prodavac će pojedinačno biti označeni kao „Strana“ i zajedno kao „Strane“.
       </p>
 
-      {sections(data).map((section) => (
+      {sections(data, company).map((section) => (
         <section key={section.number} className="contract__section">
           <h3 className="contract__section-title">
             <span className="contract__num">{section.number}</span>

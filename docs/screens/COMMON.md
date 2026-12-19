@@ -32,7 +32,8 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 ## Header Banner
 
 * Light yellow gradient strip.
-* Left: a screen icon (emoji or small drawing), then `Z.A. FRUIT` in red italic with the site label underneath. The site label is one shared company value, currently `Caric` (`utils/appInfo.ts`). TODO: take it from settings.
+* Left: a screen icon (emoji or small drawing), then the company's short name (`Kratak naziv`, e.g. `Z.A. FRUIT`) in red italic with its site label (`Lokacija`, e.g. `Caric`) underneath.
+* **Company details** everywhere (header, home screen, printouts, contracts) come from `Podaci o firmi` (docs/screens/company, `hooks/useCompany.ts`); a description that shows `Z.A. FRUIT d.o.o.`, `14000 Valjevo` and so on means those fields, with the sample company's values.
 * Then the screen title, large (e.g. `Dobavljači`).
 * Right: the toolbar, on the same row as the title. Each button is a large icon with a bold label beside it, in two lines: the first word, then the rest (`Štampaj` / `prijemni list`); a one-word label (`Nazad`) is one line. Disabled buttons are faded. The last button is always `Nazad` (red back arrow).
 * A toolbar button that opens a menu shows it under the button; clicking the button again, Escape or a click outside closes it.
