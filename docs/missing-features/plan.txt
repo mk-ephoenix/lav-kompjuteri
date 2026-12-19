@@ -1,0 +1,34 @@
+0.
+Homescreen i dobavljaci
+
+
+1. Remaining lists of basic data (they don't depend on anything)
+
+Porezi (taxes). Fruit or receipts probably need a tax rate.
+Voće (fruit): kinds and classes, maybe prices. Probably uses Porezi.
+Ambalaža (packaging, crates).
+Otkupno mesto (purchase points). Suppliers already have a Sabirno mesto (collection point) field, so this is probably what that field points to. You could then make it a choice from a list on the Suppliers screen.
+2. The main daily document
+
+Prijemni list (receipt note): a supplier brings fruit in packaging to a purchase point. Almost everything after this depends on it, so do it early. It will also show whether the basic data from step 1 is right.
+3. Money and balances (built on receipt notes)
+
+Isplate (payouts to suppliers).
+Kartica dobavljača, Stanje dobavljača, then Pregled zaduženja ambalaže (supplier ledger, supplier balance, crates owed).
+Other reports: Robni, Finansijski, Količine po cenama, Sumarni izveštaj (goods, financial, quantities by price, summary). They're all mostly read-only queries over receipts and payouts.
+KEP (sales ledger), which is built from the same data.
+4. Contracts: any time you want a break
+
+Ugovor o otkupu / o pružanju usluga / o zakupu vozila (purchase, service and vehicle lease contracts). These are mostly printed forms filled from supplier data. You already print a purchase contract from the Suppliers screen, so you can probably reuse that.
+5. Selling and cold storage (the tiles on the right)
+
+Račun - otpremnica (invoice and delivery note). This probably needs a list of buyers, which isn't on any menu. Check the old app for one.
+Formiranje paleta → Zamrzavanje → Paletni list (Presipanje) → Radni nalog → Otpremnica (Lista utovara) (forming pallets, freezing, re-packing, work orders, loading lists). This follows the fruit from receipt to pallet to freezer to truck.
+Dnevna evidencija rada hladnjače (daily cold-storage log).
+Sledljivost (traceability). Do it near the end, because it follows fruit through the whole chain above.
+Prenos u knjigovodstvo (export to accounting). Do it last; it needs all the money data and the accounting program's file format.
+Small ones you can do any time: O programu (about) and Reindeks baza. Reindeks is probably a one-button database maintenance task.
+
+Decide early: Revizija. If it's an audit log of who changed what, it's much easier to build in from the start than to add to 20 finished screens. Find out what it does in the old app before you get far into step 2.
+
+So next up would be Porezi or Voće. For each screen, add a docs/screens/<screen>/ folder with a description and screenshots, like you did for Suppliers, and /implement-screen can build it.
