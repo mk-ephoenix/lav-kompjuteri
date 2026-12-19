@@ -67,7 +67,7 @@ function emptyDraft(today: string): InvoiceDraft {
   }
 }
 
-const draftFrom = (inv: Invoice): InvoiceDraft => ({
+export const draftFrom = (inv: Invoice): InvoiceDraft => ({
   number: String(inv.number),
   customerName: inv.customerName,
   customerAddress: inv.customerAddress,

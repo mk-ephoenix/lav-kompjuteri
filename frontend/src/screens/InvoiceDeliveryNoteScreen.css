@@ -404,3 +404,120 @@
     flex-basis: auto;
   }
 }
+
+/* ---- Printed invoice (invoice-delivery-note/InvoicePrintout.tsx) ---- */
+
+.invoice-print__items {
+  font-size: 9px;
+
+  & thead th {
+    font-weight: 400;
+  }
+}
+
+.invoice-print__name {
+  font-size: 13px;
+}
+
+.invoice-print__sums {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.invoice-print__words {
+  margin: 4px 0 0;
+  font-size: 8px;
+}
+
+.invoice-print__summary {
+  border-collapse: collapse;
+  font-size: 14px;
+
+  & th {
+    padding: 1px 8px 1px 4px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  & td {
+    min-width: 30mm;
+    padding: 1px 3px;
+    border: 1px solid #000;
+    font-size: 12px;
+    text-align: right;
+  }
+}
+
+.invoice-print__grand {
+  & th,
+  & td {
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.invoice-print__terms {
+  margin-top: 18px;
+  font-size: 9px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.invoice-print__note {
+  margin: 28px 0 0;
+}
+
+.invoice-print__signatures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  margin-top: 40px;
+  font-size: 9px;
+
+  & .document-sign {
+    width: 40mm;
+  }
+
+  & .document-sign__label {
+    align-self: center;
+  }
+}
+
+.invoice-print__stamp {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invoice-print__transport {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 30px;
+  font-size: 9px;
+
+  & p {
+    margin: 0 0 4px;
+  }
+
+  & u {
+    display: inline-block;
+    min-width: 30mm;
+  }
+
+  & .document-sign {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    min-width: 50mm;
+    margin-bottom: 6px;
+  }
+}
+
+.invoice-print__heading {
+  font-weight: 700;
+  text-align: center;
+}

@@ -50,12 +50,20 @@ The invoice header left (rounded panel, 380 px), the items right.
 * Left, results grid (COMMON, dark): every invoice, newest first (TODO). It scrolls sideways. Columns: `Broj` (75 px, right), `Datum` (95 px), `Kupac` (220 px), `DPO` (95 px), `Valuta` (95 px), `Rabat` (95 px, money; TODO: what it shows – the preview shows the discount amount), `MestoPrometa` (130 px), `Mesto_izdavanja` (140 px), `Vozac` (110 px), `Vozilo` (100 px), `Prateci_dok` (150 px), `Napomena` (150 px), `Vrednost` (110 px, money, total with VAT), `RacunID` (85 px). TODO: which header fields `MestoPrometa`, `Mesto_izdavanja` and `Prateci_dok` are (the preview shows `Mesto istovara`, `Mesto utovara` and a sample text; `Prateci_dok` has no field on `Unos računa`).
 * Right, red detail grid: the items of the selected invoice: `Red. Broj` (70 px), `Naziv artikla` (fills), `Količina` (85 px), `Prodajna cena` (90 px, price with VAT); more columns to the right in the old app (TODO).
 * Double-click / Enter on an invoice opens it in `Unos računa`.
-* `Brisanje` deletes the selected invoice after `Obrisati račun <broj>?` (TODO); `Štampa` prints the selected invoice as chosen in `Štampati`. Preview: both show `Još nije urađeno.`
+* `Brisanje` deletes the selected invoice after `Obrisati račun <broj>?` (TODO); `Štampa` prints the selected invoice as chosen in `Štampati` (none selected: `Izaberite račun u tabeli.`). Preview: `Brisanje` shows `Još nije urađeno.`; `Štampa` prints `Račun` and shows `Još nije urađeno.` for the other two.
 * Export names: `racuni` (root `invoices`, rows `invoice`), `stavke-racuna`.
 
 ## Generated Documents & Printouts
 
-* `Štampa`: `Račun`, `Račun-otpremnica` or `Otpremnica` for the invoice in the form (`Unos računa`) or the selected one (`Pregled računa`). No screenshots of the printouts yet: TODO (layout, company block, signatures, pallets from `Napomena`).
+* `Štampa`: `Račun`, `Račun-otpremnica` or `Otpremnica` for the invoice in the form (`Unos računa`, always `Račun`; TODO: whether `Štampati` applies there too) or the selected one (`Pregled računa`).
+* **`Račun`** (`invoice-delivery-note/InvoicePrintout.tsx`), A4 portrait, as the old printout:
+  * The documents' company block and the `Kupac:` box, as on the `Otpremnica` printout (`components/DocumentHeader.tsx`).
+  * Right, small: `Datum:`, `Valuta:`, `DPO:` (`Datum prometa`), `Mesto izdavanja:`, `Mesto prometa:` (both the `Mesto utovara`; TODO: confirm).
+  * `Račun broj:<broj>`, then a bordered table `Naziv`, `Količina`, `Jm`, `Cena bez PDV-a`, `Rabat %`, `Osnovica`, `PDV %`, `PDV`, `Prodajna cena`, `Vrednost` (amounts `1,200.00`).
+  * `Slovima:<amount in words>` (`utils/amountInWords.ts`, e.g. `stočetiridinara 75/100 para`) left; right a box `Vrednost bez popusta`, `Obračunati popust`, `Poreska osnovica`, `PDV`, `Ukupno za naplatu` (bold).
+  * `Napomena:` with the two fixed lines `-Za dane kašnjena obračunava se zakonska kamata` and `-Potpisivanjem računa kupac potvrđuje da je izvršio organoleptički i kvantitativni prijem robe. Naknadne reklamacije ne uvažavamo.`, then the invoice's note.
+  * Signatures: `Robu fakturisao`, `M.P.`, `Odgovorno lice`; `Vozač:` / `Vozilo:` / `Potpis:`; `Robu primio` with `Potpis:` and `Broj l.k.:`.
+* TODO: `Račun-otpremnica` and `Otpremnica` – no screenshots of those printouts yet (the preview shows `Još nije urađeno.`).
 
 ## Data & Rules
 
@@ -71,5 +79,6 @@ The invoice header left (rounded panel, 380 px), the items right.
 ## Differences from the Old App
 
 * Title: the home menu item is `Račun - otpremnica`; the screen keeps the old heading `Računi-Otpremnice`.
+* The old printout wrote `Racun broj:` and `DPD:`; here `Račun broj:` and `DPO:` (the screen's label).
 * The old `Utovarna temperatura` field showed `Loznica` (a place) in a new invoice; here it starts empty.
 * Double-click in `Pregled računa` opening the invoice in `Unos računa` is new (as on Zamrzavanje).
