@@ -71,7 +71,6 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Installer:** today it's a bare exe. There is also no code signing and no update mechanism.
 - **WebView2 for machines that are never online:** the fixed runtime isn't bundled (ARCHITECTURE says "Not configured yet").
 - **Users or login:** none exists. I don't know whether the old app had any.
-- **Error log:** behind *Čuvanje nije uspelo.* / *Brisanje nije uspelo.* the details go to the program's log output, which the installed exe doesn't keep. There is no log file a user could send for support.
 - **Frontend tests:** Go has tests; the React screens have none (only lint and the type check).
 
 ---

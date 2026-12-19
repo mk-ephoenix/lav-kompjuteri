@@ -8,6 +8,7 @@ import (
 	"embed"
 	"encoding/json"
 	"log"
+	"os"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -42,6 +43,10 @@ func productVersion() string {
 }
 
 func main() {
+	// Errors also go to app.log next to the database, for support.
+	closeLog := backend.StartLog()
+	defer closeLog()
+
 	app := backend.NewApp()
 	backend.SetVersion(app, productVersion())
 
@@ -72,6 +77,8 @@ func main() {
 		Bind:          []any{app},
 	})
 	if err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		closeLog()
+		os.Exit(1)
 	}
 }
