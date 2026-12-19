@@ -57,7 +57,7 @@ The daily and supplier tables reload after any save, delete or import.
   | `Naziv` | supplier name | 200 | | all but Isplate dobavljaču |
   | `Iznos` | amount | 110 | right, `1,200.00` | all |
   | `Tip` | type label | 110 | | all |
-  | `Priznanica` / `Priz.` | receipt number | 95 / 70 | | `Priz.` on Spisak svih |
+  | `Priznanica` / `Priz.` | receipt number | 100 / 70 | | `Priz.` on Spisak svih |
   | `tekuci` | bank account | 150 | | all but Unos |
   | `Napomena` | note | fills | | all |
 

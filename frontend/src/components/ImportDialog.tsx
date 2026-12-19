@@ -172,7 +172,7 @@ export function ImportDialog<R>({ title, icon, fields, convert, onImport, onClos
   const skipped = preview.length - valid.length
 
   const columns: GridColumn<PreviewRow<R>>[] = [
-    { id: 'line', label: 'Red', width: 50, align: 'right', value: (r) => String(r.line), sortValue: (r) => r.line },
+    { id: 'line', label: 'Red', width: 55, align: 'right', value: (r) => String(r.line), sortValue: (r) => r.line },
     ...mapped.map(
       (f): GridColumn<PreviewRow<R>> => ({
         id: f.id,

@@ -255,8 +255,7 @@ export function FruitScreen({ onBack }: FruitScreenProps) {
               value={draft.price}
               onChange={(price) => setDraft((d) => ({ ...d, price }))}
               className="fruit-field--price"
-              inputMode="decimal"
-              numeric
+              amount
               maxLength={12}
             />
             <CheckField
