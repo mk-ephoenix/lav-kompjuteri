@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react'
 import { DataGrid } from '../../components/DataGrid'
 import { MOVEMENT_COLUMNS, MOVEMENT_TOTALS, movementKey } from './columns'
-import { SAMPLE_MOVEMENTS, SAMPLE_SUPPLIERS } from './sampleData'
+import { SAMPLE_MOVEMENTS } from './sampleData'
 import { SupplierSplit } from './SupplierSplit'
 import { previewStatus, type TabProps } from './tabProps'
 
 // Tab "Pregled ambalaže": every packaging line of the selected supplier
 // (crates issued and received on receipt notes and packaging documents).
 
-export function BalanceTab({ status, onStatus }: TabProps) {
-  const [supplierCode, setSupplierCode] = useState(SAMPLE_SUPPLIERS[0].code)
+interface BalanceTabProps extends TabProps {
+  /** Kept by the screen, so the toolbar's Štampaj prints this supplier's card. */
+  supplierCode: string
+  onSupplierCode: (code: string) => void
+}
+
+export function BalanceTab({ supplierCode, onSupplierCode, status, onStatus }: BalanceTabProps) {
   const [rowKey, setRowKey] = useState<string | null>(null)
   const rows = useMemo(() => SAMPLE_MOVEMENTS.filter((m) => m.supplierCode === supplierCode), [supplierCode])
 
@@ -18,7 +23,7 @@ export function BalanceTab({ status, onStatus }: TabProps) {
       heading="Zaduženje ambalaže"
       supplierCode={supplierCode}
       onSupplier={(s) => {
-        setSupplierCode(s.code)
+        onSupplierCode(s.code)
         setRowKey(null)
       }}
       status={status}

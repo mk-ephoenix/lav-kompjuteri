@@ -10,7 +10,7 @@ import { previewStatus, type TabProps } from './tabProps'
 // packaging (children) right.
 
 
-interface SupplierSplitProps extends TabProps {
+interface SupplierSplitProps extends Omit<TabProps, 'print'> {
   heading: string
   supplierCode: string
   onSupplier: (s: BalanceSupplier) => void

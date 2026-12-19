@@ -7,6 +7,8 @@ export interface BalanceSupplier {
   name: string
   address: string
   city: string
+  /** "Br.reš:" on the Kartica ambalaže; '' when the supplier has none. */
+  decisionNumber: string
 }
 
 /** One packaging line of a document: crates issued to / received from a supplier. */
@@ -35,18 +37,18 @@ export interface PackagingSummaryRow {
 }
 
 export const SAMPLE_SUPPLIERS: BalanceSupplier[] = [
-  { code: '1', name: 'PETROVIĆ JOVAN', address: 'VOĆARSKA 12', city: 'Bresnica' },
-  { code: '2', name: 'NIKOLIĆ DRAGANA', address: 'ŠUMSKA BB', city: 'Gornji Do' },
-  { code: '4', name: 'STOJANOVIĆ MILAN', address: 'KRUŠKOVAC 7', city: 'Bresnica' },
-  { code: '5', name: 'ĐORĐEVIĆ RADA', address: 'LIVADE 3', city: 'Malinovo' },
-  { code: '7', name: 'JOVANOVIĆ ŽARKO', address: 'BRDSKA 41', city: 'Gornji Do' },
-  { code: '11', name: 'MARKOVIĆ SNEŽANA', address: 'POTOČNA 5', city: 'Višnjica' },
-  { code: '13', name: 'ILIĆ BRANKO', address: 'GLAVNA 118', city: 'Malinovo' },
-  { code: '20', name: 'ČOLIĆ VESNA', address: 'ZADRUŽNA 9', city: 'Višnjica' },
-  { code: '26', name: 'TOMIĆ DEJAN', address: 'VOĆNJAK 2', city: 'Bresnica' },
-  { code: '31', name: 'LUKIĆ MIRJANA', address: 'POLJSKA 15A', city: 'Gornji Do' },
-  { code: '57', name: 'RADIĆ STEVAN', address: 'KESTENOVA 4', city: 'Malinovo' },
-  { code: '300', name: 'POLJOPRIVREDNA ZADRUGA JAGODA', address: 'INDUSTRIJSKA 1', city: 'Višnjica' },
+  { code: '1', name: 'PETROVIĆ JOVAN', address: 'VOĆARSKA 12', city: 'Bresnica', decisionNumber: '' },
+  { code: '2', name: 'NIKOLIĆ DRAGANA', address: 'ŠUMSKA BB', city: 'Gornji Do', decisionNumber: '' },
+  { code: '4', name: 'STOJANOVIĆ MILAN', address: 'KRUŠKOVAC 7', city: 'Bresnica', decisionNumber: '352-118/2024' },
+  { code: '5', name: 'ĐORĐEVIĆ RADA', address: 'LIVADE 3', city: 'Malinovo', decisionNumber: '' },
+  { code: '7', name: 'JOVANOVIĆ ŽARKO', address: 'BRDSKA 41', city: 'Gornji Do', decisionNumber: '' },
+  { code: '11', name: 'MARKOVIĆ SNEŽANA', address: 'POTOČNA 5', city: 'Višnjica', decisionNumber: '' },
+  { code: '13', name: 'ILIĆ BRANKO', address: 'GLAVNA 118', city: 'Malinovo', decisionNumber: '' },
+  { code: '20', name: 'ČOLIĆ VESNA', address: 'ZADRUŽNA 9', city: 'Višnjica', decisionNumber: '' },
+  { code: '26', name: 'TOMIĆ DEJAN', address: 'VOĆNJAK 2', city: 'Bresnica', decisionNumber: '' },
+  { code: '31', name: 'LUKIĆ MIRJANA', address: 'POLJSKA 15A', city: 'Gornji Do', decisionNumber: '' },
+  { code: '57', name: 'RADIĆ STEVAN', address: 'KESTENOVA 4', city: 'Malinovo', decisionNumber: '352-047/2025' },
+  { code: '300', name: 'POLJOPRIVREDNA ZADRUGA JAGODA', address: 'INDUSTRIJSKA 1', city: 'Višnjica', decisionNumber: '352-009/2023' },
 ]
 
 export const SAMPLE_PACKAGING: string[] = [

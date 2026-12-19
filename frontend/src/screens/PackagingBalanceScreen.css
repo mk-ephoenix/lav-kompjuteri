@@ -227,3 +227,188 @@
     transform: rotate(90deg);
   }
 }
+
+/* ---- Printouts (packaging-balance/Printouts.tsx) ---- */
+.packaging-print {
+  color: #000;
+  font: 11px/1.3 Arial, Helvetica, sans-serif;
+
+  & .is-num {
+    text-align: right;
+  }
+}
+
+.packaging-print__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.packaging-print__supplier {
+  width: 70mm;
+  min-height: 20mm;
+  margin-top: 4mm;
+  padding: 2mm 6mm;
+  border: 1px solid #000;
+  border-radius: 8px;
+  font-size: 10px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.packaging-print__supplier-name {
+  margin: 2px 0 6px !important;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.packaging-print__card-title {
+  margin: 14mm 0 0 15mm;
+  font-size: 20px;
+}
+
+.packaging-print__card {
+  margin-top: 12mm;
+  font-size: 10px;
+
+  & thead th {
+    font-weight: 700;
+  }
+
+  & tfoot td {
+    border: 1px solid #000;
+    font-size: 9px;
+  }
+}
+
+.packaging-print__balance {
+  padding-top: 6px !important;
+  border: 0 !important;
+  text-align: left;
+
+  & span {
+    margin-left: 14px;
+    font-weight: 400;
+  }
+}
+
+.packaging-print__total {
+  margin-top: 10mm;
+  font-weight: 700;
+
+  & span {
+    margin-left: 14px;
+    font-weight: 400;
+  }
+}
+
+/* Two copies of a revers per page, cut along the dashed line. */
+.packaging-print__revers {
+  min-height: 112mm;
+  padding: 0 4mm;
+}
+
+.packaging-print__cut {
+  margin: 6mm 0 22mm;
+  border: 0;
+  border-top: 1px dashed #777;
+}
+
+.packaging-print__date {
+  margin: 4px 4mm 0 0;
+  font-size: 10px;
+  text-align: right;
+}
+
+.packaging-print__revers-title {
+  margin: 4px 0 14px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.packaging-print__revers-table {
+  width: 75mm;
+  margin: 0 auto;
+  border-collapse: collapse;
+
+  & th,
+  & td {
+    height: 16px;
+    padding: 1px 2px;
+    border: 1px solid #000;
+    text-align: left;
+  }
+
+  & td:last-child,
+  & th:last-child {
+    width: 17mm;
+  }
+
+  & .is-num {
+    text-align: right;
+  }
+}
+
+.packaging-print__signatures {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 12mm;
+
+  & > span {
+    margin-top: 6px;
+    font-size: 9px;
+  }
+
+  & .document-sign__caption {
+    font-size: 7px;
+  }
+}
+
+.packaging-print--summary {
+  page: packaging-summary;
+}
+
+.packaging-print__summary-title {
+  margin: 10mm 0 6mm;
+  font-size: 15px;
+  text-align: center;
+}
+
+.packaging-print__period {
+  margin: 0 0 8mm;
+  text-align: center;
+}
+
+.packaging-print__summary {
+  font-size: 10px;
+
+  & thead th {
+    background: none;
+    font-size: 9px;
+    font-weight: 400;
+  }
+
+  & td {
+    height: 18px;
+  }
+}
+
+.packaging-print__summary tfoot .packaging-print__no-border {
+  border: 0;
+}
+
+/* "1 / 5" in the bottom-right margin, counted by the browser. */
+@page packaging-summary {
+  size: A4 portrait;
+  margin: 12mm;
+
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font: 9px Arial, Helvetica, sans-serif;
+  }
+}
