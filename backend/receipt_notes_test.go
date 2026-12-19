@@ -168,7 +168,7 @@ func TestReceiptNoteErrorMessages(t *testing.T) {
 
 		{"supplier in use", func() error { return a.DeleteSupplier("100") }, "Dobavljač ima prijemne listove ili isplate i ne može se obrisati."},
 		{"packaging in use", func() error { return a.DeletePackaging(item.PackagingID) }, "Ambalaža se koristi na prijemnim listovima i ne može se obrisati."},
-		{"purchase point in use", func() error { return a.DeletePurchasePoint(note.PurchasePointID) }, "Otkupno mesto ima prijemne listove i ne može se obrisati."},
+		{"purchase point in use", func() error { return a.DeletePurchasePoint(note.PurchasePointID) }, "Otkupno mesto ima prijemne listove ili knjiženja u KEP-u i ne može se obrisati."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

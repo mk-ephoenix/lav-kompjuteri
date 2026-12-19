@@ -90,8 +90,8 @@ const LEFT_ACTIONS: HomeAction[] = [
   { id: 'fruit', label: 'Voće', icon: '🍎' },
   { id: 'packaging', label: 'Ambalaža', icon: <CrateIcon /> },
   { id: 'purchase-point', label: 'Otkupno mesto', icon: '🗺️' },
-  // KEP = "Knjiga evidencije prometa" (sales ledger); the acronym is its usual name.
-  { id: 'kep', label: 'KEP', icon: '📕' },
+  // KEP = "Knjiga evidencije prometa" (turnover ledger); the acronym is its usual name.
+  { id: 'turnover-ledger', label: 'KEP', icon: '📕' },
 ]
 
 const RIGHT_ACTIONS: HomeAction[] = [
@@ -102,7 +102,7 @@ const RIGHT_ACTIONS: HomeAction[] = [
   { id: 'dispatch-note', label: 'Otpremnica (Lista utovara)', icon: <ForkliftIcon /> },
   { id: 'cold-storage-log', label: 'Dnevna evidencija rada hladnjače', icon: '📄' },
   { id: 'traceability', label: 'Sledljivost', icon: <ArrowBallIcon /> },
-  { id: 'accounting-export', label: 'Prenos u knjigov.', icon: '📚' },
+  { id: 'accounting-export', label: 'Prenos u knjigovodstvo', icon: '📚' },
 ]
 
 const SHOWCASE_PICTURES = ['📋', '🍓', '🍎', '🍒', '🫐']

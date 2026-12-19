@@ -1,4 +1,6 @@
 import { useId, type ReactNode, type Ref } from 'react'
+import { amountInputHandlers } from '../utils/amountInput'
+import { timeInputHandlers } from '../utils/timeInput'
 import './FormFields.css'
 
 // Label + input pieces of a module screen's form panel (docs/screens/COMMON.md,
@@ -18,12 +20,37 @@ interface TextFieldProps {
   numeric?: boolean
   /** Shown right after the input, e.g. a 🔍 button. */
   after?: ReactNode
+  /** Locked (grey), e.g. a value the app fills in itself. */
+  disabled?: boolean
+  /**
+   * Money (COMMON.md, "Money"): right-aligned, decimal keyboard, whole text
+   * selected on entering, rewritten with two decimals on leaving or Enter ("22" -> "22.00").
+   */
+  amount?: boolean
+  /** With `amount`: the value may be negative (e.g. a temperature, "-18" -> "-18.00"). */
+  signed?: boolean
+  /** A time "hh:mm", completed on leaving or Enter ("830" -> "08:30"); see utils/timeInput.ts. */
+  time?: boolean
 }
 
-export function TextField({ label, value, onChange, className, inputRef, inputMode, maxLength, numeric, after }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  className,
+  inputRef,
+  inputMode,
+  maxLength,
+  numeric,
+  after,
+  disabled,
+  amount,
+  signed,
+  time,
+}: TextFieldProps) {
   const id = useId()
   return (
-    <div className={`form-field${numeric ? ' form-field--numeric' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`form-field${numeric || amount ? ' form-field--numeric' : ''}${className ? ` ${className}` : ''}`}>
       <label htmlFor={id}>{label}</label>
       <span className="form-field__input">
         <input
@@ -31,9 +58,11 @@ export function TextField({ label, value, onChange, className, inputRef, inputMo
           ref={inputRef}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          inputMode={inputMode}
+          {...(amount ? amountInputHandlers(onChange, { signed }) : time ? timeInputHandlers(onChange) : {})}
+          inputMode={amount && !signed ? 'decimal' : inputMode}
           maxLength={maxLength}
           autoComplete="off"
+          disabled={disabled}
         />
         {after}
       </span>

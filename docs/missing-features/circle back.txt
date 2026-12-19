@@ -1,0 +1,28 @@
+Prijemni list, odnos brojeva i njihov uticaj jedan an drugi akd se menjaju, i sta zanaci novo star etc...
+
+sve gde ja ZA FRUIT i podaci povezani sa tim, treba da bude promenljivo za svakog klijenta
+
+generisanje barkoda (prijemni list, dobavljaci)
+
+Red dates: some dates in the old listing are red, and we don't know what that means.
+IP barcode: how the old app builds it is still my guess from one label. Printing a few more labels from the old app would settle it.
+
+print sscreen, novi prozor?
+
+neki STAMPAJ dugmici koriste radio button, a neki imaju menu ka se klikne tampaj. reconsiliate
+
+testirati import table, uvoz isplate
+
+3. What to look at on Prijemni list. Each supplier's printed receipt note (Štampaj on Prijemni list) has a balance section at the bottom. The line Ukupno finansijsko/robno razduženje is the total paid to that supplier, and it now comes from the payments on Isplate. To check it:
+
+In Isplate › Isplate dobavljaču, open supplier 300084 (MARKOVIC PETAR). The UKUPNO total should be 515,900.50:
+Žiralno 460,000
+Gotovina 50,000
+Robno 3,500
+Razlika u ceni 2,400.50
+On Prijemni list, open one of that supplier's notes and click Štampaj. Ukupno finansijsko/robno razduženje should show the same 515,900.50. The remaining debt should be lower by that amount.
+If you add or delete a payment on Isplate and print again, the number should change.
+
+Kartica dobavljača: the screenshot's supplier had no data, so the columns of its three lists are unknown. I put a suggestion in the description. ovo je u izvestaji
+
+Period on the quantities report: in Otkupljene količine po proizvodjačima i vrstama voća, is there any date field, perhaps hidden or behind a menu? If not, it counts all time

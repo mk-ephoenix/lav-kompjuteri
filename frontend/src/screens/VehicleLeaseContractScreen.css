@@ -1,0 +1,6 @@
+/* Ugovor o zakupu vozila: only the place/date line; the page, blanks and
+   signatures are in service-contract/ContractPaper.css. */
+
+.vehicle-lease__place {
+  margin-top: 10mm !important;
+}

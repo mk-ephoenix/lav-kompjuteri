@@ -20,8 +20,13 @@ Screen specs live in `docs/screens/<name>/DESCRIPTION.md` (see `suppliers/` and 
 - Replace `{{Title}}` with the English title in Title Case (`Fruit`, `Receipt Note`), `{{id}}` with the folder name (`fruit`), and `{{SerbianTitle}}` with the Serbian label exactly as the home screen shows it (`Voće`, `Prijemni list`).
 - Change nothing else. Don't invent fields, buttons or columns: the `TODO`s are for the user, who knows the old app.
 
-## 3. Tell the user
+## 3. Open it in the editor
 
-- The path of the new file.
+- Open the new file in a VS Code tab so the user can start filling it in: `code -r "docs/screens/<name>/DESCRIPTION.md"` from the repo root (`-r` reuses the current window).
+- If `code` is not on `PATH`, skip this step and say so; the clickable link from step 4 still works.
+
+## 4. Tell the user
+
+- The path of the new file, as a clickable link.
 - What to do next: fill in the `TODO`s with the exact labels from the old app, delete sections the screen doesn't have, and drop screenshots into the same folder (blur real people's data). Anything already in `COMMON.md` needs no repeating; anything that should work differently goes under `## Overrides of COMMON`.
 - When it's ready: ask to implement the screen (the `/implement-screen` skill).

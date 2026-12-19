@@ -85,7 +85,7 @@ func (db *DB) UpdatePurchasePoint(ctx context.Context, p PurchasePoint) (Purchas
 }
 
 // DeletePurchasePoint removes the purchase point with id. It returns
-// ErrNotFound, or ErrInUse if receipt notes reference it.
+// ErrNotFound, or ErrInUse if receipt notes or ledger entries reference it.
 func (db *DB) DeletePurchasePoint(ctx context.Context, id int64) error {
 	res, err := db.sql.ExecContext(ctx, "DELETE FROM purchase_points WHERE id = ?", id)
 	if err != nil {

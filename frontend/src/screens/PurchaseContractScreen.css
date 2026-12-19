@@ -1,0 +1,39 @@
+/* Ugovor o otkupu: what differs from the other contracts (Times-like font,
+   left-aligned article titles, the party block). The page, blanks, tables
+   and signatures are in service-contract/ContractPaper.css. */
+
+.purchase-contract.contract-paper__page {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.purchase-contract__title {
+  margin: 4mm 0 8mm;
+  font-size: 15pt;
+  text-align: center;
+}
+
+/* "2. Preduzeće", Mesto, Adresa, PIB, koga zastupa: labels left of the blanks. */
+.purchase-contract__party {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 1mm 4mm;
+  align-items: center;
+  margin: 2mm 0 10mm;
+
+  & span:not(:first-child) {
+    padding-left: 10mm;
+  }
+}
+
+.purchase-contract__table {
+  min-width: 70mm;
+}
+
+.purchase-contract__plain {
+  text-indent: 0 !important;
+}
+
+.purchase-contract__annex {
+  margin-top: 4mm !important;
+}

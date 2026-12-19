@@ -57,8 +57,7 @@ export function EntryTab({ form, suppliers, rows, codeRef, onNew, onLookup, onIm
             value={draft.amount}
             onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
             className="payouts-field--amount"
-            inputMode="decimal"
-            numeric
+            amount
             maxLength={15}
           />
           <div className="form-field payouts-field--date">
