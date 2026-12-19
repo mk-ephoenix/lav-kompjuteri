@@ -2,7 +2,8 @@
 // Styles: ScreenChrome.css (classes screen__*). The screen's root element
 // gets className="screen …" so the shared print rules apply.
 import type { MouseEvent, ReactNode } from 'react'
-import { APP_VERSION, COMPANY } from '../utils/appInfo'
+import { useAppVersion } from '../hooks/useAppVersion'
+import { COMPANY } from '../utils/appInfo'
 import './ScreenChrome.css'
 
 export type Status = { kind: 'info' | 'error'; text: string }
@@ -34,10 +35,11 @@ export function ScreenHeader({ icon, title, children }: ScreenHeaderProps) {
 }
 
 export function ScreenFooter() {
+  const version = useAppVersion()
   return (
     <footer className="screen__footer">
       <span>Copyright R-Soft</span>
-      <span>Version {APP_VERSION}</span>
+      <span>Version {version}</span>
     </footer>
   )
 }

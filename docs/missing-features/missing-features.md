@@ -60,7 +60,6 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
   - the payment term isn't taken from settings;
   - the description doesn't explain how the numbers on a note affect each other when one changes, or what `novo` / `staro` (new / old crates) means. It should cover gross / net / packaging weight, the four crate counters, and how a change flows into the balance, the pallets and KEP;
   - its description still says payouts have no screen, which is out of date.
-- **All screens:** the version in the footer is fixed at `2.3.94.1` instead of coming from the app.
 
 ## A4. Printouts with no old screenshot
 - Sledljivost
@@ -84,6 +83,7 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 
 ## B1. Decided "for now" by you
 - **Footer** (Dobavljači, then every screen): "Copyright R-Soft" / "Version" on module screens versus "Copyright Lav Kompjuteri" on the home screen, and the version typed in by hand. You said: fixed later.
+- **Version number:** the footers and O programu now show the running app's version from `wails.json` (`0.1.0`), not the old app's `2.3.94.1`. Raise `info.productVersion` there for each release, or set it to continue the old numbering.
 - **Spelling:** form labels without diacritics (`Sifra dob`, `Maticni broj`) and the English right-click menu, kept as the old app had them. You said: same as the footer, later.
 - **Izveštaji:** `Otkupljene količine po proizvođačima i vrstama voća` counts all time (no period), as you believe the old one did. Change it if it turns out to have a period.
 - **Zamrzavanje** ("seems fine for now"):

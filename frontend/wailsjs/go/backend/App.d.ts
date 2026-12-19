@@ -134,3 +134,5 @@ export function UpdateReceiptNote(arg1:database.ReceiptNote):Promise<database.Re
 export function UpdateReceiptNoteItem(arg1:database.ReceiptNoteItem):Promise<database.ReceiptNoteItem>;
 
 export function UpdateSupplier(arg1:string,arg2:database.Supplier):Promise<database.Supplier>;
+
+export function Version():Promise<string>;

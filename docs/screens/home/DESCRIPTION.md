@@ -49,7 +49,7 @@ All tiles are the same size (224 px wide; height and font scale with the window 
 ## Company & Footer
 
 * Below the tiles: `Z.A. FRUIT d.o.o.` (large, red, italic) and `14000 Valjevo` under it. Hardcoded for now (shared company details in `utils/appInfo.ts`).
-* Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:2.3.94.1` bottom-right. The version is currently a fixed value shared by all screens; TODO: take it from the running app's version.
+* Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:<version>` bottom-right, the running app's version (COMMON, Footer).
 
 ## Narrow Windows
 
@@ -64,4 +64,4 @@ All tiles are the same size (224 px wide; height and font scale with the window 
 * **`Sumarni izveštaj` submenu items** (`Količina otkupljenog voća`, `Vrednost otkupljenog voća`, `Isplaćeno do sada`) are not in the screenshots. TODO: confirm them against the old app.
 * **Tile labels** `Paletni list (Presipanje)` and `Otpremnica (Lista utovara)` have a space before the bracket (the old app: `Otpremnica(Lista utovara)`).
 * **Company name and address** are fixed text for now; TODO: take them from settings.
-* **Version** is fixed text for now instead of the running app's version.
+* **Version** is the new app's own (`0.1.0`), not the old `2.3.94.1`.

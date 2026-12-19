@@ -12,7 +12,8 @@ import {
 } from '../components/TileIcons'
 import { TileButton } from '../components/TileButton'
 import type { HomeAction, Menu } from '../types/menu'
-import { APP_VERSION, COMPANY } from '../utils/appInfo'
+import { useAppVersion } from '../hooks/useAppVersion'
+import { COMPANY } from '../utils/appInfo'
 import './HomeScreen.css'
 
 // Spec: docs/screens/home/DESCRIPTION.md and the screenshots next to it.
@@ -115,6 +116,7 @@ interface HomeScreenProps {
 export function HomeScreen({ onOpen }: HomeScreenProps) {
   // The tile under the mouse (or keyboard focus); its icon is shown large in the center.
   const [hovered, setHovered] = useState<HomeAction | null>(null)
+  const version = useAppVersion()
 
   const renderTile = (action: HomeAction) => (
     <TileButton
@@ -168,7 +170,7 @@ export function HomeScreen({ onOpen }: HomeScreenProps) {
 
       <footer className="home__footer">
         <span>Copyright Lav Kompjuteri</span>
-        <span>Verzija:{APP_VERSION}</span>
+        <span>Verzija:{version}</span>
       </footer>
     </div>
   )

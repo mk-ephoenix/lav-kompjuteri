@@ -73,3 +73,14 @@ func TestMethodsFailWhenDatabaseUnavailable(t *testing.T) {
 		t.Error("ListSettings: want error when database failed to open")
 	}
 }
+
+func TestVersion(t *testing.T) {
+	a := NewApp()
+	if got := a.Version(); got != "dev" {
+		t.Fatalf("Version() without SetVersion = %q, want dev", got)
+	}
+	SetVersion(a, "1.2.3")
+	if got := a.Version(); got != "1.2.3" {
+		t.Fatalf("Version() = %q, want 1.2.3", got)
+	}
+}

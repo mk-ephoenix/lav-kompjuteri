@@ -1,8 +1,6 @@
-// App and company details shown on the screens and printed documents.
-// Hard-coded for now: the specs want the version taken from the running app
-// and the company from settings; both move to config/backend later.
-
-export const APP_VERSION = '2.3.94.1'
+// Company details shown on the screens and printed documents.
+// Hard-coded for now: the specs want them from settings. The app's version
+// comes from Go (hooks/useAppVersion.ts).
 
 export const COMPANY = {
   name: 'Z.A. FRUIT d.o.o.',

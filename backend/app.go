@@ -35,6 +35,8 @@ type App struct {
 	// printPreviewOpen is set by the frontend while the print preview is
 	// shown; closing the app then warns that it closes the whole app.
 	printPreviewOpen atomic.Bool
+	// version is the app's version, set once by main.go (SetVersion).
+	version string
 }
 
 // NewApp returns an App that opens the database in the user's config folder

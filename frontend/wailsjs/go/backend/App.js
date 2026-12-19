@@ -265,3 +265,7 @@ export function UpdateReceiptNoteItem(arg1) {
 export function UpdateSupplier(arg1, arg2) {
   return window['go']['backend']['App']['UpdateSupplier'](arg1, arg2);
 }
+
+export function Version() {
+  return window['go']['backend']['App']['Version']();
+}

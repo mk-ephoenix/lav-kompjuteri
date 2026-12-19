@@ -1,7 +1,7 @@
 import { PreviewNotice } from '../components/PreviewNotice'
 import { ScreenFooter, ScreenHeader, ToolbarButton } from '../components/ScreenChrome'
 import { BackArrowIcon } from '../components/TileIcons'
-import { APP_VERSION } from '../utils/appInfo'
+import { useAppVersion } from '../hooks/useAppVersion'
 import { ABOUT } from './about/sampleData'
 import './AboutScreen.css'
 
@@ -10,6 +10,7 @@ import './AboutScreen.css'
 // are plain text (the app is offline; opening them is a TODO).
 
 export function AboutScreen({ onBack }: { onBack: () => void }) {
+  const version = useAppVersion()
   return (
     <div className="screen about">
       <ScreenHeader icon="ℹ️" title="O programu">
@@ -23,7 +24,7 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
         <section className="about__panel" aria-label="O programu">
           <div className="about__info">
             <p>Ime programa: {ABOUT.programName}</p>
-            <p>Verzija:{APP_VERSION}</p>
+            <p>Verzija:{version}</p>
             <p>{ABOUT.copyright}</p>
             <p>Opis: {ABOUT.description}</p>
             <p className="about__contact">{ABOUT.email}</p>

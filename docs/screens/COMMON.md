@@ -40,8 +40,8 @@ A screen's `DESCRIPTION.md` starts with "Uses COMMON.md" and then describes only
 
 ## Footer
 
-* Bottom-left: `Copyright R-Soft`. Bottom-right: `Version 2.3.94.1`.
-* The version is one fixed value shared by all screens (`utils/appInfo.ts`). TODO: take it from the running app's version.
+* Bottom-left: `Copyright R-Soft`. Bottom-right: `Version <version>`.
+* The version is the running app's (`wails.json` → `info.productVersion`, binding `Version`, hook `hooks/useAppVersion.ts`); empty until it has loaded.
 
 ## Tabs
 
@@ -156,5 +156,5 @@ Look: thin frame, green gradient header row, white / light yellow striped rows, 
 
 * One desktop window titled `Lav Kompjuteri` instead of a window with its own icon per screen.
 * Emoji / simple drawings instead of the old bitmap icons.
-* The version in the footer and the company / site label are fixed values for now.
+* The company / site label is a fixed value for now. The version is the new app's own (`0.1.0`), not the old `2.3.94.1`.
 * Messages (validation, saved / deleted, confirmations, loading / error texts) are not in the old app's screenshots; they were written for the new app following the patterns above.
