@@ -15,7 +15,9 @@ export function CompanyBlock({ withBankAccount = false }: { withBankAccount?: bo
     <div className="company-block">
       <p className="company-block__name">{company.name}</p>
       <p className="company-block__activity">{company.activity}</p>
-      <p>PIB:{company.taxId}, rešenje:</p>
+      <p>
+        PIB:{company.taxId}, rešenje:{company.decisionNumber}
+      </p>
       {withBankAccount && <p>Tekući račun: {company.bankAccount}</p>}
       <p>
         {company.street}, {company.address}

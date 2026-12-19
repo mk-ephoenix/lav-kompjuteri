@@ -28,6 +28,19 @@ export interface Company {
   contractPlace: string
   /** "Naziv i opis voća" in purchase contracts; the harvest year is added after it. */
   contractFruit: string
+  /**
+   * The company's "Rešenje" after its PIB on reports and documents. Edited on
+   * Formiranje paleta → Podešavanje (`company.decisionNumber`), not on Podaci o firmi.
+   */
+  decisionNumber: string
+  /**
+   * Crate prices for the purchase contract (Ugovor o otkupu, `Član 4`):
+   * `Cena gajbe 1` / `2` on Formiranje paleta → Podešavanje (`crate.price1` /
+   * `crate.price2`), as stored ("300"); '' = not saved, the contract then uses
+   * the settings' defaults.
+   */
+  cratePrice1: string
+  cratePrice2: string
 }
 
 export interface CompanyField {
@@ -56,9 +69,20 @@ export const COMPANY_FIELDS: readonly CompanyField[] = [
   { id: 'contractFruit', label: 'Voće u ugovoru o otkupu', maxLength: 60, hint: 'Naziv i opis voća; godina berbe se dodaje.' },
 ]
 
-export const settingKey = (id: keyof Company) => `company.${id}`
+/** Settings keys of the fields that aren't `company.<field>`. */
+const OTHER_KEYS: Partial<Record<keyof Company, string>> = { cratePrice1: 'crate.price1', cratePrice2: 'crate.price2' }
 
-export const EMPTY_COMPANY: Company = Object.fromEntries(COMPANY_FIELDS.map((f) => [f.id, ''])) as unknown as Company
+export const settingKey = (id: keyof Company) => OTHER_KEYS[id] ?? `company.${id}`
+
+/** Every field read from the settings: the form's, plus the ones edited on Formiranje paleta → Podešavanje. */
+const ALL_IDS: readonly (keyof Company)[] = [
+  ...COMPANY_FIELDS.map((f) => f.id),
+  'decisionNumber',
+  'cratePrice1',
+  'cratePrice2',
+]
+
+export const EMPTY_COMPANY: Company = Object.fromEntries(ALL_IDS.map((id) => [id, ''])) as unknown as Company
 
 /** The company as stored in the settings; a missing key is ''. */
 export function companyFromSettings(settings: readonly Setting[]): Company
@@ -66,6 +90,6 @@ export function companyFromSettings(settings: readonly Setting[]): Company
 export function companyFromSettings(settings: readonly Setting[], all: false): Partial<Company>
 export function companyFromSettings(settings: readonly Setting[], all = true): Partial<Company> {
   const values = new Map(settings.map((s) => [s.key, s.value]))
-  const fields = all ? COMPANY_FIELDS : COMPANY_FIELDS.filter((f) => values.has(settingKey(f.id)))
-  return Object.fromEntries(fields.map((f) => [f.id, values.get(settingKey(f.id)) ?? '']))
+  const ids = all ? ALL_IDS : ALL_IDS.filter((id) => values.has(settingKey(id)))
+  return Object.fromEntries(ids.map((id) => [id, values.get(settingKey(id)) ?? '']))
 }

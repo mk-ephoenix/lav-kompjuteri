@@ -22,7 +22,7 @@ Left: the note's header (300 px panel; in a short window it scrolls, as COMMON "
 
 ### Header panel (left)
 
-* `Novi prijemni list` (small button with the `Novi` icon 📄 before the text, top right of the panel): closes the open note and starts an empty one: today's date, `Rok isplate u danima` `60`, `Žiralno`, a newly proposed number; cursor in `Sifra dobavljaca`.
+* `Novi prijemni list` (small button with the `Novi` icon 📄 before the text, top right of the panel): closes the open note and starts an empty one: today's date, `Rok isplate u danima` from the setting `Rok isplate` (Formiranje paleta → Podešavanje; `60` if it was never saved or isn't a whole number), `Žiralno`, a newly proposed number; cursor in `Sifra dobavljaca`.
 * `Otkupno mesto` – dropdown of the purchase points; the first one is selected at start.
 * `Broj dokumenta` (bold label) – text, max 20, then 🔍.
   * For a new note it is proposed as the next number only, without a slash: 1 + the highest number before the slash of all notes (`9536/2` → `9537`, `99` → `100`). The user adds `/<Otkupno mesto>` by hand. Changing `Otkupno mesto` doesn't change it; it can be overwritten and must be unique. If it can't be proposed: `Broj dokumenta nije predložen.`

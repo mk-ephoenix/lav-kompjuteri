@@ -66,7 +66,7 @@ Company settings, as in the old app (one centered column, label left, value, uni
 
 * `Snimi` saves the values one by one; if one fails, the ones before it are kept and used, and the error is shown.
 * A wrong value: `<label> mora biti broj veći ili jednak nuli.` (`Rok isplate`: `… ceo broj …`; the last one: `Unesite 1 ili 0.`). Success: `Podešavanja su sačuvana.`
-* Only `Početni tekst u broju paletnog lista` is used so far (pallet numbers). TODO: `Rok isplate` as the default on `Prijemni list`, `Poreska stopa` / `Poreska stopa firme` for VAT (Firme / Poljoprivrednici), `Rešenje` in the company block of printouts, `Cena gajbe 1` / `2` and `Postoji više otkupnih mesta` where the screens that use them are built.
+* Where the values are used: `Rešenje` after `PIB:… , rešenje:` in the company block of reports and documents (shared through `hooks/useCompany.ts`, so a save shows at once); `Rok isplate` as the default `Rok isplate u danima` of a new `Prijemni list`; `Cena gajbe 1` / `2` as the crate prices in Ugovor o otkupu (`Član 4`: gajba 1 = malina, gajba 2 = višnja); `Početni tekst u broju paletnog lista` for pallet numbers. TODO: `Poreska stopa` / `Poreska stopa firme` (VAT for Poljoprivrednici / Firme) and `Postoji više otkupnih mesta` are saved but not used yet (docs/missing-features, part C).
 
 ## Generated Documents & Printouts
 

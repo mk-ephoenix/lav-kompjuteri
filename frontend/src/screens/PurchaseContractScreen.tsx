@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useCompany } from '../hooks/useCompany'
+import { formatDecimal, parseDecimal } from '../utils/formatNumber'
 import { Article, ContractFrame, Signatures } from './service-contract/ContractPaper'
 import { useContractFields } from './service-contract/useContractFields'
 import { SAMPLE_PURCHASE_CONTRACT, TABLE_ROWS, type PurchaseContractField } from './purchase-contract/sampleData'
@@ -11,6 +12,15 @@ import './PurchaseContractScreen.css'
 // is with a company that buys up fruit for Z.A. FRUIT (otkupljivač).
 // UI preview: the blanks and table cells can be typed into; Štampaj prints
 // the pages as filled in. Obvious typing errors of the original are corrected.
+
+/**
+ * A crate price as the contract writes it: "300", or "300.50" with decimals;
+ * `fallback` (the setting's default) when it was never saved.
+ */
+function cratePrice(stored: string, fallback: string): string {
+  const value = parseDecimal(stored) ?? parseDecimal(fallback) ?? 0
+  return Number.isInteger(value) ? String(value) : formatDecimal(value)
+}
 
 export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
   const company = useCompany()
@@ -91,8 +101,8 @@ export function PurchaseContractScreen({ onBack }: { onBack: () => void }) {
           <p>
             Prilikom preuzimanja ambalaže otkupljivač se obavezuje da izvrši kvalitativni i kvantitativni prijem.
             Proizvođač je dužan da vrati ispravnu ambalažu. Nedostajuću ambalažu nakon izvršenog konačnog obračuna
-            proizvođač je dužan da plati {company.name} po ceni od 300 dinara za gajbu za malinu i 500 dinara za
-            gajbu za višnju.
+            proizvođač je dužan da plati {company.name} po ceni od {cratePrice(company.cratePrice1, '300')} dinara
+            za gajbu za malinu i {cratePrice(company.cratePrice2, '500')} dinara za gajbu za višnju.
           </p>
         </Article>
         <Article title="Član 5">

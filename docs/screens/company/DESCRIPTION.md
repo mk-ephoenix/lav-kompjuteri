@@ -41,7 +41,7 @@ One centered column, label left, field right; a grey hint under some fields. Loa
 
 * Stored in the app settings (`settings` table), one key per field: `company.name`, `company.shortName`, `company.site`, `company.street`, `company.address`, `company.phone`, `company.registrationNumber`, `company.taxId`, `company.bankAccount`, `company.activityCode`, `company.activity`, `company.director`, `company.contractPlace`, `company.contractFruit`. A key never saved is empty.
 * The details are read once when the app starts (`hooks/useCompany.ts`) and shared by every screen and printout; until then, or if reading fails, they are empty.
-* The company's `Rešenje` is still on Formiranje paleta → `Podešavanje` (`company.decisionNumber`).
+* The company's `Rešenje` is still edited on Formiranje paleta → `Podešavanje` (`company.decisionNumber`) and printed after `PIB:` on reports and documents; the crate prices for Ugovor o otkupu (`Cena gajbe 1` / `2`) are there too. They are shared through the same `hooks/useCompany.ts`.
 * Sample data (`wails dev` only): the details of Z.A. FRUIT d.o.o., Valjevo, stored once; changes made on the screen are kept. A shipped exe starts empty.
 
 ## Overrides of COMMON

@@ -64,5 +64,5 @@ All tiles are the same size (224 px wide; height and font scale with the window 
 * **Icons and center picture:** emoji and simple drawings instead of the old bitmaps; the center rotates through several pictures and shows the hovered tile's icon (the old app showed a clipboard or a strawberry).
 * **`Sumarni izveštaj` submenu items** (`Količina otkupljenog voća`, `Vrednost otkupljenog voća`, `Isplaćeno do sada`) are not in the screenshots. TODO: confirm them against the old app.
 * **Tile labels** `Paletni list (Presipanje)` and `Otpremnica (Lista utovara)` have a space before the bracket (the old app: `Otpremnica(Lista utovara)`).
-* **Company name and address** are fixed text for now; TODO: take them from settings.
+* **Company name and address** come from `Podaci o firmi` (the old app had them built in).
 * **Version** is the new app's own (`0.1.0`), not the old `2.3.94.1`.

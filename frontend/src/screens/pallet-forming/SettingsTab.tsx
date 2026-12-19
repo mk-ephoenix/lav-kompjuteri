@@ -4,7 +4,9 @@ import { TextField } from '../../components/FormFields'
 import { ActionButton, ScreenGrid, StatusLine, type Status } from '../../components/ScreenChrome'
 import type { LoadedList } from '../../hooks/useLoadedList'
 import { errorMessage, SAVE_FAILED } from '../../hooks/useRecordList'
+import { setCompany } from '../../hooks/useCompany'
 import type { Setting } from '../../types/app'
+import { companyFromSettings } from '../../utils/company'
 import { fieldText, SETTING_FIELDS, valuesFromForm } from './settings'
 
 // Tab "Podešavanje": company settings in one centered column, saved with Snimi.
@@ -53,8 +55,11 @@ function SettingsForm({ settings, status, setStatus }: SettingsTabProps) {
     } catch (err) {
       setStatus({ kind: 'error', text: errorMessage(err, SAVE_FAILED) })
     } finally {
-      if (saved.length > 0)
+      if (saved.length > 0) {
         settings.update((items) => [...items.filter((s) => !saved.some((x) => x.key === s.key)), ...saved])
+        // Reports and documents print the company's Rešenje (hooks/useCompany).
+        setCompany(companyFromSettings(saved, false))
+      }
       setSaving(false)
     }
   }

@@ -59,7 +59,7 @@ function CompanyForm({ settings, status, setStatus }: CompanyFormProps) {
   const save = async (e: FormEvent) => {
     e.preventDefault()
     if (saving) return
-    const company = Object.fromEntries(COMPANY_FIELDS.map((f) => [f.id, draft[f.id].trim()])) as unknown as Company
+    const company: Company = { ...draft, ...Object.fromEntries(COMPANY_FIELDS.map((f) => [f.id, draft[f.id].trim()])) }
     if (company.name === '') {
       setStatus({ kind: 'error', text: 'Unesite naziv firme.' })
       return

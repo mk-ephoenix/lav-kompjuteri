@@ -26,7 +26,7 @@ export function DocumentCompanyBlock({ withDecision = false, withBankAccount = t
       <p>Telefon/fax: {company.phone}</p>
       <p>
         PIB:{company.taxId}
-        {withDecision && ', rešenje:'}
+        {withDecision && `, rešenje:${company.decisionNumber}`}
       </p>
       <p>Delatnost:{company.activityCode}</p>
       {withBankAccount && <p>Tekući račun:{company.bankAccount}</p>}

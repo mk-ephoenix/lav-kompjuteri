@@ -7,6 +7,8 @@ Nothing on the home screen is a dead end: every tile and menu item opens a scree
 - **C. Open questions:** decisions not taken yet, which block building or settling something.
 - **D. Checks to do in the app:** built, but nobody has tried it in the real window yet.
 
+The field-by-field audit behind several items (what each stored value feeds, and where the preview screens' data would come from) is in [data-audit.md](data-audit.md).
+
 ---
 
 # A. Missing
@@ -32,16 +34,11 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 | Reindeks baza | Reindex Database |
 
 ## A2. Data and screens that don't exist
-- **Settings screen (Podešavanje):** the only settings so far are on a tab in Formiranje paleta. These are planned but have nowhere to be edited:
-  - payment term (`Rok isplate`) and tax rates (`Poreska stopa`, `Poreska stopa firme`);
-  - the company's `Rešenje`;
-  - crate prices `Cena gajbe 1` / `2`;
-  - `Postoji više otkupnih mesta`;
-  - the contract place and court;
-  - `Mesto utovara`.
-- **One app for several clients** (from `circle back.txt`): the company's details now come from `Ostalo` → `Podaci o firmi`. Still the same for every client:
-  - the fixed wording of the contracts (e.g. crate prices `300` / `500 dinara` and the company's line of business in Ugovor o otkupu and Ugovor o pružanju usluga);
-  - the company's `Rešenje`, which is still on Formiranje paleta → `Podešavanje`.
+- **Settings screen (Podešavanje):** the settings are on a tab in Formiranje paleta, where the old app had them.
+  - Used now: `Rok isplate` (new receipt notes), `Rešenje` (company block), `Cena gajbe 1` / `2` (Ugovor o otkupu), the pallet number prefix.
+  - Saved but used by nothing yet: `Poreska stopa`, `Poreska stopa firme` (C1) and `Postoji više otkupnih mesta` (C5).
+  - Planned with no place to edit them: the court (`Nadležni sud`) and `Mesto utovara`.
+- **One app for several clients** (from `circle back.txt`): the company's details come from `Ostalo` → `Podaci o firmi`; its `Rešenje` and the crate prices are settings. Still the same for every client: the fixed wording of the contracts (e.g. the company's line of business in Ugovor o otkupu and Ugovor o pružanju usluga).
 - **Customers list** (`customers`), shared by Otpremnica and Računi.
 - **Tables for the preview screens:** about 20 new tables in total, including tax rates, invoices, dispatch notes, work orders, poured pallets, packaging documents and opening balances, and log entries.
 
@@ -49,7 +46,6 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Dobavljači (Suppliers):**
   - the ID-card serial number is not stored and prints empty.
 - **Voće (Fruit):** the VAT rate is fixed at 10 % until Porezi is built.
-- **Prijemni list (Receipt Note):** the payment term isn't taken from settings.
 
 ## A4. Printouts with no old screenshot
 - Sledljivost
@@ -101,9 +97,13 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 - **Rezervna kopija (Backup):** a new screen I designed (`Ostalo` → `Rezervna kopija`): manual backup to a file you choose and restore with a safety copy. There is no automatic or scheduled backup and no reminder; tell me if you want one. Every restore keeps its safety copy (`app-pre-restore-<date-time>.db` in `%AppData%\LavKompjuteri`); none are deleted automatically, so they can pile up.
 - **Podaci o firmi (Company):** a new screen I designed (no old screenshot): its fields, labels, hints and the menu place `Ostalo` → `Podaci o firmi`. A new installation starts with no company and the home screen asks for it; an existing database needs them entered once after this update.
 - **Dobavljači, number checks and `Uvoz dobavljača`:** `Matični broj` must be 13 or 8 digits, `PIB` 9, `BPG` 12 (when filled in), on save and on import. If the old app's data has other values (e.g. a foreign tax id), these checks will refuse them; tell me and they become warnings. The import skips suppliers whose code already exists instead of updating them.
+- **Ugovor o otkupu, crate prices:** `Cena gajbe 1` is printed as the raspberry crate and `Cena gajbe 2` as the sour cherry crate, because their defaults (300 / 500) match the old text. Confirm which crate each setting means.
 - **Izveštaji, `Kartica dobavljača`:** the old screenshot's supplier had no data, so the columns of its three lists (receipt notes, payments, packaging) are my suggestion, not the old layout.
 
 ## B3. Works, but could be better
+- **Automatic KEP entries go stale:** when a receipt note changes after its day was processed, the KEP entry keeps the old amount until it is saved again. Nothing marks it.
+- **Money as floating-point numbers:** amounts are stored as SQLite `REAL`, not whole cents (the `/add-binding` skill asks for cents). Both sides round the same way, so totals are correct today; moving to cents would be a migration of every amount column.
+- **`Status()` is bound but no screen calls it** (database path, SQLite version, schema version). It could be shown on O programu for support.
 - **Company details when the settings can't be read** (e.g. the database is unavailable): headers and printouts show them empty, without a warning.
 - **Choosing what to print works differently on each screen** (from `circle back.txt`). It should become one COMMON rule:
   - Računi-Otpremnice: radio buttons `Štampati` + one `Štampa` button;
@@ -116,6 +116,30 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
 ---
 
 # C. Open questions
+
+## C1. Decisions from the data audit, most important first
+Each one changes amounts or what is allowed, so none was decided without you. Details in [data-audit.md](data-audit.md).
+
+1. **VAT rate:** every amount uses 10 %; the old printouts show 8 %. Is it 8 % compensation for farmers and 10 % for companies? Ask the accountant. This changes receipt notes, the daily report, KEP and the supplier balances.
+2. **Farmer or company:** how a supplier counts as one. The options are: no `PIB` (Izveštaji's guess), has a `BPG`, or a new field on Dobavljači. Needed for 1, Izveštaji (`Poljoprivrednici` / `Firme`) and Prenos u knjigovodstvo.
+3. **`Poreska stopa` / `Poreska stopa firme` settings vs Porezi:** use the two settings (simple), or the Porezi table with a rate per fruit (what the Porezi spec suggests)?
+4. **Where the settings live:** keep them on Formiranje paleta (as the old app) or move them to `Podaci o firmi` / a separate `Podešavanje` screen.
+5. **`Postoji više otkupnih mesta` = 0:** should the screens then hide the `Otkupno mesto` choice and use the only one?
+6. **Due payments:** should the app show what is due (note date + `Rok isplate`, minus payouts), and should `Tip isplate` on the note become the default type of its payout? Should a payout be linked to the notes it pays?
+7. **`Sabirno mesto`:** should a supplier's collection point become the default `Otkupno mesto` of their new receipt notes? Today the screen keeps the last chosen point.
+8. **`Stara ambalaza` on Ambalaža:** what it means now that each receipt note item counts new and used crates separately. Drop it, or use it?
+9. **`Zamrznuta roba`:** should the pick lists follow it? For example, fresh fruit and crates only on Prijemni list; frozen goods and their packaging on Paletni list and Otpremnica.
+10. **KEP `Razduženje`:** should cash payouts (`Gotovina`) at a purchase point fill the credit side automatically?
+11. **The pallet chain:** should Paletni list (Presipanje) pick its source pallets from the formed / frozen pallets, and Otpremnica load pallet sheets? That makes Sledljivost from farmer to customer possible. Sledljivost of formed pallets could already be built from stored data.
+12. **Saved VAT on old notes:** keep each item's VAT rate as saved (recommended: printed documents stay the same), instead of re-reading it from the fruit when the item is edited.
+13. **Hand-typed `Neto`:** allow it as now, warn when it differs from `Bruto` − crates × weight, or record it?
+14. **Receipt note number vs purchase point:** check that the `/<n>` typed after the number matches the chosen purchase point, or fill it in automatically?
+15. **Pallet dates:** refuse receipt note items dated after the pallet, empty pallets going into a freezing, and a freezing dated before its pallets?
+16. **Payout receipt numbers (`Priznanica`):** should they be unique?
+17. **Changing a supplier's code:** allow it as now (contracts and cards reprint with the new code), or lock the code once the supplier has documents?
+18. **Date range:** refuse dates outside, say, 2000–2099 (a mistyped year is accepted today)?
+
+## C2. Questions from the screen descriptions
 These are the **(you)** items from the questions file, still marked TODO in the descriptions:
 - **Revizija:** what it checks. If it turns out to be an audit log of who changed what, it should be built early, before more screens are finished, because adding it to 20 finished screens is much harder (from `plan.txt`).
 - **Reindeks baza:** what the `TRS fajl` is, and what the two transaction buttons do.
@@ -130,7 +154,7 @@ These are the **(you)** items from the questions file, still marked TODO in the 
 - **Paletni list:** whether its boxes and bags count in the packaging balance.
 - **Ambalaža - pregled:** how a document is looked up on Izdavanje / Prijem.
 - **Porezi:** how a fruit links to a tax rate.
-- **O programu:** the final copyright line, e-mail and web address.
+- **O programu:** the final copyright line, e-mail and web address, and whether `Progam` (the old app's typo) stays.
 - **Home menu:** the `Sumarni izveštaj` items, which aren't in the old screenshots.
 
 ---
@@ -142,6 +166,7 @@ These are the **(you)** items from the questions file, still marked TODO in the 
 - **Podaci o firmi:** after `Snimi`, the header of an open screen, the home screen and a new printout show the new details.
 - **Excel export** (any grid, right-click → `Export table to Excel...`): the save dialog opens, the `.xlsx` opens in Excel without a warning, amounts are numbers you can sum, codes keep leading zeros.
 - **Dobavljači import:** `Uvoz dobavljača` with a list saved from the old app; check that `Matični broj` values with a leading zero survive and that `Sabirno mesto` matches.
+- **Settings in use:** change `Rok isplate`, `Rešenje` and `Cena gajbe 1` / `2` on Formiranje paleta → Podešavanje. A new receipt note gets the new term, a report's company block shows `rešenje:<value>`, and Ugovor o otkupu prints the new crate prices.
 - **Error log:** after a failed save, `%AppData%\LavKompjuteri\app.log` has the details.
 - **Supplier balance on the printed receipt note:** `Ukupno finansijsko/robno razduženje` must equal the supplier's payments on Isplate.
   - With the dev data, supplier `300084` (MARKOVIC PETAR) has a total of 515,900.50 on `Isplate dobavljaču`: Žiralno 460,000, Gotovina 50,000, Robno 3,500, Razlika u ceni 2,400.50.

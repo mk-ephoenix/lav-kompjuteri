@@ -25,7 +25,7 @@ Page 1:
 * `1.` `Z.A. FRUIT d.o.o., 14000 Valjevo, Branka Miljkovica 8/A koga zastupa Aleksandar Cupic kao direktor, sa jedne strane i`
 * `2. Preduzeće` **[ ]**, `Mesto` **[ ]**, `Adresa` **[ ]**, `PIB` **[ ]**, `koga zastupa` **[ ]** (labels left of the blanks).
 * `Član 1` – `Predmet ovog Ugovora je otkup sledećih kultura i to:` and a bordered table `Kultura` | `Orijentaciona količina`, 5 rows of blanks.
-* `Član 2` reception in Valjevo by the quality specification; `Član 3` the otkupljivač organizes transport; `Član 4` crates: missing ones are paid 300 dinara (raspberry) / 500 dinara (sour cherry) per crate; `Član 5` price = daily purchase price, final settlement within 30 days.
+* `Član 2` reception in Valjevo by the quality specification; `Član 3` the otkupljivač organizes transport; `Član 4` crates: missing ones are paid `Cena gajbe 1` dinara (raspberry) / `Cena gajbe 2` dinara (sour cherry) per crate, from the settings (Formiranje paleta → Podešavanje; `300` / `500` if never saved; whole prices without decimals, others as `300.50`); `Član 5` price = daily purchase price, final settlement within 30 days.
 
 Page 2:
 
@@ -38,7 +38,7 @@ Page 2:
 
 * The company is picked from Dobavljači with 🔍 and fills `Preduzeće` / `Mesto` / `Adresa` / `PIB`; `Kultura` is picked from Voće. Both stay editable.
 * Contract number: typed (contracts are not stored, so nothing is proposed).
-* The crate prices (300 / 500 dinara) are settings with those defaults; the court is the shared `Nadležni sud` setting (see the service contract).
+* The crate prices (300 / 500 dinara) are the settings `Cena gajbe 1` / `2` with those defaults; the court is the shared `Nadležni sud` setting (see the service contract).
 * Contracts are not stored; they are only printed.
 
 ## Overrides of COMMON
