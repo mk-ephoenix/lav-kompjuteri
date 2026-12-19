@@ -21,7 +21,7 @@ Compact panel (COMMON): row 1 `Naziv`; rows 2–3 `Cena` and `Šifra ambalaže` 
 
 * `Naziv` – text, max 60. Required.
 * `Cena` – price, right-aligned, max 12; `0.00` for a new fruit, two decimals without thousands separator when loaded. Same number input rules as `Tezina` on `Ambalaža`. Not negative.
-* `Šifra ambalaže` – the `ID` of the fruit's default packaging, right-aligned, digits only, max 9; `0` (or empty) means none. 🔍 opens the lookup `Ambalaža` (`ID` 60 px, `Naziv` 220 px, `Tezina` 90 px; export `ambalaza`). After the field: the packaging's name (COMMON, "Lookup"; unknown: `Nema ambalaže sa tom šifrom.`); for letters: `Unesite ceo broj.` If packaging can't be loaded, its error and `Pokušaj ponovo` are shown there and 🔍 is disabled.
+* `Šifra ambalaže` – the `ID` of the fruit's default packaging, right-aligned, digits only, max 9; `0` (or empty) means none. 🔍 opens the lookup `Ambalaža` (`ID` 60 px, `Naziv` 220 px, `Tezina` 90 px; export `ambalaza`). After the field: the packaging's name (COMMON, "Lookup"; unknown: `Nema ambalaže sa tom šifrom.`); for letters: `Unesite ceo broj.` If packaging can't be loaded, its error and `Pokušaj ponovo` are shown there (COMMON, "Values from another list").
 * `Zamrznuta roba` – checkbox: the fruit is frozen goods (old label `Proizvod`).
 * Below 900 px: label + input per row, the checkbox on its own row.
 

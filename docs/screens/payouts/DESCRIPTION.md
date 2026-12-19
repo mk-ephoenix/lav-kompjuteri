@@ -67,16 +67,12 @@ The daily and supplier tables reload after any save, delete or import.
 
 Records many payouts at once from a table, e.g. a bank's list or a spreadsheet. It replaces the old `Button`, which only tried to open a fixed `Dobavljaci.XLS` path on one user's desktop and failed everywhere else.
 
-* **Dialog** `Uvoz isplata` over the screen (shared `components/ImportDialog`, reusable for other imports):
-  * `Otvori fajl…` (Windows open dialog `Izaberite tabelu`, filter `Tabele (*.xlsx, *.csv, *.txt)`; shows the file name) or a text area `Nalepite tabelu ovde (Ctrl+V)`.
-  * Hint: `Excel (.xlsx), .csv i .txt; stari .xls sačuvajte kao .xlsx ili nalepite.`
-  * Errors: `Format fajla nije podržan. Sačuvajte ga kao .xlsx ili .csv, ili nalepite tabelu.` / `Fajl nije moguće pročitati.` / `Tabela nema redova.`
-* **Sources:** pasted tab-separated text (Excel, LibreOffice, Word, web pages); `.csv` / `.txt` (separator `;`, tab or `,`, whichever is most common in the first line; UTF-8 or Windows-1250); `.xlsx` (first sheet, values as Excel shows them). Old `.xls` / `.ods` are refused.
-* **Columns:** the first row is the header. Each column gets a dropdown, matched by name ignoring capitals, diacritics, spaces and punctuation: `Šifra` (šifra, šifra dobavljača), `Iznos` (iznos, isplaćeni iznos), `Datum`, `Tip`, `Priznanica` (priznanica, broj priznanice, br.prizn., priz.), `Tekući račun` (tekući račun, tekuci, tekuci r.), `Napomena`, or `Preskoči`. Choosing a field for one column frees it from any other. `Šifra` and `Iznos` are required: `Izaberite kolonu za: Šifra, Iznos.`
-* **Preview:** a grid with `Red` (row number in the file, header = 1), the matched fields and `Greška` (in red): `Nema šifre dobavljača.`, `Dobavljač sa šifrom X ne postoji.`, `Iznos mora biti broj veći od nule.`, `Neispravan datum: …`, `Nepoznat tip isplate: …`, `Isplata već postoji.` (a saved payout has the same supplier, date, amount and receipt number, e.g. the same file imported twice; the row is skipped), `Isto kao red <n>.` (an earlier row of the same file has the same supplier, date, amount and receipt number; the later one is skipped). Status `Ispravnih redova: N, sa greškom: M.`
-  * Amounts: `1,200.50`, `1.200,50`, `1200`; dots in groups of three without a comma are thousands (`150.000` = 150000). Codes formatted by Excel (`2,855`) are read as `2855`. Dates: `18.12.2026`, `18.12.2026.`, `2026-12-18`, `d/m/yyyy` (day first), Excel serial numbers. Types: the Serbian labels or `transfer` / `goods` / `cash` / `price_difference`.
-  * Empty `Datum` / `Tip` take the form's `Datum isplate` (today if empty) and `Tip isplate`; empty `Tekući račun` takes the supplier's account. Text is imported whole.
-* **`Uvezi`** saves all valid rows in one transaction (all or nothing); rows with errors are skipped. Then e.g. `Uvezena 1 isplata.`, `Uvezene 42 isplate, 3 reda preskočena.`, `Uvezeno 5 isplata, 1 red preskočen.` (Serbian plural forms; the skipped part is left out when 0). A save error names the file row: `Red n: …`. `Otkaži` closes.
+Dialog `Uvoz isplata` (COMMON, "Import"); what is specific to payouts:
+
+* **Columns:** `Šifra` (šifra, šifra dobavljača), `Iznos` (iznos, isplaćeni iznos), `Datum`, `Tip`, `Priznanica` (priznanica, broj priznanice, br.prizn., priz.), `Tekući račun` (tekući račun, tekuci, tekuci r.), `Napomena`. `Šifra` and `Iznos` are required.
+* **Row errors:** `Nema šifre dobavljača.`, `Dobavljač sa šifrom X ne postoji.`, `Iznos mora biti broj veći od nule.`, `Neispravan datum: …`, `Nepoznat tip isplate: …`, `Isplata već postoji.` (a saved payout has the same supplier, date, amount and receipt number, e.g. the same file imported twice; the row is skipped), `Isto kao red <n>.` (same supplier, date, amount and receipt number as an earlier row).
+* **Values:** amounts `1,200.50`, `1.200,50`, `1200`; dots in groups of three without a comma are thousands (`150.000` = 150000). Dates: `18.12.2026`, `18.12.2026.`, `2026-12-18`, `d/m/yyyy` (day first), Excel serial numbers. Types: the Serbian labels or `transfer` / `goods` / `cash` / `price_difference`.
+* Empty `Datum` / `Tip` take the form's `Datum isplate` (today if empty) and `Tip isplate`; empty `Tekući račun` takes the supplier's account.
 
 ## Generated Documents & Printouts
 

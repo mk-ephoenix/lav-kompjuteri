@@ -17,7 +17,7 @@ At the left of the screen, as wide as its fields.
 
 * Top row: `Sifra dob` (short, digits, max 10) and `Ime` (wide, max 60).
 * Left column: `Adresa` (max 60), `Mesto` (max 40), `Telefon` (short, max 30).
-* Right column, two fields per row: `Maticni broj` (max 13) and `PIB` (max 9); `Resenje` (max 20) and `BPG` (max 12); `Tekuci racun` (wide, max 25); `Sabirno mesto` (wide): a dropdown of the purchase points (`Otkupno mesto` screen) as `<Sifra> – <Naziv>`, with an empty first choice (none, stored as `0`). It shows `Učitavanje…` while they load; if they can't be loaded the field keeps the stored value and shows `Otkupna mesta nisu učitana.` under it in red with a `Pokušaj ponovo` button (until then `Snimi` leaves the `Sabirno mesto` check to the database).
+* Right column, two fields per row: `Maticni broj` (max 13) and `PIB` (max 9); `Resenje` (max 20) and `BPG` (max 12); `Tekuci racun` (wide, max 25); `Sabirno mesto` (wide): a dropdown of the purchase points (`Otkupno mesto` screen) as `<Sifra> – <Naziv>`, with an empty first choice (none, stored as `0`). It shows `Učitavanje…` while they load; if they can't be loaded the field keeps the stored value and shows `Otkupna mesta nisu učitana.` under it in red with a `Pokušaj ponovo` button (COMMON, "Values from another list"; until then `Snimi` leaves the `Sabirno mesto` check to the database).
 
 ## Action Buttons
 
@@ -62,12 +62,12 @@ At the left of the screen, as wide as its fields.
 
 ## Import (`Uvoz dobavljača`)
 
-Adds many suppliers at once from a table (e.g. the old app's list saved from Excel). Same dialog as `Uvoz isplata` on Isplate (shared `components/ImportDialog`: file or paste, column dropdowns, preview with `Red` / `Greška`, `Ispravnih redova: N, sa greškom: M.`, `Štampaj`, `Uvezi` / `Otkaži`).
+Adds many suppliers at once from a table (e.g. the old app's list saved from Excel), with the dialog `Uvoz dobavljača` (COMMON, "Import"); what is specific to suppliers:
 
-* **Columns:** `Šifra` (šifra dobavljača, šifra dob.), `Ime` (ime i prezime, naziv, dobavljač), `Adresa`, `Mesto` (grad), `Telefon` (tel.), `Matični broj` (jmbg, mb), `PIB`, `Rešenje` (broj rešenja), `BPG` (broj gazdinstva), `Tekući račun` (tekuci, račun, žiro račun), `Sabirno mesto` (otkupno mesto), or `Preskoči`. `Šifra` and `Ime` are required columns.
-* **Values:** codes formatted by Excel (`2,855`) are read as `2855`. Spaces and dashes in `Matični broj`, `PIB` and `BPG` are dropped; a 12-digit `Matični broj` gets back the leading `0` Excel drops from a JMBG (7 digits → 8 for a company number). `Sabirno mesto` is a purchase point's `Sifra` or its name (ignoring capitals and diacritics); empty or `0` = none.
-* **Row errors**, in this order: `Nema šifre dobavljača.`, the form's messages (`Šifra sme da sadrži samo cifre.`, `Unesite ime dobavljača.`, `Matični broj …`, `PIB …`, `BPG …`), `Dobavljač sa šifrom X već postoji.` (already saved: skipped, never overwritten), `Nepoznato sabirno mesto: …`, `Isto kao red <n>.` (same code earlier in the file).
-* **`Uvezi`** saves all valid rows in one transaction (all or nothing), in file order, so the last row becomes the newest. Then e.g. `Uvezen 1 dobavljač.`, `Uvezena 3 dobavljača, 1 red preskočen.`, `Uvezeno 25 dobavljača.` A save error names the file row: `Red n: …`.
+* **Columns:** `Šifra` (šifra dobavljača, šifra dob.), `Ime` (ime i prezime, naziv, dobavljač), `Adresa`, `Mesto` (grad), `Telefon` (tel.), `Matični broj` (jmbg, mb), `PIB`, `Rešenje` (broj rešenja), `BPG` (broj gazdinstva), `Tekući račun` (tekuci, račun, žiro račun), `Sabirno mesto` (otkupno mesto). `Šifra` and `Ime` are required.
+* **Values:** spaces and dashes in `Matični broj`, `PIB` and `BPG` are dropped; a 12-digit `Matični broj` gets back the leading `0` Excel drops from a JMBG (7 digits → 8 for a company number). `Sabirno mesto` is a purchase point's `Sifra` or its name (ignoring capitals and diacritics); empty or `0` = none.
+* **Row errors**, in this order: `Nema šifre dobavljača.`, the form's messages (`Šifra sme da sadrži samo cifre.`, `Unesite ime dobavljača.`, `Matični broj …`, `PIB …`, `BPG …`), `Dobavljač sa šifrom X već postoji.` (already saved), `Nepoznato sabirno mesto: …`, `Isto kao red <n>.` (same code as an earlier row).
+* **`Uvezi`** saves in file order, so the last row becomes the newest. Messages e.g. `Uvezen 1 dobavljač.`, `Uvezena 3 dobavljača, 1 red preskočen.`, `Uvezeno 25 dobavljača.`
 
 ## Generated Documents & Printouts
 
@@ -107,9 +107,8 @@ Adds many suppliers at once from a table (e.g. the old app's list saved from Exc
 * Stored fields (table `suppliers`): code, name, address, city, phone, registration number, decision number, bank account, tax id (PIB), farm id (BPG), collection point. An internal id (not shown) gives the newest-first order.
 * `Šifra` is required, digits only, unique, and kept as text so leading zeroes survive.
 * `Ime` is required. All other fields are optional; `Matični broj` (13 or 8 digits), `PIB` (9) and `BPG` (12) are checked when filled in, the rest is free text limited only by the form's lengths.
-* Sample data: 26 invented suppliers.
 * `Sabirno mesto` stores a purchase point's `Sifra` (0 = none). A purchase point that is a supplier's collection point can't be deleted (`Otkupno mesto je sabirno mesto dobavljača i ne može se obrisati.`, on the Otkupno mesto screen).
-* Sample data: several suppliers have a collection point, most have none.
+* Sample data: 26 invented suppliers; several have a collection point, most have none.
 * A supplier with receipt notes or payouts can't be deleted: `Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`
 
 ## Overrides of COMMON
