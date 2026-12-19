@@ -34,7 +34,7 @@ import {
   supplierKey,
 } from './payouts/columns'
 import { EntryTab } from './payouts/EntryTab'
-import { PAYMENT_IMPORT_FIELDS, paymentFromCells } from './payouts/importFields'
+import { duplicateKey, PAYMENT_IMPORT_FIELDS, paymentFromCells } from './payouts/importFields'
 import { DailyPayoutsReport, SupplierList, SupplierPayoutsReport, YearPayoutsReport } from './payouts/reports'
 import { usePayoutForm } from './payouts/usePayoutForm'
 import { useSuppliers } from './payouts/useSuppliers'
@@ -450,6 +450,7 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
           icon="📥"
           fields={PAYMENT_IMPORT_FIELDS}
           convert={paymentFromCells(suppliers.items, importDefaults, form.items)}
+          duplicateKey={duplicateKey}
           onImport={runImport}
           onClose={closeImport}
           onPrint={print}

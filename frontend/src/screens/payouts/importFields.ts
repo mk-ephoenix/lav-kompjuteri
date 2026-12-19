@@ -24,7 +24,8 @@ export const PAYMENT_IMPORT_FIELDS: readonly ImportField[] = [
   { id: 'note', label: 'Napomena', aliases: [], width: 160 },
 ]
 
-const duplicateKey = (p: Pick<Payment, 'supplierCode' | 'date' | 'amount' | 'receiptNumber'>) =>
+/** Same supplier, date, amount and receipt number: the same payout (saved, or twice in one file). */
+export const duplicateKey = (p: Pick<Payment, 'supplierCode' | 'date' | 'amount' | 'receiptNumber'>) =>
   `${p.supplierCode}|${p.date}|${Math.round(p.amount * 100)}|${p.receiptNumber.trim()}`
 
 interface ImportDefaults {

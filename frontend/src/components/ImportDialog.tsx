@@ -38,6 +38,11 @@ interface ImportDialogProps<R> {
   /** Checks one row; `cells` has the text of each imported field ('' if the cell is empty, absent if no column). */
   convert: (cells: Readonly<Record<string, string>>) => ImportCheck<R>
   /**
+   * What makes two records the same. A valid row whose key repeats an earlier
+   * valid row of the same table is skipped with `Isto kao red <n>.`
+   */
+  duplicateKey?: (record: R) => string
+  /**
    * Saves the valid records (`skipped` rows had problems). Rejecting shows the
    * error in the dialog; a "Red n: …" message (n counting `records` from 1) is
    * turned into the row number of the table.
@@ -75,7 +80,7 @@ function matchHeaders(headers: string[], fields: readonly ImportField[]): string
 
 const previewKey = (r: PreviewRow<unknown>) => String(r.line)
 
-export function ImportDialog<R>({ title, icon, fields, convert, onImport, onClose, onPrint }: ImportDialogProps<R>) {
+export function ImportDialog<R>({ title, icon, fields, convert, duplicateKey, onImport, onClose, onPrint }: ImportDialogProps<R>) {
   const [table, setTable] = useState<{ source: string; rows: string[][] } | null>(null)
   const [mapping, setMapping] = useState<string[]>([])
   const [text, setText] = useState('')
@@ -153,6 +158,7 @@ export function ImportDialog<R>({ title, icon, fields, convert, onImport, onClos
 
   const preview: PreviewRow<R>[] = []
   if (table && missing.length === 0) {
+    const seen = new Map<string, number>()
     table.rows.forEach((row, index) => {
       if (index === 0 || row.every((cell) => cell.trim() === '')) return
       const cells: Record<string, string> = {}
@@ -160,12 +166,19 @@ export function ImportDialog<R>({ title, icon, fields, convert, onImport, onClos
         if (fieldId !== SKIP) cells[fieldId] = (row[column] ?? '').trim()
       })
       const check = convert(cells)
-      preview.push({
-        line: index + 1,
-        cells,
-        record: 'record' in check ? check.record : null,
-        error: 'error' in check ? check.error : '',
-      })
+      const line = index + 1
+      let record = 'record' in check ? check.record : null
+      let error = 'error' in check ? check.error : ''
+      if (record !== null && duplicateKey) {
+        const key = duplicateKey(record)
+        const first = seen.get(key)
+        if (first === undefined) seen.set(key, line)
+        else {
+          record = null
+          error = `Isto kao red ${first}.`
+        }
+      }
+      preview.push({ line, cells, record, error })
     })
   }
   const valid = preview.filter((r) => r.record !== null)

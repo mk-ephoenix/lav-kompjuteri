@@ -116,7 +116,6 @@ They show the layout with sample data. Nothing is saved, loaded from the databas
   - Prijemni list: three separate buttons (`Štampaj spisak`, `Štampaj prijemni list`, `Štampaj IP`);
   - Izveštaji: pick the report first, then `Štampaj`.
 - **Exports to Excel / Word** (right-click menu on every grid) are HTML files saved as `.xls` / `.doc`, so Excel warns that the format doesn't match before opening them. `excelize` is now a dependency (for imports), so exports could become real `.xlsx` files.
-- **Isplate import:** a row that appears twice in the same file is imported twice. Only rows matching payments already saved are skipped.
 - **Print preview in its own window:** printing happens inside the one app window, so the preview's X looks like it closes only the preview (the close question warns about this). You asked whether a second window for printing would be possible later.
 
 ---
