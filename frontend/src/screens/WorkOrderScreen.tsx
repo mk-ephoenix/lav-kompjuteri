@@ -1,17 +1,20 @@
-import { useState } from 'react'
-import { PREVIEW_MESSAGE, PreviewNotice } from '../components/PreviewNotice'
+import { useState, type ReactNode } from 'react'
+import { PreviewNotice } from '../components/PreviewNotice'
 import { ScreenFooter, ScreenHeader, ToolbarButton, type Status } from '../components/ScreenChrome'
 import { ScreenTabs, type ScreenTab } from '../components/ScreenTabs'
 import { BackArrowIcon } from '../components/TileIcons'
+import { usePrintJob } from '../hooks/usePrintJob'
 import { toOrderDraft } from './work-order/drafts'
 import { EntryTab } from './work-order/EntryTab'
 import { ListTab } from './work-order/ListTab'
 import { SAMPLE_WORK_ORDERS, type WorkOrder } from './work-order/sampleData'
+import { WorkOrderPrintout } from './work-order/WorkOrderPrintout'
 import './WorkOrderScreen.css'
 
 // Spec: docs/screens/work-order/DESCRIPTION.md and the screenshots next to it.
 // UI PREVIEW (COMMON.md, "UI Previews"): sample rows, no bindings. Kreiraj
-// radni nalog, Snimi, Briši and Štampaj show PREVIEW_MESSAGE; tabs, selecting
+// radni nalog, Snimi and Briši show PREVIEW_MESSAGE; Štampaj prints the open
+// order (Unos) or the selected one (Listanje) with its sample items; tabs, selecting
 // rows and typing work. Unos starts with the newest sample order open, so its
 // item grids show rows.
 
@@ -34,7 +37,21 @@ export function WorkOrderScreen({ onBack }: WorkOrderScreenProps) {
   const [selected, setSelected] = useState<WorkOrder | null>(null)
   const [entryStatus, setEntryStatus] = useState<Status | null>(null)
   const [listStatus, setListStatus] = useState<Status | null>(null)
-  const notYet = () => (tab === 'entry' ? setEntryStatus : setListStatus)({ kind: 'info', text: PREVIEW_MESSAGE })
+  const [printJob, print] = usePrintJob<ReactNode>()
+
+  const printOrder = () => {
+    if (tab === 'entry') {
+      setEntryStatus(null)
+      print(<WorkOrderPrintout order={draft} packaging={open?.packaging ?? []} labor={open?.labor ?? []} outputs={open?.outputs ?? []} />)
+      return
+    }
+    if (!selected) {
+      setListStatus({ kind: 'error', text: 'Izaberite radni nalog u tabeli.' })
+      return
+    }
+    setListStatus(null)
+    print(<WorkOrderPrintout order={toOrderDraft(selected)} packaging={selected.packaging} labor={selected.labor} outputs={selected.outputs} />)
+  }
 
   const openInEntry = (o: WorkOrder) => {
     setOpen(o)
@@ -47,7 +64,7 @@ export function WorkOrderScreen({ onBack }: WorkOrderScreenProps) {
     <div className="screen work-order">
       <ScreenHeader icon="📋" title="Radni nalog">
         <nav className="screen__toolbar" aria-label="Akcije">
-          <ToolbarButton icon="🖨️" label="Štampaj" onClick={notYet} />
+          <ToolbarButton icon="🖨️" label="Štampaj" onClick={printOrder} />
           <ToolbarButton icon={<BackArrowIcon />} label="Nazad" onClick={onBack} />
         </nav>
       </ScreenHeader>
@@ -83,6 +100,7 @@ export function WorkOrderScreen({ onBack }: WorkOrderScreenProps) {
       </main>
 
       <ScreenFooter />
+      <section className="screen__print">{printJob}</section>
     </div>
   )
 }

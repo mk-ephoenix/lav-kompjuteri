@@ -46,7 +46,10 @@ Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of th
 
 ## Generated Documents & Printouts
 
-* `Štampaj` prints the work order (on `Unos radnog naloga` the open one, on `Listanje radnih naloga` the selected one). TODO: the layout (no screenshot of the old printout): probably the order's data and its three item lists with totals.
+* `Štampaj` prints the work order (on `Unos radnog naloga` the open one, on `Listanje radnih naloga` the selected one; none selected: `Izaberite radni nalog u tabeli.`), A4 portrait, as the old printout (`work-order/WorkOrderPrintout.tsx`):
+  * The documents' company block (`DocumentCompanyBlock` with `, rešenje:`, `components/DocumentHeader.tsx`), then right, small: `Datum početka: <datum>`, `Datum završetka: <datum>`.
+  * `Radni nalog broj: <broj>` (large bold), then `Tip radnog naloga: <tip>` and `Opis: <opis>`.
+  * Three bordered sections, each a bold heading and a table with a grey header row: `Ambalaža:` (`Naziv ambalaže`, `Količina`), `Rad:` (`Broj radnika`, `Cena sata`, `Broj sati`, `Ukupan broj sati`, all `1,200.00`), `Učinci:` (`Naziv artikla`, `Količina` `1,200.00`). No totals rows.
 
 ## Data & Rules
 
@@ -64,4 +67,5 @@ Each item tab has a panel, `Novi` / `Snimi` / `Briši` under it and a grid of th
 
 * The item grids have red headers (detail grids).
 * Double-click on an order in `Listanje radnih naloga` opening it in `Unos radnog naloga` is new.
+* The old printout showed a wrong `Cena sata` (`2.00` for 100); here it prints the stored value. Its headers `Kolicina` / `Datum pocetka` are written `Količina` / `Datum početka`.
 * The old list showed dates without leading zeros (`12.6.2021`); here `12.06.2021` like every grid.

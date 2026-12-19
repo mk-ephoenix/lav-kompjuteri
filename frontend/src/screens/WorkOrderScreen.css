@@ -202,3 +202,61 @@
     margin: 6px 0 0;
   }
 }
+
+/* The printed work order (work-order/WorkOrderPrintout.tsx). */
+.work-order-print__dates {
+  margin-top: 14px;
+  text-align: left;
+  width: max-content;
+  margin-right: 5%;
+}
+
+.work-order-print__title {
+  margin: 28px 0 12px;
+  font-size: 20px;
+
+  & span {
+    margin-left: 24px;
+  }
+}
+
+.work-order-print__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 14px;
+  margin: 0 0 14px 4px;
+}
+
+.work-order-print__facts dd {
+  margin: 0;
+}
+
+.work-order-print__section {
+  margin-bottom: 8px;
+  border: 1px solid #000;
+  break-inside: avoid;
+
+  & h3 {
+    margin: 0;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+
+  & .document-table {
+    margin-bottom: -1px;
+  }
+
+  & .document-table th:first-child,
+  & .document-table td:first-child {
+    border-left: 0;
+  }
+
+  & .document-table th:last-child,
+  & .document-table td:last-child {
+    border-right: 0;
+  }
+
+  & thead th {
+    font-weight: 400;
+  }
+}
