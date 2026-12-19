@@ -15,6 +15,10 @@ export const COMPANY = {
   /** PIB and bank account, as in the old receipt and report headers. */
   taxId: '100076813',
   bankAccount: '250-1330000985770-72',
+  /** Telefon/fax on documents (dispatch notes, invoices, work orders). */
+  phone: '+381 15 274-607',
+  /** Activity code and name on documents ("Delatnost:"). */
+  activityCode: '1039 Ostala prerada i konzervisanje voća i povrća',
   /** Line under the company name on reports. */
   activity: 'Preduzece za otkup, preradu, proizvodnju,',
   director: 'Aleksandar Cupic',

@@ -3,6 +3,7 @@ import { CompanyBlock } from '../../components/CompanyReport'
 import type { Pallet, PalletItem } from '../../types/pallet'
 import { formatPrintDate, formatPrintTimestamp, formatShortDate, parseIsoDate } from '../../utils/formatDate'
 import { formatDecimal } from '../../utils/formatNumber'
+import { palletBarcodeText } from '../../utils/palletBarcode'
 
 // "Štampaj paletni list" (docs/screens/pallet-forming, "Generated Documents &
 // Printouts"): one pallet sheet on A4 portrait, as the old printout. A
@@ -11,23 +12,8 @@ import { formatDecimal } from '../../utils/formatNumber'
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
 
-/** Text Code 128 can encode: diacritics dropped ("Š" -> "S", "Č"/"Ć" -> "C", "Đ" -> "DJ"). */
-const withoutDiacritics = (text: string) =>
-  text
-    .replace(/Đ/g, 'DJ')
-    .replace(/đ/g, 'dj')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-
-/**
- * The sheet number (without diacritics) padded with "0" to 4 characters + its
- * date as ddmmyyyy: "SJ4" -> "0SJ418122026". Encoded and printed under the bars.
- */
-function palletBarcode(p: Pallet): string {
-  const date = parseIsoDate(p.date)
-  const day = date ? `${pad2(date.getDate())}${pad2(date.getMonth() + 1)}${date.getFullYear()}` : ''
-  return `${withoutDiacritics(p.number).padStart(4, '0')}${day}`
-}
+/** The sheet number padded to 4 characters + its date as ddmmyyyy: "SJ4" -> "0SJ418122026". */
+const palletBarcode = (p: Pallet) => palletBarcodeText(p.number, parseIsoDate(p.date))
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
