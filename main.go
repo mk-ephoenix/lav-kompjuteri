@@ -6,7 +6,9 @@ package main
 import (
 	"context"
 	"embed"
+	"encoding/json"
 	"log"
+	"os"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -22,8 +24,31 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// wails.json holds the product version shown in the footers and O programu.
+//
+//go:embed wails.json
+var wailsConfig []byte
+
+// productVersion reads info.productVersion from wails.json.
+func productVersion() string {
+	var cfg struct {
+		Info struct {
+			ProductVersion string `json:"productVersion"`
+		} `json:"info"`
+	}
+	if err := json.Unmarshal(wailsConfig, &cfg); err != nil {
+		log.Printf("reading wails.json: %v", err)
+	}
+	return cfg.Info.ProductVersion
+}
+
 func main() {
+	// Errors also go to app.log next to the database, for support.
+	closeLog := backend.StartLog()
+	defer closeLog()
+
 	app := backend.NewApp()
+	backend.SetVersion(app, productVersion())
 
 	err := wails.Run(&options.App{
 		Title:     "Lav Kompjuteri",
@@ -52,6 +77,8 @@ func main() {
 		Bind:          []any{app},
 	})
 	if err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		closeLog()
+		os.Exit(1)
 	}
 }

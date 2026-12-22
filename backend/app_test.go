@@ -11,14 +11,22 @@ import (
 
 func newTestApp(t *testing.T, openErr error) *App {
 	t.Helper()
+	return newTestAppAt(t, filepath.Join(t.TempDir(), database.FileName), openErr)
+}
+
+// newTestAppAt starts an App on the database file path; openErr != nil makes
+// opening fail as if the file were unusable.
+func newTestAppAt(t *testing.T, path string, openErr error) *App {
+	t.Helper()
 	a := NewApp()
 	a.seed = nil // tests start with an empty database, also under -tags dev
 	a.openDB = func(ctx context.Context) (*database.DB, error) {
 		if openErr != nil {
 			return nil, openErr
 		}
-		return database.OpenPath(ctx, filepath.Join(t.TempDir(), database.FileName))
+		return database.OpenPath(ctx, path)
 	}
+	a.dbFilePath = func() (string, error) { return path, nil }
 	Startup(a, context.Background())
 	t.Cleanup(func() { Shutdown(a, context.Background()) })
 	return a
@@ -71,5 +79,16 @@ func TestMethodsFailWhenDatabaseUnavailable(t *testing.T) {
 	a := newTestApp(t, errors.New("boom"))
 	if _, err := a.ListSettings(); err == nil {
 		t.Error("ListSettings: want error when database failed to open")
+	}
+}
+
+func TestVersion(t *testing.T) {
+	a := NewApp()
+	if got := a.Version(); got != "dev" {
+		t.Fatalf("Version() without SetVersion = %q, want dev", got)
+	}
+	SetVersion(a, "1.2.3")
+	if got := a.Version(); got != "1.2.3" {
+		t.Fatalf("Version() = %q, want 1.2.3", got)
 	}
 }

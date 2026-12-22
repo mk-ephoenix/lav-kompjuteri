@@ -48,6 +48,18 @@ func TestPurchasePointErrorMessages(t *testing.T) {
 		})
 	}
 
+	used, err := a.CreatePurchasePoint(database.PurchasePoint{Name: "Subotica"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.CreateSupplier(database.Supplier{Code: "1", Name: "A", CollectionPoint: int(used.ID)}); err != nil {
+		t.Fatal(err)
+	}
+	want := "Otkupno mesto je sabirno mesto dobavljača i ne može se obrisati."
+	if err := a.DeletePurchasePoint(used.ID); err == nil || err.Error() != want {
+		t.Errorf("DeletePurchasePoint of a collection point: err = %v, want %q", err, want)
+	}
+
 	broken := newTestApp(t, context.DeadlineExceeded)
 	if _, err := broken.CreatePurchasePoint(database.PurchasePoint{Name: "A"}); err == nil || err.Error() != saveFailed {
 		t.Errorf("CreatePurchasePoint without database: err = %v, want %q", err, saveFailed)

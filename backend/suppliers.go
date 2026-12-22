@@ -28,6 +28,14 @@ func supplierError(err error, s database.Supplier, code, failed string) error {
 		return errors.New("Šifra sme da sadrži samo cifre.")
 	case errors.Is(err, database.ErrNameEmpty):
 		return errors.New("Unesite ime dobavljača.")
+	case errors.Is(err, database.ErrRegistrationNumber):
+		return errors.New("Matični broj mora imati 13 cifara (JMBG) ili 8 cifara (matični broj firme).")
+	case errors.Is(err, database.ErrTaxID):
+		return errors.New("PIB mora imati 9 cifara.")
+	case errors.Is(err, database.ErrFarmID):
+		return errors.New("BPG mora imati 12 cifara.")
+	case errors.Is(err, database.ErrUnknownCollectionPoint):
+		return fmt.Errorf("Otkupno mesto sa šifrom %d ne postoji.", s.CollectionPoint)
 	}
 	log.Printf("suppliers: %v", err)
 	return errors.New(failed)
@@ -78,4 +86,27 @@ func (a *App) DeleteSupplier(code string) error {
 		return supplierError(err, database.Supplier{}, code, deleteFailed)
 	}
 	return supplierError(db.DeleteSupplier(ctx, code), database.Supplier{}, code, deleteFailed)
+}
+
+// ImportSuppliers saves rows ("Uvoz dobavljača") in one transaction, in
+// order (the last row becomes the newest), and returns how many were saved.
+// Every row is checked like CreateSupplier, including codes taken by earlier
+// rows. All or nothing: if a row is invalid the promise rejects with
+// "Red <n>: <message>" (n counts rows from 1) and nothing is saved.
+func (a *App) ImportSuppliers(rows []database.Supplier) (int, error) {
+	db, ctx, err := a.database()
+	if err != nil {
+		return 0, supplierError(err, database.Supplier{}, "", saveFailed)
+	}
+	n, err := db.ImportSuppliers(ctx, rows)
+	var ie *database.SupplierImportError
+	if errors.As(err, &ie) && ie.Row >= 1 && ie.Row <= len(rows) {
+		if !errors.Is(ie.Err, database.ErrInvalidSupplier) && !errors.Is(ie.Err, database.ErrDuplicateCode) {
+			// Not a validation error (e.g. the disk): no row to blame.
+			return 0, supplierError(ie.Err, database.Supplier{}, "", saveFailed)
+		}
+		row := rows[ie.Row-1]
+		return 0, fmt.Errorf("Red %d: %w", ie.Row, supplierError(ie.Err, row, row.Code, saveFailed))
+	}
+	return n, supplierError(err, database.Supplier{}, "", saveFailed)
 }

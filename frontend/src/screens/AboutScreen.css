@@ -1,0 +1,64 @@
+/* O programu: one centered panel like the old dialog. Header and footer are
+   in components/ScreenChrome.css. */
+
+.about__main {
+  overflow: auto;
+
+  & > * {
+    flex: none;
+  }
+}
+
+.about__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 480px);
+  margin: 30px auto 0;
+  padding: 18px 20px 20px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+  font: 13px/1.6 Tahoma, Verdana, sans-serif;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.about__info {
+  align-self: stretch;
+  padding: 10px 20px 10px 130px;
+  border: 1px solid #c9b98a;
+  background: #fffbe8;
+
+  & .about__contact {
+    margin-top: 8px;
+    color: #c06000;
+  }
+}
+
+.about__notes {
+  align-self: stretch;
+}
+
+.about__ok {
+  min-width: 90px;
+  padding: 3px 20px;
+  border: 1px solid #6a6a6a;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff, #f0c8a8);
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+@media (max-width: 600px) {
+  .about__info {
+    padding-left: 20px;
+  }
+}

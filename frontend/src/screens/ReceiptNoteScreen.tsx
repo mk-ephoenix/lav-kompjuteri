@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { listSettings } from '../api/app'
 import { listFruits } from '../api/fruits'
 import { listPackaging } from '../api/packaging'
 import { listPurchasePoints } from '../api/purchasePoints'
@@ -38,6 +39,7 @@ import { ScreenTabs, type ScreenTab } from '../components/ScreenTabs'
 import { BackArrowIcon } from '../components/TileIcons'
 import { usePrintJob } from '../hooks/usePrintJob'
 import { errorMessage, useRecordList } from '../hooks/useRecordList'
+import type { Setting } from '../types/app'
 import type { Packaging } from '../types/packaging'
 import type { PurchasePoint } from '../types/purchasePoint'
 import type { Fruit } from '../types/fruit'
@@ -45,6 +47,7 @@ import type { ReceiptNote, ReceiptNoteItem } from '../types/receiptNote'
 import type { Supplier } from '../types/supplier'
 import { formatGridDate, formatPrintDate, toIsoDate } from '../utils/formatDate'
 import { formatDecimal, parseDecimal } from '../utils/formatNumber'
+import { amountInputHandlers } from '../utils/amountInput'
 import { netWeight, PAYMENT_TYPES, type PaymentType } from '../utils/receiptAmounts'
 import './ReceiptNoteScreen.css'
 
@@ -122,12 +125,21 @@ const headerFrom = (n: ReceiptNote): HeaderDraft => ({
   note: n.note,
 })
 
-const freshHeader = (purchasePointId: number): HeaderDraft => ({
+/** `Rok isplate` of a new note when the setting (Podešavanje, `payment.days`) is missing or not a whole number. */
+const DEFAULT_PAYMENT_DAYS = '60'
+
+/** The `Rok isplate` setting, or the default. */
+const paymentDaysSetting = (settings: readonly Setting[]) => {
+  const value = settings.find((s) => s.key === 'payment.days')?.value.trim() ?? ''
+  return /^\d+$/.test(value) ? String(Number(value)) : DEFAULT_PAYMENT_DAYS
+}
+
+const freshHeader = (purchasePointId: number, paymentDays = DEFAULT_PAYMENT_DAYS): HeaderDraft => ({
   purchasePointId,
   number: '',
   date: toIsoDate(new Date()),
   supplierCode: '',
-  paymentDays: '60',
+  paymentDays,
   paymentType: 'transfer',
   note: '',
 })
@@ -141,7 +153,7 @@ const num = (n: number) => formatDecimal(n)
 const NOTE_COLUMNS: GridColumn<ReceiptNote>[] = [
   // The label wraps to two lines ("Broj" / "Prijemnice"); the width fits
   // "Prijemnice" plus the 🔍 and the sort mark.
-  { id: 'number', label: 'Broj Prijemnice', width: 110, align: 'right', value: (n) => n.number },
+  { id: 'number', label: 'Broj Prijemnice', width: 115, align: 'right', value: (n) => n.number },
   { id: 'date', label: 'Datum', width: 90, align: 'right', value: (n) => formatGridDate(n.date), sortValue: (n) => Date.parse(n.date) },
   { id: 'supplier', label: 'Dobavljac', value: supplierLabel },
 ]
@@ -189,10 +201,10 @@ const listItemColumns = (date: string): GridColumn<ReceiptNoteItem>[] => [
   amount('gross', 'Bruto', 70),
   amount('net', 'Neto', 70),
   { id: 'packagingName', label: 'Ambalaza', width: 124, value: (it) => it.packagingName },
-  count('newReceived', 'Primljeno novih', 84),
-  count('newIssued', 'Izdato novih', 76),
-  count('oldReceived', 'Primljeno starih', 84),
-  count('oldIssued', 'Izdato starih', 76),
+  count('newReceived', 'Primljeno novih', 95),
+  count('newIssued', 'Izdato novih', 80),
+  count('oldReceived', 'Primljeno starih', 95),
+  count('oldIssued', 'Izdato starih', 80),
 ]
 
 const SUPPLIER_LOOKUP_COLUMNS: GridColumn<Supplier>[] = [
@@ -235,6 +247,8 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
   // The note being edited; null while a new one is being entered (items locked).
   const [openNote, setOpenNote] = useState<ReceiptNote | null>(null)
   const [header, setHeader] = useState<HeaderDraft>(freshHeader(0))
+  // "Rok isplate" for new notes, from the settings once loaded.
+  const [paymentDays, setPaymentDays] = useState(DEFAULT_PAYMENT_DAYS)
   const [headerBusy, setHeaderBusy] = useState(false)
   const [headerStatus, setHeaderStatus] = useState<Status | null>(null)
   // Bumped by "Novi prijemni list" to propose a fresh number again.
@@ -268,13 +282,24 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([listPurchasePoints(), listSuppliers(), listFruits(), listPackaging(), listReceiptNotes()]).then(
-      ([purchasePoints, suppliers, fruits, packaging, all]) => {
+    Promise.all([
+      listPurchasePoints(),
+      listSuppliers(),
+      listFruits(),
+      listPackaging(),
+      listReceiptNotes(),
+      listSettings(),
+    ]).then(
+      ([purchasePoints, suppliers, fruits, packaging, all, settings]) => {
         if (cancelled) return
         setLists({ purchasePoints, suppliers, fruits, packaging })
         setNotes(all)
+        const days = paymentDaysSetting(settings)
+        setPaymentDays(days)
         // Start on the first purchase point, as the old screen starts on "Subotica".
-        setHeader((h) => (h.purchasePointId === 0 ? { ...h, purchasePointId: purchasePoints[0]?.id ?? 0 } : h))
+        setHeader((h) =>
+          h.purchasePointId === 0 ? { ...h, purchasePointId: purchasePoints[0]?.id ?? 0, paymentDays: days } : h,
+        )
         setLoadState('ready')
       },
       () => {
@@ -418,7 +443,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
 
   const startNewNote = () => {
     setOpenNote(null)
-    setHeader((h) => ({ ...freshHeader(h.purchasePointId) }))
+    setHeader((h) => ({ ...freshHeader(h.purchasePointId, paymentDays) }))
     setHeaderStatus(null)
     items.startNew()
     setProposal((n) => n + 1)
@@ -823,6 +848,7 @@ export function ReceiptNoteScreen({ onBack }: ReceiptNoteScreenProps) {
                     maxLength={12}
                     autoComplete="off"
                     onChange={(e) => changeItem({ price: e.target.value })}
+                    {...amountInputHandlers((price) => changeItem({ price }))}
                   />
                   <label htmlFor={itemIds.gross}>Bruto</label>
                   <span className="receipt-note__unit">

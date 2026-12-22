@@ -22,7 +22,7 @@ Left: the note's header (300 px panel; in a short window it scrolls, as COMMON "
 
 ### Header panel (left)
 
-* `Novi prijemni list` (small button with the `Novi` icon 📄 before the text, top right of the panel): closes the open note and starts an empty one: today's date, `Rok isplate u danima` `60`, `Žiralno`, a newly proposed number; cursor in `Sifra dobavljaca`.
+* `Novi prijemni list` (small button with the `Novi` icon 📄 before the text, top right of the panel): closes the open note and starts an empty one: today's date, `Rok isplate u danima` from the setting `Rok isplate` (Formiranje paleta → Podešavanje; `60` if it was never saved or isn't a whole number), `Žiralno`, a newly proposed number; cursor in `Sifra dobavljaca`.
 * `Otkupno mesto` – dropdown of the purchase points; the first one is selected at start.
 * `Broj dokumenta` (bold label) – text, max 20, then 🔍.
   * For a new note it is proposed as the next number only, without a slash: 1 + the highest number before the slash of all notes (`9536/2` → `9537`, `99` → `100`). The user adds `/<Otkupno mesto>` by hand. Changing `Otkupno mesto` doesn't change it; it can be overwritten and must be unique. If it can't be proposed: `Broj dokumenta nije predložen.`
@@ -68,9 +68,9 @@ Detail grid (red header; COMMON, "Grid"). Default order: as entered. Export name
 ## Tab `Listanje prijemnih listova`
 
 * `Otkupno mesto` dropdown above the left grid; empty at first, and empty shows no notes.
-* **Left grid** (`Prijemni listovi`, newest first): `Broj Prijemnice` 110 px right (label on two lines), `Datum` 90 px right (`14.6.2021`), `Dobavljac` fills (`(<šifra>) <ime>`). Export name `prijemni-listovi`. Clicking a note shows its items on the right (`Učitavanje…` meanwhile; they are reloaded whenever this tab is opened) (it does not open it for editing; that is done in `Unos podataka` with the 🔍 next to `Broj dokumenta`).
+* **Left grid** (`Prijemni listovi`, newest first): `Broj Prijemnice` 115 px right (label on two lines), `Datum` 90 px right (`14.6.2021`), `Dobavljac` fills (`(<šifra>) <ime>`). Export name `prijemni-listovi`. Clicking a note shows its items on the right (`Učitavanje…` meanwhile; they are reloaded whenever this tab is opened) (it does not open it for editing; that is done in `Unos podataka` with the 🔍 next to `Broj dokumenta`).
 * Under it: `Briši prijemni list` (red X) deletes the selected note with its items after `Obrisati prijemni list <broj> <dobavljač>?` → `Prijemni list je obrisan.`; nothing selected: `Izaberite prijemni list u tabeli.` If that note was open in `Unos podataka`, a new note is started there.
-* **Right grid** (items of the selected note; detail grid, red header): `Datum` 90 px (the note's date), `Naziv` fills, `Cena` / `Bruto` / `Neto` 70 px, `Ambalaza` 124 px, `Primljeno novih` 84 px, `Izdato novih` 76 px, `Primljeno starih` 84 px, `Izdato starih` 76 px; `Datum` and numbers right-aligned. Export name `stavke-prijemnog-lista`.
+* **Right grid** (items of the selected note; detail grid, red header): `Datum` 90 px (the note's date), `Naziv` fills, `Cena` / `Bruto` / `Neto` 70 px, `Ambalaza` 124 px, `Primljeno novih` 95 px, `Izdato novih` 80 px, `Primljeno starih` 95 px, `Izdato starih` 80 px; `Datum` and numbers right-aligned. Export name `stavke-prijemnog-lista`.
 
 ## Generated Documents & Printouts
 
@@ -85,12 +85,33 @@ The print buttons act on the note open in `Unos podataka`, or on the note select
 
 Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 100, 2); `Ukupno` = Osnovica + Pdv. Sums add the rounded values.
 
+## How the Numbers Fit Together
+
+What each number on an item means, and what changes when it is edited.
+
+* **Crates, `Novih` / `Starih`:** `Novih` are new crates and `Starih` old (used) ones, the same split as the `Stara ambalaza` flag on `Ambalaža`. My reading, not confirmed against the old app.
+  * `Primljeno` = crates the supplier brought in, full of fruit.
+  * `Izdato` = empty crates handed to the supplier to take away.
+* **Weights:**
+  * `Tezina` is one empty crate's weight in grams.
+  * `Bruto` is the weighed fruit with its crates.
+  * `Neto` = `Bruto` − crates received (new + old) × `Tezina` / 1000, in kg. It is recalculated when `Bruto`, `Tezina`, `Ambalaža` or a `Primljeno` counter changes, and can be typed over afterwards.
+  * `Izdato` doesn't change the weights: empty crates given out aren't weighed with the fruit.
+* **Money:** per item `Osnovica` = round(`Neto` × `Cena`, 2), `Pdv` = round(`Osnovica` × the fruit's VAT rate / 100, 2), `Ukupno` = `Osnovica` + `Pdv`. A note's total is the sum of its items' rounded values.
+* **Where an item's numbers go:**
+  * **Supplier balance** (printed receipt note, `Kartica` / `Stanje dobavljača`): goods value = Σ `Ukupno` over all the supplier's notes, minus the payments on `Isplate` (Žiralno and Gotovina as financial, Robno and Razlika u ceni as goods). Read fresh every time, so editing an item changes it at once.
+  * **Packaging balance** (`Revers` on the printed note, `Pregled zaduženja ambalaže`): per packaging, received (new + old) − issued (new + old). Also read fresh.
+  * **Daily report and KEP:** `Štampaj spisak` sums the day's notes when printed. An automatic KEP entry stores its debit when saved, so after editing a note's items the KEP entry has to be saved again to follow.
+  * **Pallets** (`Formiranje paleta`): a pallet's `Masa robe` = its items' `Neto`, its crates = received new + old, `Masa ambalaže` = crates × `Tezina` / 1000, `Bruto` = these + the pallet's weight. They are computed when read, so editing an item changes the pallet. An item on a pallet can't change its fruit or be deleted; while that pallet is on a freezing it can't be changed at all.
+* **Changing the fruit** of an item takes the fruit's default `Cena` and `Ambalaža` / `Tezina` again (which recalculates `Neto`); the VAT rate is the fruit's at the time the item is saved.
+
 ## Data & Rules
 
 * Tables `receipt_notes` (number unique, purchase point, date, supplier by internal id, payment days and type, note) and `receipt_note_items` (fruit, packaging and its weight, price, gross, net, VAT rate, four counters). Deleting a note deletes its items.
-* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove i ne može se obrisati.`).
-* Fruits come from the `Voće` screen. **Temporary:** supplier payments (`supplier_payments`) have no screen yet; `wails dev` fills them with sample data (four payments). The Isplate screen will own them.
-* Sample data (`wails dev`): 30 notes dated 10.–24.6.2021 at `Subotica`, `Caric` and `KOTRAZA`, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), every one with 1–3 items; supplier `300084` has eleven, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
+* Suppliers, packaging and purchase points used by a note can't be deleted (`Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`, `Ambalaža se koristi na prijemnim listovima i ne može se obrisati.`, `Otkupno mesto ima prijemne listove ili knjiženja u KEP-u i ne može se obrisati.`).
+* Fruits come from the `Voće` screen, supplier payments from `Isplate` (`supplier_payments`).
+* Sample data (`wails dev`): 36 notes at `Subotica`, `Caric` and `KOTRAZA`: 30 dated 10.–24.6.2021, numbered both ways (`95`–`108`, `9524/2`–`9536/2`, and `166/1`, `166/2`, `166/3` entered out of order to try sorting), plus `109`–`113` and `9537/2` in 2025 and 2026 (the KEP screen's automatic entries come from them); every one has 1–3 items; supplier `300084` has thirteen, `300083` five (so the `Broj dokumenta` 🔍 lists several). Note `99` has the three items from the old screenshot. Payments for `300084`, `300083` and `30099`. Only seeded into an empty `receipt_notes` table.
+* Items on a pallet sheet (`Formiranje paleta`) can't be deleted (`Stavka je na paletnom listu <broj> i ne može se obrisati.`), nor their note (`Prijemni list ima stavke na paletnom listu <broj> i ne može se obrisati.`), nor change their fruit (`Stavka je na paletnom listu <broj>, pa se vrsta voća ne može promeniti.`); while that pallet is on a freezing they can't be changed at all (`Stavka je na paletnom listu <broj> koji je na zamrzavanju i ne može se menjati.`).
 * TODO: in the old listing some dates are red; what that means is unknown, so all dates are black.
 
 ## Overrides of COMMON
@@ -103,7 +124,6 @@ Amounts: `Osnovica` = round(Neto × Cena, 2); `Pdv` = round(Osnovica × stopa / 
 
 * `Novi prijemni list` is new: the old screen had no visible way to start another note.
 * The old screen showed the supplier lookup in its own window; here it is a dialog over the screen. The 🔍 next to `Broj dokumenta` is new.
-* Payments are a temporary sample table until the Isplate screen exists.
 * `Broj gajbica` on the IP label shows `Izdato novih` (the old label printed `0`).
 * The listing's number column is `Broj Prijemnice` (old: `Broj pr. lista`).
 * A new note's `Broj dokumenta` is proposed without the `/<otkupno mesto>` part; it is typed by hand.

@@ -1,0 +1,163 @@
+/* Dnevna evidencija rada hladnjače: one centered form panel, no grid.
+   Header, footer and status line are in components/ScreenChrome.css. */
+
+.cold-log__main {
+  overflow: auto;
+
+  & > * {
+    flex: none;
+  }
+}
+
+/* Smena, Broj radnog naloga, Datum: label left of a short field;
+   Vrsta zastoja and the text box: label above a wide field, as in the old app. */
+.cold-log__panel {
+  display: grid;
+  grid-template-columns: auto 160px;
+  gap: 8px 10px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 20px auto 0;
+  padding: 24px 80px 30px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+
+  & .form-field label {
+    text-align: left;
+  }
+
+  & input,
+  & textarea {
+    min-width: 0;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+
+  & textarea {
+    resize: none;
+  }
+}
+
+.cold-log__short .form-field__input input {
+  height: 22px;
+}
+
+.cold-log__above {
+  grid-column: 1 / -1;
+  margin: 6px 0 -4px;
+}
+
+.cold-log__wide {
+  grid-column: 1 / -1;
+  width: 380px;
+  max-width: 100%;
+
+  &:is(input) {
+    height: 30px;
+  }
+}
+
+.cold-log__status {
+  display: flex;
+  justify-content: center;
+  min-height: 24px;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .cold-log__panel {
+    padding: 14px 16px 18px;
+  }
+}
+
+/* The printed log (cold-storage-log/ColdStorageLogPrintout.tsx). */
+.cold-log-print__corner {
+  margin-right: 8mm;
+  font-size: 9px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.cold-log-print__title {
+  margin: 22px 0 6px;
+  font-size: 19px;
+  text-align: center;
+}
+
+.cold-log-print__date {
+  margin: 0 0 34px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cold-log-print__heading {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.cold-log-print__table {
+  font-size: 9px;
+
+  & thead th {
+    font-size: 10px;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  & td:nth-child(4) {
+    white-space: pre-wrap;
+  }
+}
+
+.cold-log-print__downtime {
+  width: 50%;
+  margin: 70px 0 0 auto;
+  font-size: 8px;
+  break-inside: avoid;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.cold-log-print__downtime-label {
+  margin: 0 0 4px 4px !important;
+  color: #555;
+  font-style: italic;
+}
+
+.cold-log-print__box {
+  padding: 2px 3px;
+  border: 1px solid #000;
+  white-space: pre-wrap;
+
+  & + & {
+    margin-top: 4px !important;
+  }
+}
+
+.cold-log-print__details {
+  min-height: 18px;
+}
+
+.cold-log-print__signatures {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2mm;
+}

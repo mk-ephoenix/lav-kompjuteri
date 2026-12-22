@@ -24,7 +24,7 @@ A desktop-style menu bar across the top. Click a menu to open its dropdown; whil
 | `Obrada` | `Prijemni list` → `receipt-note`, `Isplate` → `payouts`, `Račun - otpremnica` → `invoice-delivery-note` |
 | `Izveštaji` | `Robni izveštaj` → `goods-report`, `Finansijski izveštaj` → `financial-report`, `Kartica dobavljača` → `supplier-ledger`, `Stanje dobavljača` → `supplier-balance`, `Pregled zaduženja ambalaže` → `packaging-balance`, `Sumarni izveštaj` ▸ (submenu: `Količina otkupljenog voća` → `purchased-quantity`, `Vrednost otkupljenog voća` → `purchased-value`, `Isplaćeno do sada` → `paid-to-date`), `Količine po cenama` → `quantities-by-price` |
 | `Ugovori` | `Ugovor o pružanju usluga` → `service-contract`, `Ugovor o zakupu vozila` → `vehicle-lease-contract`, `Ugovor o otkupu` → `purchase-contract` |
-| `Ostalo` | `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
+| `Ostalo` | `Podaci o firmi` → `company`, `Rezervna kopija` → `backup`, `O programu` → `about`, `Revizija` → `audit`, `Reindeks baza` → `reindex-database`, `KRAJ` → `exit` |
 
 `Ambalaza` in the menu is written without `ž`, as in the old app; the tile says `Ambalaža`.
 
@@ -41,15 +41,16 @@ Three columns: left tiles, center, right tiles. The page fills the window height
 All tiles are the same size (224 px wide; height and font scale with the window height, enough for a two-line label): orange gradient buttons with an icon on the left and the label.
 
 * **Left tiles** (label → id): `Prijemni list` → `receipt-note`, `Izveštaji` → `reports`, `Isplate` → `payouts`, `Dobavljači` → `suppliers`, `Voće` → `fruit`, `Ambalaža` → `packaging`, `Otkupno mesto` → `purchase-point`, `KEP` → `kep`.
-* **Right tiles**: `Formiranje paleta` → `pallet-forming`, `Zamrzavanje` → `freezing`, `Radni nalog` → `work-order`, `Paletni list (Presipanje)` → `pallet-sheet`, `Otpremnica (Lista utovara)` → `dispatch-note`, `Dnevna evidencija rada hladnjače` → `cold-storage-log`, `Sledljivost` → `traceability`, `Prenos u knjigov.` → `accounting-export`.
+* **Right tiles**: `Formiranje paleta` → `pallet-forming`, `Zamrzavanje` → `freezing`, `Radni nalog` → `work-order`, `Paletni list (Presipanje)` → `pallet-sheet`, `Otpremnica (Lista utovara)` → `dispatch-note`, `Dnevna evidencija rada hladnjače` → `cold-storage-log`, `Sledljivost` → `traceability`, `Prenos u knjigovodstvo` → `accounting-export`.
 * **Icons:** emoji or small drawn icons (gear, chart, safe, people, apple, crate, map, book; pallet, snowflake, clipboard, barcode, forklift, document, arrow ball, books).
 * **Center:** a large picture that cross-fades to the next one every 5 seconds (`📋`, `🍓`, `🍎`, `🍒`, `🫐`). While the mouse is over a tile (or a tile has keyboard focus), the center shows that tile's icon large instead, with a short pop-in, and the rotation pauses. Animations are turned off when Windows asks for reduced motion.
 * **`KRAJ`** tile below the picture, same size as the other tiles, no icon; closes the app.
 
 ## Company & Footer
 
-* Below the tiles: `Z.A. FRUIT d.o.o.` (large, red, italic) and `14000 Valjevo` under it. Hardcoded for now (shared company details in `utils/appInfo.ts`).
-* Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:2.3.94.1` bottom-right. The version is currently a fixed value shared by all screens; TODO: take it from the running app's version.
+* Below the tiles: the company's name (`Naziv firme`, e.g. `Z.A. FRUIT d.o.o.`; large, red, italic) and `Poštanski broj i mesto` (e.g. `14000 Valjevo`) under it, from `Podaci o firmi`.
+* While no company name is saved (a new installation): `Unesite podatke o firmi:` and a link `Ostalo → Podaci o firmi` that opens that screen. Nothing is shown while the details are still loading.
+* Footer: `Copyright Lav Kompjuteri` bottom-left, `Verzija:<version>` bottom-right, the running app's version (COMMON, Footer).
 
 ## Narrow Windows
 
@@ -63,5 +64,5 @@ All tiles are the same size (224 px wide; height and font scale with the window 
 * **Icons and center picture:** emoji and simple drawings instead of the old bitmaps; the center rotates through several pictures and shows the hovered tile's icon (the old app showed a clipboard or a strawberry).
 * **`Sumarni izveštaj` submenu items** (`Količina otkupljenog voća`, `Vrednost otkupljenog voća`, `Isplaćeno do sada`) are not in the screenshots. TODO: confirm them against the old app.
 * **Tile labels** `Paletni list (Presipanje)` and `Otpremnica (Lista utovara)` have a space before the bracket (the old app: `Otpremnica(Lista utovara)`).
-* **Company name and address** are fixed text for now; TODO: take them from settings.
-* **Version** is fixed text for now instead of the running app's version.
+* **Company name and address** come from `Podaci o firmi` (the old app had them built in).
+* **Version** is the new app's own (`0.1.0`), not the old `2.3.94.1`.

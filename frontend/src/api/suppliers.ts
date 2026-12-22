@@ -24,3 +24,12 @@ export function updateSupplier(code: string, supplier: Supplier): Promise<Suppli
 export function deleteSupplier(code: string): Promise<void> {
   return call(App.DeleteSupplier(code))
 }
+
+/**
+ * Saves imported suppliers in one transaction ("Uvoz dobavljača") and returns
+ * how many were saved. All or nothing: rejects with "Red n: …" (n counting
+ * `suppliers` from 1) and saves none if a row is wrong.
+ */
+export function importSuppliers(suppliers: Supplier[]): Promise<number> {
+  return call(App.ImportSuppliers(suppliers))
+}

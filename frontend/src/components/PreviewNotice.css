@@ -1,0 +1,17 @@
+.preview-notice {
+  flex: none;
+  align-self: center;
+  margin: 4px 0;
+  padding: 2px 12px;
+  border: 1px dashed #b03030;
+  border-radius: 4px;
+  background: #fff4f4;
+  color: #b03030;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+
+  @media print {
+    display: none;
+  }
+}

@@ -1,0 +1,124 @@
+/* Reindeksiranje baze: a centered 560 px column with the gauge and
+   Reindeksiraj bazu, the Tabela progress bar, and below a rule the TRS
+   repair part. Header and footer are in components/ScreenChrome.css. */
+
+.reindex__main {
+  overflow: auto;
+
+  & > * {
+    flex: none;
+  }
+}
+
+.reindex__box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 560px);
+  margin: 10px auto 0;
+
+  & > * {
+    flex: none;
+  }
+
+  & .screen__status {
+    min-height: 20px;
+    margin: 0;
+    text-align: center;
+  }
+}
+
+.reindex__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.reindex__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+  border: 1px solid #6a6a6a;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #fff, #dedede);
+  font: 600 14px 'Segoe UI', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: linear-gradient(to bottom, #fff, #eaeaea);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+
+  /* While the progress runs. */
+  &:disabled {
+    background: linear-gradient(to bottom, #fff, #dedede);
+    color: #8a8a8a;
+    cursor: default;
+  }
+}
+
+.reindex__progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  & progress {
+    flex: 1;
+    height: 16px;
+    accent-color: #0a9a2a;
+  }
+}
+
+.reindex__repair {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #b6a26a;
+}
+
+.reindex__trs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  & label {
+    width: 70px;
+    text-align: center;
+  }
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+    padding: 1px 4px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+
+    &::placeholder {
+      color: #8a8a8a;
+      font-style: italic;
+    }
+
+    &:focus {
+      border-color: #4a90d9;
+      outline: 1px solid #4a90d9;
+    }
+  }
+}
+
+.reindex__repair-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+}

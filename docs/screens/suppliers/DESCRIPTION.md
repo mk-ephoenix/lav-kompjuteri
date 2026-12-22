@@ -17,8 +17,7 @@ At the left of the screen, as wide as its fields.
 
 * Top row: `Sifra dob` (short, digits, max 10) and `Ime` (wide, max 60).
 * Left column: `Adresa` (max 60), `Mesto` (max 40), `Telefon` (short, max 30).
-* Right column, two fields per row: `Maticni broj` (max 13) and `PIB` (max 9); `Resenje` (max 20) and `BPG` (max 12); `Tekuci racun` (wide, max 25).
-* `Sabirno mesto` (collection point) is not in the form; new suppliers get `0`.
+* Right column, two fields per row: `Maticni broj` (max 13) and `PIB` (max 9); `Resenje` (max 20) and `BPG` (max 12); `Tekuci racun` (wide, max 25); `Sabirno mesto` (wide): a dropdown of the purchase points (`Otkupno mesto` screen) as `<Sifra> – <Naziv>`, with an empty first choice (none, stored as `0`). It shows `Učitavanje…` while they load; if they can't be loaded the field keeps the stored value and shows `Otkupna mesta nisu učitana.` under it in red with a `Pokušaj ponovo` button (COMMON, "Values from another list"; until then `Snimi` leaves the `Sabirno mesto` check to the database).
 
 ## Action Buttons
 
@@ -27,9 +26,15 @@ At the left of the screen, as wide as its fields.
   * `Sifra dob` empty → `Unesite šifru dobavljača.`
   * `Sifra dob` not digits only → `Šifra sme da sadrži samo cifre.`
   * `Ime` empty → `Unesite ime dobavljača.`
+  * `Maticni broj` not empty and not 13 or 8 digits → `Matični broj mora imati 13 cifara (JMBG) ili 8 cifara (matični broj firme).`
+  * `PIB` not empty and not 9 digits → `PIB mora imati 9 cifara.`
+  * `BPG` not empty and not 12 digits → `BPG mora imati 12 cifara.`
+  * `Sabirno mesto` not an existing purchase point → `Otkupno mesto sa šifrom <n> ne postoji.`
+  * When an existing supplier is edited, `Maticni broj`, `PIB`, `BPG` and `Sabirno mesto` are checked only if they changed, so suppliers saved before these checks (or brought over from the old app) can be edited without fixing them first.
   * code used by another supplier → `Dobavljač sa šifrom <code> već postoji.`
 * The code of an existing supplier may be changed. A new supplier appears at the **top** of the list; an edited one stays in place. If a ticked supplier's code changes, it stays ticked.
 * `Briši` also removes the supplier's tick.
+* `Uvoz dobavljača` (📥, after `Briši`; disabled until the purchase points are loaded) opens the import dialog (see [Import](#import-uvoz-dobavljača)).
 * Not found: `Dobavljač sa šifrom <code> ne postoji.`
 
 ## Suppliers Grid
@@ -50,10 +55,19 @@ At the left of the screen, as wide as its fields.
   | `PIB` | 110 px | tax id |
   | `Broj rešenja` | 130 px | decision number |
   | `Matični broj` | 125 px | registration number (JMBG / company number) |
-  | `Sabirno mesto` | 140 px | collection point number |
+  | `Sabirno mesto` | 140 px | the purchase point's name (its number if it no longer exists; empty for none) |
 
 * **Export:** name `dobavljaci`; XML root `suppliers`, one `supplier` per row.
 * **Load error:** `Dobavljači nisu učitani.`
+
+## Import (`Uvoz dobavljača`)
+
+Adds many suppliers at once from a table (e.g. the old app's list saved from Excel), with the dialog `Uvoz dobavljača` (COMMON, "Import"); what is specific to suppliers:
+
+* **Columns:** `Šifra` (šifra dobavljača, šifra dob.), `Ime` (ime i prezime, naziv, dobavljač), `Adresa`, `Mesto` (grad), `Telefon` (tel.), `Matični broj` (jmbg, mb), `PIB`, `Rešenje` (broj rešenja), `BPG` (broj gazdinstva), `Tekući račun` (tekuci, račun, žiro račun), `Sabirno mesto` (otkupno mesto). `Šifra` and `Ime` are required.
+* **Values:** spaces and dashes in `Matični broj`, `PIB` and `BPG` are dropped; a 12-digit `Matični broj` gets back the leading `0` Excel drops from a JMBG (7 digits → 8 for a company number). `Sabirno mesto` is a purchase point's `Sifra` or its name (ignoring capitals and diacritics); empty or `0` = none.
+* **Row errors**, in this order: `Nema šifre dobavljača.`, the form's messages (`Šifra sme da sadrži samo cifre.`, `Unesite ime dobavljača.`, `Matični broj …`, `PIB …`, `BPG …`), `Dobavljač sa šifrom X već postoji.` (already saved), `Nepoznato sabirno mesto: …`, `Isto kao red <n>.` (same code as an earlier row).
+* **`Uvezi`** saves in file order, so the last row becomes the newest. Messages e.g. `Uvezen 1 dobavljač.`, `Uvezena 3 dobavljača, 1 red preskočen.`, `Uvezeno 25 dobavljača.`
 
 ## Generated Documents & Printouts
 
@@ -86,15 +100,15 @@ At the left of the screen, as wide as its fields.
   * fruit: `Sveža malina i višnja roda <current year>.`; approximate quantity: blank line to fill in
   * buyer: `Z.A. FRUIT d.o.o. 14000 Valjevo, Branka Miljkovica 8/A`, registration number `17283898`, represented by director `Aleksandar Cupic`
   * empty values print as blank lines
-* The company details, contract place and fruit are fixed values (`utils/appInfo.ts`). TODO: take them from settings.
+* The company details, contract place (`Mesto zaključenja ugovora`) and fruit (`Voće u ugovoru o otkupu`) come from `Podaci o firmi`.
 
 ## Data & Rules
 
 * Stored fields (table `suppliers`): code, name, address, city, phone, registration number, decision number, bank account, tax id (PIB), farm id (BPG), collection point. An internal id (not shown) gives the newest-first order.
 * `Šifra` is required, digits only, unique, and kept as text so leading zeroes survive.
-* `Ime` is required. All other fields are optional free text, limited only by the form's lengths. TODO: confirm whether `Matični broj` (13 or 8 digits), `PIB` (9) and `BPG` (12) should be checked.
-* Sample data: 26 invented suppliers.
-* TODO: `Sabirno mesto` should probably be chosen from the collection points (`Otkupno mesto` screen) once that exists.
+* `Ime` is required. All other fields are optional; `Matični broj` (13 or 8 digits), `PIB` (9) and `BPG` (12) are checked when filled in, the rest is free text limited only by the form's lengths.
+* `Sabirno mesto` stores a purchase point's `Sifra` (0 = none). A purchase point that is a supplier's collection point can't be deleted (`Otkupno mesto je sabirno mesto dobavljača i ne može se obrisati.`, on the Otkupno mesto screen).
+* Sample data: 26 invented suppliers; several have a collection point, most have none.
 * A supplier with receipt notes or payouts can't be deleted: `Dobavljač ima prijemne listove ili isplate i ne može se obrisati.`
 
 ## Overrides of COMMON
@@ -107,4 +121,3 @@ At the left of the screen, as wide as its fields.
 
 * **Checkbox column** in the grid and the `Kartica` menu (`Izabrani dobavljač` / `Označeni` / `Svi u tabeli` / `Prazne kartice`) are new: the old app printed cards without a choice. Same for the `Ugovor` menu (`Izabrani dobavljač` / `Prazan ugovor`).
 * **ID card serial number** (`ID :`) is not stored yet and prints empty. TODO: find out where the old app's number came from.
-* **Company details, contract place, fruit and director** are fixed values for now instead of settings.

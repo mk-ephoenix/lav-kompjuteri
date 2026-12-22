@@ -10,6 +10,12 @@
 .data-grid__head {
   flex: none;
   overflow: hidden;
+
+  /* Narrow side padding (here, on the label and on 🔍) leaves room for a
+     label next to its 🔍 in the old app's narrow columns ("Slovo" in 65px). */
+  & .data-grid__table th {
+    padding: 2px 2px;
+  }
 }
 
 /* The rows table's own header row: zero height, so it stays a real table
@@ -23,6 +29,11 @@
 }
 
 .data-grid__scroll {
+  /* Positioned, so the rows table's hidden header labels (.visually-hidden,
+     position: absolute) are placed and clipped inside the scroller. Without
+     it they belong to .data-grid, escape the clipping and stretch the page
+     by the grid's hidden width (a page scrollbar showing empty space). */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -77,19 +88,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-
+  gap: 1px;
 }
 
 .data-grid__sort {
   /* A long label ("Stara ambalaza") wraps at spaces onto a second line;
-     only a third line would be cut off. */
+     only a third line would be cut off (a column's headerLines can allow more). */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: var(--header-lines, 2);
+  line-clamp: var(--header-lines, 2);
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 1px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -116,7 +126,7 @@
 
 .data-grid__search {
   flex: none;
-  padding: 0 2px;
+  padding: 0 1px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: none;
@@ -216,6 +226,26 @@
   }
 }
 
+/* A dark grid (results grids and the ones a description names): black-grey
+   header with white labels, as in the old app (docs/screens/COMMON.md, "Grid"). */
+.data-grid--dark {
+  & .data-grid__table th {
+    border-right-color: #555;
+    border-bottom-color: #111;
+    background: linear-gradient(to bottom, #6a6a6a, #333 55%, #1f1f1f);
+    color: #fff;
+  }
+
+  & .data-grid__search:hover,
+  & .data-grid__search.is-active {
+    border-color: #111;
+  }
+
+  & .data-grid__filter {
+    border-color: #555;
+  }
+}
+
 /* The fixed totals row under the rows ("UKUPNO"), as in the old app: the
    cells' own background, a line above, the header table's column widths. */
 .data-grid__foot {
@@ -248,4 +278,37 @@
   & .data-grid__tool-cell {
     border-right: 0;
   }
+}
+
+/* Collapsible row groups (prop groupBy): a full-width heading row with a −/+
+   button above each group's rows, white with space above, as in the old app.
+   A screen colours the label (.data-grid__group-label) itself. */
+.data-grid__table .data-grid__group td {
+  height: 34px;
+  padding: 8px 6px 2px;
+  border-right: 0;
+  border-bottom: 1px solid #d6d0b8;
+  background: #fff;
+}
+
+.data-grid__group-toggle {
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  padding: 0;
+  border: 1px solid #8a8a8a;
+  background: #fff;
+  color: #000;
+  font: 700 12px/11px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.data-grid__group-label {
+  font-weight: 700;
+  vertical-align: middle;
 }

@@ -12,7 +12,8 @@ import {
 } from '../components/TileIcons'
 import { TileButton } from '../components/TileButton'
 import type { HomeAction, Menu } from '../types/menu'
-import { APP_VERSION, COMPANY } from '../utils/appInfo'
+import { useAppVersion } from '../hooks/useAppVersion'
+import { useCompanyState } from '../hooks/useCompany'
 import './HomeScreen.css'
 
 // Spec: docs/screens/home/DESCRIPTION.md and the screenshots next to it.
@@ -74,6 +75,8 @@ const MENUS: Menu[] = [
     id: 'other',
     label: 'Ostalo',
     items: [
+      { id: 'company', label: 'Podaci o firmi' },
+      { id: 'backup', label: 'Rezervna kopija' },
       { id: 'about', label: 'O programu' },
       { id: 'audit', label: 'Revizija' },
       { id: 'reindex-database', label: 'Reindeks baza' },
@@ -90,8 +93,8 @@ const LEFT_ACTIONS: HomeAction[] = [
   { id: 'fruit', label: 'Voće', icon: '🍎' },
   { id: 'packaging', label: 'Ambalaža', icon: <CrateIcon /> },
   { id: 'purchase-point', label: 'Otkupno mesto', icon: '🗺️' },
-  // KEP = "Knjiga evidencije prometa" (sales ledger); the acronym is its usual name.
-  { id: 'kep', label: 'KEP', icon: '📕' },
+  // KEP = "Knjiga evidencije prometa" (turnover ledger); the acronym is its usual name.
+  { id: 'turnover-ledger', label: 'KEP', icon: '📕' },
 ]
 
 const RIGHT_ACTIONS: HomeAction[] = [
@@ -102,7 +105,7 @@ const RIGHT_ACTIONS: HomeAction[] = [
   { id: 'dispatch-note', label: 'Otpremnica (Lista utovara)', icon: <ForkliftIcon /> },
   { id: 'cold-storage-log', label: 'Dnevna evidencija rada hladnjače', icon: '📄' },
   { id: 'traceability', label: 'Sledljivost', icon: <ArrowBallIcon /> },
-  { id: 'accounting-export', label: 'Prenos u knjigov.', icon: '📚' },
+  { id: 'accounting-export', label: 'Prenos u knjigovodstvo', icon: '📚' },
 ]
 
 const SHOWCASE_PICTURES = ['📋', '🍓', '🍎', '🍒', '🫐']
@@ -113,8 +116,10 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onOpen }: HomeScreenProps) {
+  const { company, loaded } = useCompanyState()
   // The tile under the mouse (or keyboard focus); its icon is shown large in the center.
   const [hovered, setHovered] = useState<HomeAction | null>(null)
+  const version = useAppVersion()
 
   const renderTile = (action: HomeAction) => (
     <TileButton
@@ -162,13 +167,21 @@ export function HomeScreen({ onOpen }: HomeScreenProps) {
       </main>
 
       <section className="home__company" aria-label="Firma">
-        <p className="home__company-name">{COMPANY.name}</p>
-        <p className="home__company-address">{COMPANY.address}</p>
+        {loaded && company.name === '' ? (
+          <p className="home__company-missing">
+            Unesite podatke o firmi: <button type="button" onClick={() => onOpen?.('company')}>Ostalo → Podaci o firmi</button>
+          </p>
+        ) : (
+          <>
+            <p className="home__company-name">{company.name}</p>
+            <p className="home__company-address">{company.address}</p>
+          </>
+        )}
       </section>
 
       <footer className="home__footer">
         <span>Copyright Lav Kompjuteri</span>
-        <span>Verzija:{APP_VERSION}</span>
+        <span>Verzija:{version}</span>
       </footer>
     </div>
   )

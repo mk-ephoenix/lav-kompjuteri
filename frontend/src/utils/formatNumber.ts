@@ -34,3 +34,37 @@ export function parseDecimal(text: string): number | null {
   if (!/^\d+(\.\d+)?$/.test(t)) return null
   return Number(t)
 }
+
+/**
+ * A money field's text after the user leaves it: two decimals, no thousands
+ * separator ("22" -> "22.00", "1200,5" -> "1200.50", "" -> "0.00").
+ * Text that isn't a valid amount is left as typed, so Snimi can report it.
+ */
+export function formatAmountInput(text: string): string {
+  if (text.trim() === '') return '0.00'
+  const value = parseDecimal(text)
+  return value === null ? text : value.toFixed(2)
+}
+
+/**
+ * Like parseDecimal, but a leading minus is allowed, for values that can be
+ * negative such as temperatures: "-18" -> -18, "-18,5" -> -18.5, "4" -> 4.
+ */
+export function parseSignedDecimal(text: string): number | null {
+  const t = text.replace(/\s/g, '')
+  const negative = t.startsWith('-')
+  const value = parseDecimal(negative ? t.slice(1) : t)
+  if (value === null) return null
+  return negative ? -value : value
+}
+
+/**
+ * formatAmountInput for values that can be negative ("-18" -> "-18.00",
+ * "" -> "0.00"); text that isn't a number is left as typed.
+ */
+export function formatSignedAmountInput(text: string): string {
+  if (text.trim() === '') return '0.00'
+  const value = parseSignedDecimal(text)
+  // `|| 0` turns -0 into 0, so "-0" becomes "0.00".
+  return value === null ? text : (value || 0).toFixed(2)
+}

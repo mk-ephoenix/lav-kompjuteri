@@ -24,3 +24,8 @@ export function deleteSetting(key: string): Promise<void> {
 export function setPrintPreviewOpen(open: boolean): Promise<void> {
   return call(App.SetPrintPreviewOpen(open))
 }
+
+/** The running app's version (wails.json → info.productVersion). */
+export function getVersion(): Promise<string> {
+  return call(App.Version())
+}

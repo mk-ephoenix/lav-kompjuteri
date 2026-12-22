@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -9,6 +10,12 @@ import (
 
 // ErrPurchasePointName is returned when a purchase point has no name.
 var ErrPurchasePointName = errors.New("invalid purchase point: name is empty")
+
+// ErrPurchasePointIsCollectionPoint is returned when a purchase point can't be
+// deleted because a supplier has it as its collection point ("Sabirno
+// mesto"). suppliers.collection_point has no foreign key, so this is checked
+// before the delete. It wraps ErrInUse.
+var ErrPurchasePointIsCollectionPoint = fmt.Errorf("%w: purchase point is a supplier's collection point", ErrInUse)
 
 // PurchasePoint is a place where fruit is bought (otkupno mesto), e.g. "Subotica".
 type PurchasePoint struct {
@@ -85,21 +92,40 @@ func (db *DB) UpdatePurchasePoint(ctx context.Context, p PurchasePoint) (Purchas
 }
 
 // DeletePurchasePoint removes the purchase point with id. It returns
-// ErrNotFound, or ErrInUse if receipt notes reference it.
+// ErrNotFound, ErrPurchasePointIsCollectionPoint if a supplier has it as its
+// collection point, or ErrInUse if receipt notes or ledger entries reference
+// it.
 func (db *DB) DeletePurchasePoint(ctx context.Context, id int64) error {
-	res, err := db.sql.ExecContext(ctx, "DELETE FROM purchase_points WHERE id = ?", id)
+	// BEGIN IMMEDIATE: no supplier can pick this point between check and delete.
+	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
+		return fmt.Errorf("deleting purchase point %d: %w", id, err)
+	}
+	defer tx.Rollback()
+
+	var one int
+	err = tx.QueryRowContext(ctx, "SELECT 1 FROM purchase_points WHERE id = ?", id).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("purchase point %d: %w", id, ErrNotFound)
+	}
+	if err != nil {
+		return fmt.Errorf("finding purchase point %d: %w", id, err)
+	}
+	err = tx.QueryRowContext(ctx, "SELECT 1 FROM suppliers WHERE collection_point = ? LIMIT 1", id).Scan(&one)
+	if err == nil {
+		return fmt.Errorf("purchase point %d: %w", id, ErrPurchasePointIsCollectionPoint)
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("checking suppliers of purchase point %d: %w", id, err)
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM purchase_points WHERE id = ?", id); err != nil {
 		if isForeignKeyViolation(err) {
 			return fmt.Errorf("purchase point %d: %w", id, ErrInUse)
 		}
 		return fmt.Errorf("deleting purchase point %d: %w", id, err)
 	}
-	n, err := res.RowsAffected()
-	if err != nil {
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("deleting purchase point %d: %w", id, err)
-	}
-	if n == 0 {
-		return fmt.Errorf("purchase point %d: %w", id, ErrNotFound)
 	}
 	return nil
 }

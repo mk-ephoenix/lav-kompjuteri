@@ -49,9 +49,10 @@ Row 1: `Sifra`. Row 2: `Naziv`.
 * Stored in table `purchase_points`: `Sifra` is the id the database assigns (1, 2, 3, …). A deleted `Sifra` is never given out again.
 * `Naziv` is required; spaces at the start and end are removed. Names don't have to be unique.
 * Sample data (`wails dev` only): `Subotica`, `Caric`, `KOTRAZA`, from the old app's screenshot.
-* A purchase point used by a receipt note can't be deleted: `Otkupno mesto ima prijemne listove i ne može se obrisati.`
-* TODO: `Sabirno mesto` on the Dobavljači screen should probably be chosen from these purchase points.
-* TODO: the site label under `Z.A. FRUIT` (fixed to `Caric` for now) may become the chosen purchase point.
+* A purchase point used by a receipt note can't be deleted: `Otkupno mesto ima prijemne listove ili knjiženja u KEP-u i ne može se obrisati.`
+* Nor one that is a supplier's `Sabirno mesto` (Dobavljači): `Otkupno mesto je sabirno mesto dobavljača i ne može se obrisati.` (checked first).
+* Dobavljači picks a supplier's `Sabirno mesto` from these purchase points; a point that is one can't be deleted.
+* TODO: the site label under the company's short name (`Lokacija` on `Podaci o firmi`) may become the chosen purchase point.
 
 ## Overrides of COMMON
 

@@ -462,10 +462,34 @@ func (db *DB) UpdateReceiptNote(ctx context.Context, n ReceiptNote) (ReceiptNote
 	return saved, nil
 }
 
-// DeleteReceiptNote removes the receipt note with id and its items, or
-// returns ErrNotFound.
+// DeleteReceiptNote removes the receipt note with id and its items. It
+// returns ErrNotFound, or an *ItemOnPalletError (the first such item's
+// pallet) if one of its items is on a pallet.
 func (db *DB) DeleteReceiptNote(ctx context.Context, id int64) error {
-	res, err := db.sql.ExecContext(ctx, "DELETE FROM receipt_notes WHERE id = ?", id)
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("deleting receipt note %d: %w", id, err)
+	}
+	defer tx.Rollback()
+
+	var (
+		itemID int64
+		pallet string
+	)
+	err = tx.QueryRowContext(ctx, `
+		SELECT i.id, p.number
+		FROM receipt_note_items i
+		JOIN pallet_items pi ON pi.receipt_note_item_id = i.id
+		JOIN pallets p ON p.id = pi.pallet_id
+		WHERE i.receipt_note_id = ?
+		ORDER BY i.id LIMIT 1`, id).Scan(&itemID, &pallet)
+	switch {
+	case err == nil:
+		return &ItemOnPalletError{ItemID: itemID, PalletNumber: pallet}
+	case !errors.Is(err, sql.ErrNoRows):
+		return fmt.Errorf("checking pallets of receipt note %d: %w", id, err)
+	}
+	res, err := tx.ExecContext(ctx, "DELETE FROM receipt_notes WHERE id = ?", id)
 	if err != nil {
 		return fmt.Errorf("deleting receipt note %d: %w", id, err)
 	}
@@ -475,6 +499,9 @@ func (db *DB) DeleteReceiptNote(ctx context.Context, id int64) error {
 	}
 	if n == 0 {
 		return fmt.Errorf("receipt note %d: %w", id, ErrNotFound)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("deleting receipt note %d: %w", id, err)
 	}
 	return nil
 }
@@ -524,7 +551,10 @@ func (db *DB) CreateReceiptNoteItem(ctx context.Context, it ReceiptNoteItem) (Re
 // UpdateReceiptNoteItem replaces the item with it.ID; the item stays on its
 // receipt note (it.ReceiptNoteID is ignored) and its VAT rate is taken from
 // the fruit again. It returns ErrNotFound or an ErrInvalidReceiptNoteItem
-// error (wrapped).
+// error (wrapped). An item on a pallet is returned as an *ItemOnPalletError
+// together with ErrItemOnFrozenPallet (any change, checked right after
+// ErrNotFound) if the pallet is on a freezing, or with ErrItemFruitOnPallet
+// if its fruit changes.
 func (db *DB) UpdateReceiptNoteItem(ctx context.Context, it ReceiptNoteItem) (ReceiptNoteItem, error) {
 	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
@@ -532,16 +562,35 @@ func (db *DB) UpdateReceiptNoteItem(ctx context.Context, it ReceiptNoteItem) (Re
 	}
 	defer tx.Rollback()
 
-	err = tx.QueryRowContext(ctx, "SELECT receipt_note_id FROM receipt_note_items WHERE id = ?", it.ID).Scan(&it.ReceiptNoteID)
+	var oldFruitID int64
+	err = tx.QueryRowContext(ctx, "SELECT receipt_note_id, fruit_id FROM receipt_note_items WHERE id = ?", it.ID).Scan(&it.ReceiptNoteID, &oldFruitID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ReceiptNoteItem{}, fmt.Errorf("receipt note item %d: %w", it.ID, ErrNotFound)
 	}
 	if err != nil {
 		return ReceiptNoteItem{}, fmt.Errorf("finding receipt note item %d: %w", it.ID, err)
 	}
+	// An item on a pallet that is on a freezing is read-only.
+	var pallet string
+	err = tx.QueryRowContext(ctx, `SELECT p.number FROM pallet_items pi JOIN pallets p ON p.id = pi.pallet_id
+		WHERE pi.receipt_note_item_id = ? AND p.freezing_id IS NOT NULL`, it.ID).Scan(&pallet)
+	switch {
+	case err == nil:
+		return ReceiptNoteItem{}, fmt.Errorf("%w: %w", ErrItemOnFrozenPallet, &ItemOnPalletError{ItemID: it.ID, PalletNumber: pallet})
+	case !errors.Is(err, sql.ErrNoRows):
+		return ReceiptNoteItem{}, fmt.Errorf("checking the pallet of receipt note item %d: %w", it.ID, err)
+	}
 	it, vatRate, err := validateItem(ctx, tx, it)
 	if err != nil {
 		return ReceiptNoteItem{}, err
+	}
+	// A pallet holds one fruit, so an item on a pallet keeps its fruit.
+	if it.FruitID != oldFruitID {
+		if pallet, on, err := itemPallet(ctx, tx, it.ID); err != nil {
+			return ReceiptNoteItem{}, err
+		} else if on {
+			return ReceiptNoteItem{}, fmt.Errorf("%w: %w", ErrItemFruitOnPallet, &ItemOnPalletError{ItemID: it.ID, PalletNumber: pallet})
+		}
 	}
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE receipt_note_items SET
@@ -563,9 +612,21 @@ func (db *DB) UpdateReceiptNoteItem(ctx context.Context, it ReceiptNoteItem) (Re
 	return saved, nil
 }
 
-// DeleteReceiptNoteItem removes the item with id, or returns ErrNotFound.
+// DeleteReceiptNoteItem removes the item with id. It returns ErrNotFound, or
+// an *ItemOnPalletError if the item is on a pallet.
 func (db *DB) DeleteReceiptNoteItem(ctx context.Context, id int64) error {
-	res, err := db.sql.ExecContext(ctx, "DELETE FROM receipt_note_items WHERE id = ?", id)
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("deleting receipt note item %d: %w", id, err)
+	}
+	defer tx.Rollback()
+
+	if pallet, on, err := itemPallet(ctx, tx, id); err != nil {
+		return err
+	} else if on {
+		return &ItemOnPalletError{ItemID: id, PalletNumber: pallet}
+	}
+	res, err := tx.ExecContext(ctx, "DELETE FROM receipt_note_items WHERE id = ?", id)
 	if err != nil {
 		return fmt.Errorf("deleting receipt note item %d: %w", id, err)
 	}
@@ -575,6 +636,9 @@ func (db *DB) DeleteReceiptNoteItem(ctx context.Context, id int64) error {
 	}
 	if n == 0 {
 		return fmt.Errorf("receipt note item %d: %w", id, ErrNotFound)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("deleting receipt note item %d: %w", id, err)
 	}
 	return nil
 }

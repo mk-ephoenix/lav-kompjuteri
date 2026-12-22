@@ -1,0 +1,36 @@
+# About Screen
+
+Status: UI preview (feature/ui-previews): layout only, sample data, no functionality; see COMMON, UI Previews.
+
+Uses [COMMON.md](../COMMON.md): everything not described here (header, footer, action buttons, selecting, grid behavior, context menu, printing, messages) works as described there. Exceptions are listed under [Overrides of COMMON](#overrides-of-common).
+
+Built as `frontend/src/screens/AboutScreen.tsx` (texts in `screens/about/sampleData.ts`). The screenshot next to this file shows the old dialog `O programu...`; `about.txt` is a note on the copyright holders.
+
+## Identity
+
+* Id / route: `about` / `#/about`. Opened by the menu item `Ostalo` → `O programu`.
+* Kind: screen without a list (COMMON, "Screens Without a List"): an information panel.
+* Header icon: ℹ️. Title: `O programu`.
+* Toolbar: `Nazad`.
+
+## Content
+
+One centered panel (480 px), as the old dialog:
+
+* A framed box with the lines `Ime programa: OTKUP`, `Verzija:<version>` (the running app's version, COMMON Footer), `Copyright © R-Soft & Lav kompjuter 2011, ephoenix soft 2026`, `Opis: Progam za elektronsko vodjenje podataka o otkupu voća i povrća` (spelled as in the old app), then `office@rsoft.rs` and `www.rsoft.rs` in orange.
+* Under it: `Napomena:neovlašćeno korišćenje i kopiranje programa nije dozvoljeno` and `Za instalaciju i upotrebu programa morate se složiti sa uslovima licence`.
+* `OK` – returns to the home screen, like `Nazad`.
+
+## Data & Rules
+
+* ephoenix soft, who is modernizing the app for the two holders named in the copyright, is named in the copyright line (the user's decision). TODO: the copyright line, e-mail and web address are still placeholders (`about.txt`); decide the final texts.
+* The version comes from the running app (COMMON, Footer).
+* The e-mail and web address stay plain text (the app is offline).
+
+## Overrides of COMMON
+
+None.
+
+## Differences from the Old App
+
+* A screen with the common header and footer instead of a small dialog window over the home screen.

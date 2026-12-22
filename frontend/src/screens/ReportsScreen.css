@@ -1,0 +1,482 @@
+/* Izveštaji: the report menu (main buttons + parameter bubble, Σ + summary
+   buttons) and the summary sub-screens' bars. Header, footer, grid and
+   printing are in components/ScreenChrome.css. */
+
+/* Small windows: the page scrolls; only a sub-screen's grid gives up height. */
+.reports__main,
+.reports-sub__main {
+  overflow: auto;
+
+  & > :not(.screen__grid) {
+    flex: none;
+  }
+}
+
+.reports__main {
+  align-items: center;
+  padding-top: 18px;
+}
+
+/* ---- Main reports: rounded panel, four buttons, bubble on the right ---- */
+
+.reports__main-panel {
+  display: grid;
+  grid-template-columns: 330px 290px;
+  gap: 0 34px;
+  padding: 26px 34px;
+  border: 2px solid #f3d892;
+  border-radius: 8px;
+  background: linear-gradient(to right, #d9b768, #f6dd9c 55%, #fbe7b0);
+}
+
+.reports__main-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 26px; /* BUTTON_GAP in reports/ReportMenu.tsx */
+}
+
+.reports__main-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px; /* BUTTON_HEIGHT in reports/ReportMenu.tsx */
+  padding: 0 14px 0 6px;
+  border: 1px solid #5d87b0;
+  border-radius: 2px 16px 16px 2px;
+  background: linear-gradient(to bottom, #e6f5ff, #a9dcfb 50%, #8fcdf6);
+  box-shadow: 2px 3px 3px rgba(60, 50, 20, 0.45);
+  color: #000;
+  font: 22px/1.1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: linear-gradient(to bottom, #f4fbff, #bfe6fd 50%, #a4d8f9);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: #2f6390;
+    background: linear-gradient(to bottom, #cde9ff, #7cc0f0 50%, #63b1ea);
+    box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+    outline-offset: 2px;
+  }
+}
+
+.reports__main-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  font-size: 38px;
+  line-height: 1;
+
+  & svg {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.reports__main-label {
+  flex: 1;
+  text-align: center;
+}
+
+/* ---- Parameter bubble ---- */
+
+.reports__bubble-area {
+  position: relative;
+}
+
+.reports__bubble {
+  position: absolute;
+  top: var(--bubble-top);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 230px;
+  padding: 14px 18px 16px;
+  border: 1px solid #8fa3d8;
+  border-radius: 18px;
+  background: linear-gradient(to bottom, #e9efff, #c3d2fb);
+  box-shadow: 4px 5px 6px rgba(60, 50, 20, 0.4);
+
+  /* The tail pointing at the chosen button. */
+  &::before {
+    position: absolute;
+    top: calc(var(--arrow-y) - 12px);
+    left: -34px;
+    width: 36px;
+    height: 24px;
+    background: #c9d6fb;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    content: '';
+  }
+
+  & label {
+    white-space: nowrap;
+  }
+
+  & .reports__code input,
+  & select {
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+  }
+}
+
+.reports__dates {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+/* Od datuma … Do datuma in one row (Otkupljene količine u periodu). */
+.reports__dates--row {
+  grid-template-columns: repeat(4, auto);
+}
+
+.reports__supplier {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: center;
+
+  & p {
+    grid-column: 1 / -1;
+    min-height: 1.3em;
+    margin: 0;
+  }
+}
+
+.reports__code {
+  display: flex;
+  gap: 4px;
+
+  & input {
+    width: 70px;
+  }
+}
+
+.reports__supplier-name {
+  color: #1c3fbf;
+  font: italic 700 14px 'Times New Roman', serif;
+  letter-spacing: 0.5px;
+}
+
+.reports__missing {
+  color: #b00000;
+  font-style: italic;
+}
+
+.reports__kind {
+  margin: 0;
+  padding: 4px 10px;
+  gap: 4px 14px;
+}
+
+.reports__bubble .reports__kind {
+  border-color: #8fa3d8;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.reports__kind--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.reports__point {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  & select {
+    min-width: 150px;
+  }
+}
+
+.reports__point--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+/* ---- Status line between the panels ---- */
+
+.reports__status {
+  min-height: 1.4em;
+  margin: 6px 0;
+
+  & .screen__status {
+    margin: 0;
+  }
+}
+
+/* ---- Summary reports: Σ picture and five buttons ---- */
+
+.reports__summary {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.reports__sigma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 118px;
+  height: 140px;
+  border: 1px solid #c8c8c8;
+  border-radius: 2px 2px 26px 2px;
+  background:
+    linear-gradient(#e4e4e4 1px, transparent 1px) 0 0 / 10px 10px,
+    linear-gradient(90deg, #e4e4e4 1px, transparent 1px) 0 0 / 10px 10px,
+    #fdfdfd;
+  box-shadow: 3px 3px 4px rgba(60, 50, 20, 0.45);
+}
+
+.reports__sigma-mark {
+  color: #4fb3b9;
+  font: 700 84px/0.9 'Times New Roman', serif;
+}
+
+.reports__sigma-formula {
+  color: #555;
+  font: 20px 'Times New Roman', serif;
+}
+
+.reports__summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+.reports__summary-icon {
+  width: 32px;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+
+.reports__summary-button,
+.reports__button {
+  height: 28px;
+  border: 1px solid #8a8a8a;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fdfdfd, #dcdcdc);
+  color: #000;
+  font: 13px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: linear-gradient(to bottom, #fff8e8, #f1d9a6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.reports__summary-button {
+  width: 370px;
+}
+
+.reports__button {
+  min-width: 96px;
+  padding: 0 12px;
+}
+
+/* ---- Summary sub-screens ---- */
+
+.reports-sub__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  margin-bottom: 12px;
+
+  & .screen__status {
+    margin: 0;
+  }
+
+  & select {
+    height: 22px;
+    border: 1px solid #b8b8b8;
+    background: #fff;
+    font: 13px Arial, Helvetica, sans-serif;
+  }
+}
+
+.reports-sub__bar--status {
+  min-height: 1.4em;
+}
+
+/* The pivot's supplier names on grey, as in the old app. */
+.reports-pivot .data-grid__scroll td:first-child {
+  background: #ececec;
+}
+
+/* Količine po otkupnim cenama: the supplier group heading, as in the old app. */
+.reports-prices .data-grid__group-label {
+  color: #8b0c0c;
+  font: italic 700 16px Arial, Helvetica, sans-serif;
+}
+
+@media (max-width: 900px) {
+  .reports__main {
+    align-items: stretch;
+  }
+
+  .reports__main-panel {
+    align-self: center;
+  }
+}
+
+/* ---- Summary printouts (reports/SummaryPrintouts.tsx) ---- */
+
+/* The pivots print landscape, every fruit column on the page width. */
+@page reports-wide {
+  size: A4 landscape;
+}
+
+.reports__print-wide {
+  page: reports-wide;
+
+  & .company-report__table {
+    width: 100%;
+  }
+
+  & .company-report__table thead th {
+    font-size: 9px;
+  }
+}
+
+/* Ukupno isplaćeno dinara: "Stavki:" under the sums row. */
+.reports__print-count {
+  width: 88%;
+  margin: 10px auto 0;
+
+  & span {
+    display: inline-block;
+    width: 90px;
+  }
+}
+
+/* ---- Main report printouts (reports/MainPrintouts.tsx) ---- */
+
+/* Robni izveštaj / Kartica dobavljača: the packaging table, narrower, right of center. */
+.company-report__table.reports__print-packaging {
+  width: 48%;
+  margin: 24px 6% 0 auto;
+}
+
+/* Robni izveštaj: "M.P." left of the signature line. */
+.reports__print-stamp {
+  margin: 32px 0 -40px 40%;
+}
+
+/* Kartica dobavljača: the rounded supplier box right of the title. */
+.reports__print-supplier {
+  min-width: 240px;
+  padding: 6px 14px;
+  border: 1px solid #000;
+  border-radius: 10px;
+
+  & p {
+    margin: 0 0 2px;
+  }
+}
+
+.reports__print-supplier-name {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Kartica dobavljača: Lista predatih artikala / ambalaže / isplata. */
+.reports__print-section {
+  margin: 28px 0 10px;
+  font-size: 16px;
+  font-style: italic;
+  break-after: avoid;
+}
+
+/* Label + bold amount lines (payout types, the closing balance). */
+.reports__print-sums {
+  width: 88%;
+  margin: 18px auto 0;
+  break-inside: avoid;
+
+  & div {
+    display: grid;
+    grid-template-columns: 260px 140px;
+    margin-bottom: 5px;
+  }
+
+  & dt {
+    font-style: italic;
+  }
+
+  & dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+/* Otkupljene količine po cenama: centered code, bold supplier, italic fruit. */
+.company-report__table {
+  & td.reports__print-center {
+    text-align: center;
+  }
+
+  & td.reports__print-bold {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  & td.reports__print-italic {
+    font-style: italic;
+  }
+}
+
+/* Otkupljene količine u periodu: no company block; the title with the print date on the right. */
+.reports__print-period-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 94%;
+  margin: 0 auto 14px;
+
+  & h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  & span {
+    font-size: 10px;
+  }
+}
+
+.reports__print-period .company-report__table {
+  width: 94%;
+}

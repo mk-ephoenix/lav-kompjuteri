@@ -1,0 +1,184 @@
+/* Contract screens (ContractPaper.tsx): grey desk with white A4 pages and
+   inline blanks. Header and footer are in components/ScreenChrome.css. */
+
+.contract-paper__bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 24px;
+  min-height: 26px;
+  padding: 0 16px 4px;
+
+  & .screen__status {
+    margin: 0;
+  }
+}
+
+.contract-paper__hint {
+  margin: 0;
+  color: #4a4a4a;
+  font-style: italic;
+}
+
+/* The pages scroll; they keep their A4 width in any window (COMMON: scroll, never squeeze). */
+.contract-paper__desk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  background: #a9a9a9;
+}
+
+.contract-paper__page {
+  flex: none;
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm 18mm;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #000;
+  font: 10pt/1.45 Calibri, Carlito, 'Segoe UI', sans-serif;
+  text-align: justify;
+
+  & p {
+    margin: 0 0 1.5mm;
+  }
+}
+
+.contract-paper__title {
+  margin: 0 0 6mm;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.contract-paper__article {
+  margin-top: 4mm;
+
+  & h3 {
+    margin: 0 0 1mm;
+    font-size: inherit;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  & p {
+    text-indent: 10mm;
+  }
+}
+
+/* A blank: an underline with a light yellow box, so it looks typeable. */
+.contract-paper__blank {
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 1.5em;
+  margin: 0 2px;
+  padding: 0 3px;
+  border: 1px solid #c9c9c9;
+  border-bottom-color: #000;
+  background: #fffbe0;
+  font: inherit;
+  text-indent: 0;
+  vertical-align: baseline;
+
+  &:focus {
+    border-color: #4a90d9;
+    outline: 1px solid #4a90d9;
+  }
+}
+
+.contract-paper__blank--block {
+  display: block;
+  margin: 1mm 0;
+}
+
+.contract-paper__signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20mm;
+  margin-top: 14mm;
+  text-align: center;
+
+  & p {
+    margin: 0;
+  }
+
+  & .contract-paper__blank {
+    margin: 2mm auto 0;
+    display: block;
+  }
+}
+
+.contract-paper__sign-line {
+  display: block;
+  width: 45mm;
+  margin: 3mm auto 0;
+  border-bottom: 1px solid #000;
+}
+
+/* Small editable tables (Kultura / Orijentaciona količina …). */
+.contract-paper__table {
+  margin: 2mm auto;
+  border-collapse: collapse;
+
+  & th,
+  & td {
+    padding: 1px 2px;
+    border: 1px solid #000;
+  }
+
+  & th {
+    font-weight: 400;
+  }
+
+  & .contract-paper__blank {
+    display: block;
+    width: 100% !important;
+    margin: 0;
+    border-color: transparent;
+  }
+}
+
+/* ---- Printing: Štampaj prints the pages as filled in, nothing else of the screen ---- */
+
+@media print {
+  .screen.contract-paper > .contract-paper__desk {
+    display: block;
+    overflow: visible;
+    padding: 0;
+    background: none;
+  }
+
+  .contract-paper__page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    /* The page margins (12 mm) are added by @page. */
+    padding: 8mm 6mm;
+    box-shadow: none;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  /* A typed blank prints as text on its line; an empty one as an empty line. */
+  .contract-paper__blank {
+    border-color: transparent;
+    border-bottom-color: #000;
+    background: none;
+  }
+
+  .contract-paper__table .contract-paper__blank {
+    border-bottom-color: transparent;
+  }
+}

@@ -198,7 +198,7 @@ func (db *DB) UpdateFruit(ctx context.Context, f Fruit) (Fruit, error) {
 }
 
 // DeleteFruit removes the fruit with id. It returns ErrNotFound, or ErrInUse
-// if receipt note items use the fruit.
+// if receipt note items or pallets use the fruit.
 func (db *DB) DeleteFruit(ctx context.Context, id int64) error {
 	res, err := db.sql.ExecContext(ctx, "DELETE FROM fruits WHERE id = ?", id)
 	if err != nil {

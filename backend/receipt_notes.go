@@ -14,9 +14,12 @@ import (
 // Other errors are logged and shown as failed; with failed == "" (reads)
 // they are returned unchanged, like the List* bindings do.
 func receiptNoteError(err error, number, supplierCode, failed string) error {
+	var onPallet *database.ItemOnPalletError
 	switch {
 	case err == nil:
 		return nil
+	case errors.As(err, &onPallet):
+		return fmt.Errorf("Prijemni list ima stavke na paletnom listu %s i ne može se obrisati.", onPallet.PalletNumber)
 	case errors.Is(err, database.ErrNotFound):
 		return errors.New("Prijemni list ne postoji.")
 	case errors.Is(err, database.ErrNotePurchasePoint):
@@ -45,9 +48,16 @@ func receiptNoteError(err error, number, supplierCode, failed string) error {
 
 // receiptNoteItemError is receiptNoteError for the items of a receipt note.
 func receiptNoteItemError(err error, failed string) error {
+	var onPallet *database.ItemOnPalletError
 	switch {
 	case err == nil:
 		return nil
+	case errors.Is(err, database.ErrItemOnFrozenPallet) && errors.As(err, &onPallet):
+		return fmt.Errorf("Stavka je na paletnom listu %s koji je na zamrzavanju i ne može se menjati.", onPallet.PalletNumber)
+	case errors.Is(err, database.ErrItemFruitOnPallet) && errors.As(err, &onPallet):
+		return fmt.Errorf("Stavka je na paletnom listu %s, pa se vrsta voća ne može promeniti.", onPallet.PalletNumber)
+	case errors.As(err, &onPallet):
+		return fmt.Errorf("Stavka je na paletnom listu %s i ne može se obrisati.", onPallet.PalletNumber)
 	case errors.Is(err, database.ErrItemNoteMissing):
 		return errors.New("Prijemni list ne postoji.")
 	case errors.Is(err, database.ErrNotFound):

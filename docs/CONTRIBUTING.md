@@ -6,7 +6,7 @@
    - Windows: WebView2 runtime (already there on Windows 11).
    - macOS: Xcode Command Line Tools (`xcode-select --install`).
 2. Run `wails doctor` and fix anything it reports.
-3. Clone the repo and run `wails dev` in the root. A window titled *Lav Kompjuteri* opens; the Status card should show the database path, `wal` and foreign keys `on`.
+3. Clone the repo and run `wails dev` in the root. A window titled *Lav Kompjuteri* opens on the home screen with the sample company (`Z.A. FRUIT d.o.o.`); the database is `%AppData%\LavKompjuteriDev\app.db` (ARCHITECTURE, Database).
 4. Read [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Branches

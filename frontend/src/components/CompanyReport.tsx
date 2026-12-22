@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { COMPANY } from '../utils/appInfo'
+import { useCompany } from '../hooks/useCompany'
 import './CompanyReport.css'
 
 // Template for the company's reports (the old app's "RPT_…" reports, e.g.
@@ -10,14 +10,17 @@ import './CompanyReport.css'
 
 /** The company's name and details, top left on reports and receipts. */
 export function CompanyBlock({ withBankAccount = false }: { withBankAccount?: boolean }) {
+  const company = useCompany()
   return (
     <div className="company-block">
-      <p className="company-block__name">{COMPANY.name}</p>
-      <p className="company-block__activity">{COMPANY.activity}</p>
-      <p>PIB:{COMPANY.taxId}, rešenje:</p>
-      {withBankAccount && <p>Tekući račun: {COMPANY.bankAccount}</p>}
+      <p className="company-block__name">{company.name}</p>
+      <p className="company-block__activity">{company.activity}</p>
       <p>
-        {COMPANY.street}, {COMPANY.address}
+        PIB:{company.taxId}, rešenje:{company.decisionNumber}
+      </p>
+      {withBankAccount && <p>Tekući račun: {company.bankAccount}</p>}
+      <p>
+        {company.street}, {company.address}
       </p>
     </div>
   )
@@ -31,6 +34,8 @@ export interface ReportColumn<T> {
   numeric?: boolean
   /** Width in % of the table; columns without one share the rest. */
   width?: number
+  /** Extra class of its cells, e.g. bold or italic text. */
+  className?: string
 }
 
 interface CompanyReportProps<T> {
@@ -101,7 +106,7 @@ export function CompanyReport<T>({
           {rows.map((row) => (
             <tr key={getKey(row)}>
               {columns.map((c) => (
-                <td key={c.id} className={c.numeric ? 'company-report__num' : undefined}>
+                <td key={c.id} className={[c.numeric && 'company-report__num', c.className].filter(Boolean).join(' ') || undefined}>
                   {c.value(row)}
                 </td>
               ))}

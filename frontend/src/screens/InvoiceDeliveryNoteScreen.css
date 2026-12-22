@@ -1,0 +1,523 @@
+/* Računi-Otpremnice (UI preview): the two tabs' layouts. Header, buttons,
+   grids and footer are in components/ScreenChrome.css, the fields in
+   components/FormFields.css. */
+
+/* Small windows: the page scrolls both ways; only the grids give up height. */
+.invoice__main {
+  padding-top: 10px;
+  overflow: auto;
+}
+
+.invoice input,
+.invoice textarea {
+  font: 13px Arial, Helvetica, sans-serif;
+}
+
+.invoice textarea {
+  padding: 2px 4px;
+  border: 1px solid #b8b8b8;
+  border-top-color: #8a8a8a;
+  background: #fff;
+  resize: none;
+
+  &::placeholder {
+    color: #8a8a8a;
+    font-style: italic;
+  }
+}
+
+.invoice__delete-icon {
+  color: #e01010;
+  font-weight: 700;
+}
+
+/* ---- Unos računa ---- */
+
+.invoice__entry {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.invoice__form {
+  flex: none;
+}
+
+.invoice__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 380px;
+  padding: 12px 14px;
+  border: 1px solid #ecc56a;
+  border-radius: 8px;
+  background: #fdebb4;
+}
+
+.invoice__number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 6px;
+
+  & label {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  & input {
+    width: 120px;
+    height: 30px;
+    padding: 1px 6px;
+    border: 1px solid #8aa0c0;
+    border-radius: 3px;
+    background: #eef4fc;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+.invoice__stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & input {
+    height: 22px;
+    padding: 1px 3px;
+    border: 1px solid #b8b8b8;
+    border-top-color: #8a8a8a;
+    background: #fff;
+  }
+}
+
+/* Label left, input right (PIB, the transport fields). */
+.invoice__fields {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 5px 8px;
+  align-items: center;
+
+  & .form-field label {
+    text-align: left;
+  }
+}
+
+.invoice__dates {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.invoice__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.invoice__save {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* Right: company, item editor, buttons and items. */
+.invoice__items {
+  display: flex;
+  flex: 1 0 600px;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.invoice__items-head {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid #000;
+}
+
+.invoice__company {
+  margin: 0 0 4px;
+  color: #b00000;
+  font: italic 700 22px/1.2 Arial, Helvetica, sans-serif;
+  text-shadow: 1px 1px 0 #5c0000;
+}
+
+.invoice__text-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font: 700 15px/1.2 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+
+  & span {
+    font-size: 30px;
+  }
+
+  &:hover,
+  &[aria-pressed='true'] {
+    border-color: #e0b44a;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4a90d9;
+  }
+}
+
+.invoice__item-form {
+  flex: none;
+  min-height: 150px;
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+}
+
+.invoice__item {
+  display: grid;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.invoice__item--article {
+  grid-template-columns: max-content auto;
+  justify-content: start;
+
+  & .form-field__input input {
+    flex: none;
+    width: 110px;
+  }
+}
+
+.invoice-field--code label {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.invoice__box {
+  flex: none;
+  width: 60px;
+  height: 22px;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 1px solid #c8c8c8;
+  background: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+}
+
+.invoice__box--name {
+  width: 380px;
+  margin-left: 70px;
+}
+
+.invoice__box--unit {
+  width: 50px;
+}
+
+.invoice__box--wide {
+  width: 240px;
+  margin-left: 220px;
+}
+
+.invoice__not-found {
+  color: #b00000;
+  font-style: italic;
+}
+
+.invoice__item--text {
+  grid-template-columns: 240px auto auto;
+  align-items: start;
+  gap: 8px 28px;
+}
+
+.invoice__text-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invoice__price-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+}
+
+.invoice__text-fields {
+  display: grid;
+  grid-template-columns: max-content 110px;
+  gap: 5px 8px;
+  align-items: center;
+}
+
+.invoice-field--unit .form-field__input input {
+  flex: none;
+  width: 54px;
+  margin-left: auto;
+}
+
+.invoice__item-actions {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr repeat(3, auto) 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+
+  & > :first-child {
+    grid-column: 2;
+  }
+}
+
+/* ---- Pregled računa ---- */
+
+.invoice__list {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.invoice__summary {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 26px;
+  padding: 10px 14px;
+  border: 1px solid #000;
+  background: #fdebb4;
+
+  & label {
+    font-weight: 700;
+  }
+
+  & input,
+  & textarea {
+    height: 22px;
+    padding: 1px 4px;
+    border: 1px solid #000;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  & textarea {
+    width: 270px;
+    height: 44px;
+  }
+}
+
+.invoice__summary-buyer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invoice__summary-wide {
+  width: 250px;
+}
+
+.invoice__summary-numbers {
+  display: grid;
+  grid-template-columns: max-content 100px;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.invoice__summary-amount {
+  text-align: right;
+}
+
+.invoice__summary-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invoice__print-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 10px 4px;
+  border: 1px solid #b6a26a;
+
+  & legend {
+    padding: 0 3px;
+    font-weight: 400;
+  }
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+}
+
+.invoice__list-grids {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 40px;
+  align-items: stretch;
+}
+
+/* The invoices give up width first: their grid scrolls sideways. */
+.invoice__list-invoices {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 420px;
+}
+
+.invoice__list-items {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 480px;
+}
+
+@media (max-width: 900px) {
+  .invoice__entry,
+  .invoice__list-grids {
+    flex-direction: column;
+  }
+
+  .invoice__items {
+    flex-basis: auto;
+  }
+}
+
+/* ---- Printed invoice (invoice-delivery-note/InvoicePrintout.tsx) ---- */
+
+.invoice-print__items {
+  font-size: 9px;
+
+  & thead th {
+    font-weight: 400;
+  }
+}
+
+.invoice-print__name {
+  font-size: 13px;
+}
+
+.invoice-print__sums {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.invoice-print__words {
+  margin: 4px 0 0;
+  font-size: 8px;
+}
+
+.invoice-print__summary {
+  border-collapse: collapse;
+  font-size: 14px;
+
+  & th {
+    padding: 1px 8px 1px 4px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  & td {
+    min-width: 30mm;
+    padding: 1px 3px;
+    border: 1px solid #000;
+    font-size: 12px;
+    text-align: right;
+  }
+}
+
+.invoice-print__grand {
+  & th,
+  & td {
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.invoice-print__terms {
+  margin-top: 18px;
+  font-size: 9px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.invoice-print__note {
+  margin: 28px 0 0;
+}
+
+.invoice-print__signatures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  margin-top: 40px;
+  font-size: 9px;
+
+  & .document-sign {
+    width: 40mm;
+  }
+
+  & .document-sign__label {
+    align-self: center;
+  }
+}
+
+.invoice-print__stamp {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invoice-print__transport {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 30px;
+  font-size: 9px;
+
+  & p {
+    margin: 0 0 4px;
+  }
+
+  & u {
+    display: inline-block;
+    min-width: 30mm;
+  }
+
+  & .document-sign {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    min-width: 50mm;
+    margin-bottom: 6px;
+  }
+}
+
+.invoice-print__heading {
+  font-weight: 700;
+  text-align: center;
+}

@@ -21,7 +21,7 @@ Compact panel (COMMON): row 1 `Naziv`; rows 2–3 `Cena` and `Šifra ambalaže` 
 
 * `Naziv` – text, max 60. Required.
 * `Cena` – price, right-aligned, max 12; `0.00` for a new fruit, two decimals without thousands separator when loaded. Same number input rules as `Tezina` on `Ambalaža`. Not negative.
-* `Šifra ambalaže` – the `ID` of the fruit's default packaging, right-aligned, digits only, max 9; `0` (or empty) means none. 🔍 opens the lookup `Ambalaža` (`ID` 60 px, `Naziv` 220 px, `Tezina` 90 px; export `ambalaza`). After the field: the packaging's name (COMMON, "Lookup"; unknown: `Nema ambalaže sa tom šifrom.`); for letters: `Unesite ceo broj.` If packaging can't be loaded, its error and `Pokušaj ponovo` are shown there and 🔍 is disabled.
+* `Šifra ambalaže` – the `ID` of the fruit's default packaging, right-aligned, digits only, max 9; `0` (or empty) means none. 🔍 opens the lookup `Ambalaža` (`ID` 60 px, `Naziv` 220 px, `Tezina` 90 px; export `ambalaza`). After the field: the packaging's name (COMMON, "Lookup"; unknown: `Nema ambalaže sa tom šifrom.`); for letters: `Unesite ceo broj.` If packaging can't be loaded, its error and `Pokušaj ponovo` are shown there (COMMON, "Values from another list").
 * `Zamrznuta roba` – checkbox: the fruit is frozen goods (old label `Proizvod`).
 * Below 900 px: label + input per row, the checkbox on its own row.
 
@@ -67,7 +67,7 @@ Options (COMMON, "Filter Bar"):
 * Table `fruits`: `id`, `name`, `price`, `packaging_id` (NULL = none), `frozen_goods`, `vat_rate`.
 * `ID` is assigned automatically and never reused. `Naziv` does not have to be unique.
 * **PDV:** each fruit has a VAT rate, used by `Prijemni list` for `Pdv`. The old screen has no field for it, so this screen doesn't show it: a new fruit gets 10 %, and saving keeps the stored rate. TODO: where rates are set (a `Porezi` screen?).
-* **Used by `Prijemni list`:** `Vrsta voća` lists the fruits by name. Picking one fills the item's `Cena` (when not `0`) and `Ambalaža` with its `Tezina` (when `Šifra ambalaže` is set); both can still be changed per item. A fruit used on a receipt note can't be deleted: `Voće se koristi na prijemnim listovima i ne može se obrisati.`
+* **Used by `Prijemni list`:** `Vrsta voća` lists the fruits by name. Picking one fills the item's `Cena` (when not `0`) and `Ambalaža` with its `Tezina` (when `Šifra ambalaže` is set); both can still be changed per item. A fruit used on a receipt note or a pallet (Zamrzavanje) can't be deleted: `Voće se koristi na prijemnim listovima ili paletama i ne može se obrisati.`
 * Packaging that is a fruit's default can't be deleted on `Ambalaža`: `Ambalaža je zadata voću i ne može se obrisati.`
 * Sample data (`wails dev`): the twelve fruit names from the old screenshot (`Sveza malina Vilamet` … `Brkati`), each with a made-up price (75.00–350.00) and a default packaging (e.g. raspberries `Gajba 6/1`, cherries `Drvena gajbica`, strawberries `Gajba 12/1`, `Malina organska` `Gajbe 3/1-za organsku-`); `Brkati` is frozen goods in `Kartonska kutija 10 kg`.
 

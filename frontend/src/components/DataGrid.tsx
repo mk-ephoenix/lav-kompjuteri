@@ -11,8 +11,10 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { exportExcel } from '../api/tableExport'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { downloadFile, toHtmlDocument, toTsv, toXml, type TableData } from '../utils/exportTable'
+import { fitHeader } from '../utils/headerFit'
 import { foldForSearch } from '../utils/text'
 import './DataGrid.css'
 
@@ -34,6 +36,9 @@ export interface GridColumn<T> {
   sortValue?: (row: T) => number
   align?: 'right' | 'center'
 }
+
+/** A column as shown: its width fitted to its header label (utils/headerFit). */
+type ShownColumn<T> = GridColumn<T> & { headerLines?: number }
 
 interface DataGridProps<T> {
   /** Accessible name of the table, e.g. "Dobavljači". */
@@ -70,12 +75,37 @@ interface DataGridProps<T> {
    */
   detail?: boolean
   /**
+   * Dark header (black-grey, white labels), as in the old app: results grids
+   * (filled by a Prikaži / Sledi button, or reviewing saved documents) and the
+   * grids a description names (docs/screens/COMMON.md, "Grid"). Wins over `detail`.
+   */
+  dark?: boolean
+  /**
    * A fixed row under the scrolling rows, e.g. `UKUPNO` with the sum of a
    * column, as in the old app. `values` gets the rows shown after the column
    * searches and returns what to show under each column (by column id). The
    * label takes the cells left of the first column with a value.
    */
   totals?: GridTotals<T>
+  /**
+   * Collapsible row groups (docs/screens/COMMON.md, "Grid"): a full-width
+   * heading row with a −/+ button above each group's rows. Leave it out for a
+   * plain grid. Pass a stable object (a module constant or useMemo): a new one
+   * on every render recomputes the rows and calls onShownRowsChange each time.
+   */
+  groupBy?: GridGroups<T>
+}
+
+export interface GridGroups<T> {
+  /**
+   * Rows with the same key form one group. Groups keep the order in which
+   * their first row comes in `rows`; sorting by a column sorts inside each group.
+   */
+  key: (row: T) => string
+  /** The heading's text (also in Copy All and the exports), from the group's rows shown (at least one). */
+  label: (rows: T[]) => string
+  /** Start with every group collapsed (+); by default they start expanded (−). */
+  defaultCollapsed?: boolean
 }
 
 export interface GridTotals<T> {
@@ -111,7 +141,9 @@ export function DataGrid<T>({
   onCheckedChange,
   onActivate,
   detail = false,
+  dark = false,
   totals,
+  groupBy,
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLDivElement>(null)
@@ -125,11 +157,18 @@ export function DataGrid<T>({
   // null = the order the rows came in.
   const [sort, setSort] = useState<SortState | null>(null)
   const [menu, setMenu] = useState<MenuPosition | null>(null)
+  // Groups whose state differs from groupBy.defaultCollapsed.
+  const [toggledGroups, setToggledGroups] = useState<ReadonlySet<string>>(new Set())
   const closeMenu = useCallback(() => setMenu(null), [])
 
-  const visibleColumns = columns.filter((c) => !hidden.has(c.id))
+  // A label that doesn't fit on two lines widens its column a little, or takes three lines.
+  const visibleColumns: ShownColumn<T>[] = columns
+    .filter((c) => !hidden.has(c.id))
+    .map((c) => (c.width === undefined ? c : { ...c, ...fitHeader(c.label, c.width) }))
 
-  const shownRows = useMemo(() => {
+  // shownRows: every row after the column searches, in display order (rows of
+  // collapsed groups included). groups: the same rows by group, or null.
+  const { shownRows, groups } = useMemo(() => {
     const active = columns
       .map((c) => ({ column: c, needle: foldForSearch(filters[c.id] ?? '').trim() }))
       .filter((f) => f.needle !== '')
@@ -140,13 +179,40 @@ export function DataGrid<T>({
             active.every(({ column, needle }) => foldForSearch(column.value(row)).includes(needle)),
           )
     const sortColumn = sort && columns.find((c) => c.id === sort.id)
-    if (!sort || !sortColumn) return filtered
-    const sign = sort.direction === 'asc' ? 1 : -1
-    const { sortValue } = sortColumn
-    return [...filtered].sort((a, b) =>
-      sign * (sortValue ? sortValue(a) - sortValue(b) : collator.compare(sortColumn.value(a), sortColumn.value(b))),
-    )
-  }, [rows, columns, filters, sort])
+    const sorted = (list: T[]) => {
+      if (!sort || !sortColumn) return list
+      const sign = sort.direction === 'asc' ? 1 : -1
+      const { sortValue } = sortColumn
+      return [...list].sort((a, b) =>
+        sign * (sortValue ? sortValue(a) - sortValue(b) : collator.compare(sortColumn.value(a), sortColumn.value(b))),
+      )
+    }
+    if (!groupBy) return { shownRows: sorted(filtered), groups: null }
+    // Groups in the order of their first row; a search that leaves a group empty hides it.
+    const byKey = new Map<string, T[]>()
+    for (const row of filtered) {
+      const key = groupBy.key(row)
+      const list = byKey.get(key)
+      if (list) list.push(row)
+      else byKey.set(key, [row])
+    }
+    const grouped = [...byKey].map(([key, list]) => {
+      const groupRows = sorted(list)
+      return { key, label: groupBy.label(groupRows), rows: groupRows }
+    })
+    return { shownRows: grouped.flatMap((g) => g.rows), groups: grouped }
+  }, [rows, columns, filters, sort, groupBy])
+
+  const isCollapsed = (key: string) => (groupBy?.defaultCollapsed ?? false) !== toggledGroups.has(key)
+  const toggleGroup = (key: string) =>
+    setToggledGroups((t) => {
+      const next = new Set(t)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  // The rows on screen, for ↑ / ↓ / Home / End: not those of collapsed groups.
+  const navRows = groups ? groups.filter((g) => !isCollapsed(g.key)).flatMap((g) => g.rows) : shownRows
 
   const toggleSort = (id: string) =>
     setSort((s) => (s?.id === id && s.direction === 'asc' ? { id, direction: 'desc' } : { id, direction: 'asc' }))
@@ -189,11 +255,30 @@ export function DataGrid<T>({
     setHidden(next)
   }
 
+  const cellsOf = (row: T) => visibleColumns.map((c) => c.value(row))
   const tableData = (data: T[]): TableData => ({
     headers: visibleColumns.map((c) => c.label),
     keys: visibleColumns.map((c) => c.id),
-    rows: data.map((row) => visibleColumns.map((c) => c.value(row))),
+    rows: data.map(cellsOf),
   })
+  // Copy All, Excel and Word: every row shown (collapsed groups too), each
+  // group under a heading line with its label in the first cell.
+  const shownTable = (): TableData => {
+    const table = tableData(shownRows)
+    if (!groups) return table
+    const blanks = visibleColumns.slice(1).map(() => '')
+    return { ...table, rows: groups.flatMap((g) => [[g.label, ...blanks], ...g.rows.map(cellsOf)]) }
+  }
+  // XML has no heading lines: each row gets its group's label as a first element, <group>.
+  const xmlTable = (): TableData => {
+    const table = tableData(shownRows)
+    if (!groups) return table
+    return {
+      headers: ['Grupa', ...table.headers],
+      keys: ['group', ...table.keys],
+      rows: groups.flatMap((g) => g.rows.map((row) => [g.label, ...cellsOf(row)])),
+    }
+  }
 
   const copy = async (text: string, done: string) => {
     try {
@@ -201,6 +286,21 @@ export function DataGrid<T>({
       onMessage('info', done)
     } catch {
       onMessage('error', 'Kopiranje nije uspelo.')
+    }
+  }
+
+  // A real .xlsx through Go's save dialog; right-aligned columns hold numbers.
+  const saveExcel = async () => {
+    try {
+      const saved = await exportExcel(
+        `${exportName}.xlsx`,
+        label,
+        shownTable(),
+        visibleColumns.map((c) => c.align === 'right'),
+      )
+      if (saved) onMessage('info', `Tabela je sačuvana: ${saved}`)
+    } catch (err) {
+      onMessage('error', err instanceof Error ? err.message : 'Tabelu nije moguće sačuvati.')
     }
   }
 
@@ -219,7 +319,7 @@ export function DataGrid<T>({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || shownRows.length === 0) return
+    if (e.target !== e.currentTarget || navRows.length === 0) return
     if (e.key === 'Enter' && onActivate && selectedRow) {
       e.preventDefault()
       onActivate(selectedRow)
@@ -230,8 +330,9 @@ export function DataGrid<T>({
       setChecked([selectedKey], !checkedKeys.has(selectedKey))
       return
     }
-    const index = selectedRow ? shownRows.indexOf(selectedRow) : -1
-    const last = shownRows.length - 1
+    // A selected row inside a collapsed group counts as none: ↓ goes to the first row.
+    const index = selectedRow ? navRows.indexOf(selectedRow) : -1
+    const last = navRows.length - 1
     const target =
       e.key === 'ArrowDown' ? Math.min(index + 1, last)
       : e.key === 'ArrowUp' ? Math.max(index - 1, 0)
@@ -240,7 +341,7 @@ export function DataGrid<T>({
       : null
     if (target === null) return
     e.preventDefault()
-    onSelect(shownRows[target])
+    onSelect(navRows[target])
   }
 
   const onContextMenu = (e: MouseEvent<HTMLDivElement>) => {
@@ -268,7 +369,7 @@ export function DataGrid<T>({
       id: 'copy-all',
       label: 'Copy All',
       icon: '📑',
-      onSelect: () => copy(toTsv(tableData(shownRows), true), 'Tabela je kopirana.'),
+      onSelect: () => copy(toTsv(shownTable(), true), 'Tabela je kopirana.'),
     },
     { id: 'paste', label: 'Paste', icon: '📋', disabled: true },
     {
@@ -276,15 +377,14 @@ export function DataGrid<T>({
       label: 'Export table to Excel...',
       icon: '📗',
       separatorBefore: true,
-      onSelect: () =>
-        downloadFile(`${exportName}.xls`, toHtmlDocument(label, tableData(shownRows)), 'application/vnd.ms-excel'),
+      onSelect: () => void saveExcel(),
     },
     {
       id: 'export-word',
       label: 'Export table to Word...',
       icon: '📘',
       onSelect: () =>
-        downloadFile(`${exportName}.doc`, toHtmlDocument(label, tableData(shownRows)), 'application/msword'),
+        downloadFile(`${exportName}.doc`, toHtmlDocument(label, shownTable()), 'application/msword'),
     },
     {
       id: 'export-xml',
@@ -293,7 +393,7 @@ export function DataGrid<T>({
       onSelect: () =>
         downloadFile(
           `${exportName}.xml`,
-          toXml(xmlNames.root, xmlNames.row, tableData(shownRows)),
+          toXml(xmlNames.root, xmlNames.row, xmlTable()),
           'application/xml',
         ),
     },
@@ -362,12 +462,44 @@ export function DataGrid<T>({
     }),
   ]
 
+  const renderRow = (row: T) => {
+    const key = getRowKey(row)
+    return (
+      <tr
+        key={key}
+        data-key={key}
+        className={key === selectedKey ? 'is-selected' : undefined}
+        aria-current={key === selectedKey ? 'true' : undefined}
+        onClick={() => onSelect(row)}
+        onDoubleClick={onActivate && (() => onActivate(row))}
+      >
+        {checkable && (
+          <td className="data-grid__check">
+            <input
+              type="checkbox"
+              aria-label={`Označi red ${visibleColumns.slice(0, 2).map((c) => c.value(row)).join(' ')}`}
+              checked={checkedKeys.has(key)}
+              // Ticking a row does not select it (and load it into a form).
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => setChecked([key], e.target.checked)}
+            />
+          </td>
+        )}
+        {visibleColumns.map((c) => (
+          <td key={c.id} className={c.align && `data-grid__cell--${c.align}`}>
+            {c.render ? c.render(row) : c.value(row)}
+          </td>
+        ))}
+      </tr>
+    )
+  }
+
   // A grid with a "fills" column is as wide as the window; otherwise as wide as its columns.
   const tableStyle = (width: number) => (fills ? { width: '100%', minWidth: width } : { width })
 
   return (
     <div
-      className={detail ? 'data-grid data-grid--detail' : 'data-grid'}
+      className={dark ? 'data-grid data-grid--dark' : detail ? 'data-grid data-grid--detail' : 'data-grid'}
       style={fills ? undefined : { width: `min(100%, ${columnsWidth + toolWidth + 2}px)` }}
       onContextMenu={onContextMenu}
     >
@@ -415,10 +547,13 @@ export function DataGrid<T>({
                       <button
                         type="button"
                         className="data-grid__sort"
+                        style={c.headerLines ? ({ '--header-lines': c.headerLines } as CSSProperties) : undefined}
                         title="Sortiraj"
                         onClick={() => toggleSort(c.id)}
                       >
                         {c.label}
+                        {/* The ▲ / ▼ may go onto the next line rather than push the label under 🔍. */}
+                        {sort?.id === c.id && <wbr />}
                         {sort?.id === c.id && (
                           <span className="data-grid__sort-mark" aria-hidden="true">
                             {sort.direction === 'asc' ? '▲' : '▼'}
@@ -507,46 +642,43 @@ export function DataGrid<T>({
               ))}
             </tr>
           </thead>
-          <tbody>
-            {shownRows.map((row) => {
-              const key = getRowKey(row)
+          {groups ? (
+            groups.map((g) => {
+              const collapsed = isCollapsed(g.key)
+              // One tbody per group, so the stripes start again under each heading.
               return (
-                <tr
-                  key={key}
-                  data-key={key}
-                  className={key === selectedKey ? 'is-selected' : undefined}
-                  aria-current={key === selectedKey ? 'true' : undefined}
-                  onClick={() => onSelect(row)}
-                  onDoubleClick={onActivate && (() => onActivate(row))}
-                >
-                  {checkable && (
-                    <td className="data-grid__check">
-                      <input
-                        type="checkbox"
-                        aria-label={`Označi red ${visibleColumns.slice(0, 2).map((c) => c.value(row)).join(' ')}`}
-                        checked={checkedKeys.has(key)}
-                        // Ticking a row does not select it (and load it into a form).
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => setChecked([key], e.target.checked)}
-                      />
+                <tbody key={g.key}>
+                  <tr className="data-grid__group">
+                    <td colSpan={colCount}>
+                      <button
+                        type="button"
+                        className="data-grid__group-toggle"
+                        aria-expanded={!collapsed}
+                        aria-label={`${collapsed ? 'Prikaži' : 'Sakrij'} redove: ${g.label}`}
+                        title={collapsed ? 'Prikaži redove' : 'Sakrij redove'}
+                        onClick={() => toggleGroup(g.key)}
+                      >
+                        {collapsed ? '+' : '−'}
+                      </button>
+                      <span className="data-grid__group-label">{g.label}</span>
                     </td>
-                  )}
-                  {visibleColumns.map((c) => (
-                    <td key={c.id} className={c.align && `data-grid__cell--${c.align}`}>
-                      {c.render ? c.render(row) : c.value(row)}
-                    </td>
-                  ))}
-                </tr>
+                  </tr>
+                  {!collapsed && g.rows.map(renderRow)}
+                </tbody>
               )
-            })}
-            {shownRows.length === 0 && (
+            })
+          ) : (
+            <tbody>{shownRows.map(renderRow)}</tbody>
+          )}
+          {shownRows.length === 0 && (
+            <tbody>
               <tr>
                 <td className="data-grid__empty" colSpan={colCount}>
                   Nema podataka.
                 </td>
               </tr>
-            )}
-          </tbody>
+            </tbody>
+          )}
         </table>
       </div>
       {totals && (

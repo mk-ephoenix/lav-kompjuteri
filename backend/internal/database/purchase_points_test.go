@@ -93,3 +93,34 @@ func TestSeedPurchasePoints(t *testing.T) {
 		t.Errorf("after seed = %+v, want A, B", list)
 	}
 }
+
+func TestDeletePurchasePointUsedAsCollectionPoint(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	p, err := db.CreatePurchasePoint(ctx, PurchasePoint{Name: "Subotica"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.CreateSupplier(ctx, Supplier{Code: "1", Name: "A", CollectionPoint: int(p.ID)}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = db.DeletePurchasePoint(ctx, p.ID)
+	if !errors.Is(err, ErrPurchasePointIsCollectionPoint) || !errors.Is(err, ErrInUse) {
+		t.Fatalf("DeletePurchasePoint err = %v, want ErrPurchasePointIsCollectionPoint (an ErrInUse)", err)
+	}
+	if list, _ := db.ListPurchasePoints(ctx); len(list) != 1 {
+		t.Fatalf("refused delete removed the point: %+v", list)
+	}
+
+	// Once no supplier has it, it can be deleted.
+	if _, err := db.UpdateSupplier(ctx, "1", Supplier{Code: "1", Name: "A"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeletePurchasePoint(ctx, p.ID); err != nil {
+		t.Fatalf("DeletePurchasePoint: %v", err)
+	}
+	if err := db.DeletePurchasePoint(ctx, p.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("second DeletePurchasePoint err = %v, want ErrNotFound", err)
+	}
+}

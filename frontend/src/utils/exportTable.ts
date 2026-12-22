@@ -22,9 +22,9 @@ export function toTsv(table: TableData, includeHeader: boolean): string {
 }
 
 /**
- * An HTML document with one table. Excel and Word both open it (saved as .xls /
- * .doc); Excel warns that the format and extension differ, then shows it.
- * Cells are marked as text so Excel keeps leading zeros (e.g. in "Matični broj").
+ * An HTML document with one table, saved as .doc for Word (Excel exports are
+ * real .xlsx files written by Go, api/tableExport.ts). Cells are marked as
+ * text so Excel keeps leading zeros if it opens the file.
  */
 export function toHtmlDocument(title: string, table: TableData): string {
   const textCell = ` style="mso-number-format:'\\@'"`

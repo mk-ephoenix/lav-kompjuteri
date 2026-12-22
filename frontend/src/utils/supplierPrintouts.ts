@@ -1,6 +1,6 @@
 import type { PurchaseContractData, SupplierCardData } from '../types/printouts'
 import type { Supplier } from '../types/supplier'
-import { COMPANY } from './appInfo'
+import type { Company } from './company'
 import { formatShortDate } from './formatDate'
 
 /** A blank ID card: prints as a form to fill in by hand. */
@@ -49,22 +49,22 @@ export function cardFromSupplier(s: Supplier, today = new Date()): SupplierCardD
   }
 }
 
-export function contractFromSupplier(s: Supplier, today = new Date()): PurchaseContractData {
+export function contractFromSupplier(s: Supplier, company: Company, today = new Date()): PurchaseContractData {
   const year = String(today.getFullYear())
   return {
     contractNumber: `${s.code}/${year}`,
     date: formatShortDate(today),
-    place: COMPANY.contractPlace,
+    place: company.contractPlace,
     sellerName: s.name,
     sellerCity: s.city || s.address,
     sellerRegistrationNumber: s.registrationNumber,
     taxYear: year,
     decisionNumber: s.decisionNumber,
     bankAccount: s.bankAccount,
-    fruit: COMPANY.contractFruit,
+    fruit: company.contractFruit,
     harvestYear: year,
     // Agreed per contract; left blank to fill in by hand.
     quantity: '',
-    buyerRepresentative: COMPANY.director,
+    buyerRepresentative: company.director,
   }
 }

@@ -1,0 +1,47 @@
+/* Rezervna kopija: two actions in one centered column; header, status line
+   and footer are in components/ScreenChrome.css. */
+
+.backup__main {
+  align-items: center;
+  overflow: auto;
+}
+
+.backup__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(560px, 100%);
+  padding: 24px 0;
+}
+
+.backup__action {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+
+  & p {
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
+.backup__button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font: 700 14px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 700px) {
+  .backup__action {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
